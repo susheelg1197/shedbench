@@ -3,6 +3,7 @@ repro/paperserver/paperserver
 repro/paperserver/gcl/
 repro/gozero/bin/
 repro/papertrace/data/
-paper/
+paper/paper_v1.tex
+paper/paper_v2_icpe_anonymous.tex
 __pycache__/
 .DS_Store

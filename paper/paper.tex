@@ -1,0 +1,511 @@
+% Author version. The anonymised ICPE draft is paper_v2_icpe_anonymous.tex.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+\sloppy
+
+\title{The Window Statistic Matters: Noise-Induced Load Shedding in the Gradient2 Adaptive Concurrency Limiter}
+
+\author{Susheel Gounder}
+\affiliation{\institution{Independent Researcher}\city{Cary}\state{North Carolina}\country{USA}}
+
+\begin{abstract}
+Gradient-based adaptive concurrency limiters compare a recent latency measurement with a long-run baseline
+and lower a service's concurrency limit when the ratio suggests queueing. Each measurement is a statistic of
+one sampling window, and implementations differ in which statistic they use. We show that the choice decides
+whether a service that is not overloaded is throttled. For latency distributions without a hard lower
+bound, the noise of the window minimum falls very slowly, or not at all, as the window grows, while the
+noise of the window mean falls as $1/\sqrt{n}$. Because the update rule is asymmetric, noise alone holds
+the limit down: at its fixed point the limit equals $q/\mathrm{E}[1-g]$, where $q$ is the additive growth
+term and $g$ the clamped gradient. We also find that a baseline correction meant to speed recovery
+amplifies the effect, lowering the limit by a further one to two thirds. In a closed-loop
+simulation built on the unmodified Gradient2 code of an open-source Go library, a service with lognormal
+service times ($\sigma=0.5$) offered 70\% of its capacity rejects 13\% of requests over four simulated
+hours when the limiter is fed the window minimum and none when it is fed the mean; four configurations run against a real HTTP server on one machine agree. With service times taken from 19 interfaces of a public production trace, the minimum-fed limiter
+rejects requests on seven (about 57\% on three), and the mean-fed limiter on two whose latency has an extreme
+upper tail; with the tolerance raised from 1 to 1.5 the mean-fed limiter rejects none on any, while the
+minimum-fed one still rejects about half on three. On the trace, removing the fastest 0.1\% of each interface's readings removes every rejection at this load, so the outcome is decided by an extreme lower tail. The minimum
+reaches Gradient2 when it is built behind the library's general-purpose limiter type, which is not that type's default algorithm. We relate the behaviour to a difference between the library and the Java
+original it ports.
+\end{abstract}
+
+\keywords{overload control, adaptive concurrency limits, load shedding, latency estimation}
+
+\maketitle
+
+\section{Introduction}
+
+Services protect themselves from overload by bounding the number of requests they process at once. A fixed
+bound must be tuned per service and goes stale as hardware, dependencies and traffic change. Adaptive
+concurrency limiters, popularised by Netflix's \texttt{concurrency-limits} library~\cite{netflixblog,netflixrepo},
+remove the tuning step by borrowing from TCP congestion control: they infer queueing from latency and move
+the limit in response. Variants of the gradient algorithm now ship in the Java
+library~\cite{netflixrepo}, in a Go port~\cite{gorepo}, and in Envoy's adaptive concurrency
+filter~\cite{envoy}.
+
+All of these estimate two quantities, a latency that reflects the present and a latency that stands for the
+unloaded service, and act on their ratio. Both are computed from sampling windows. Which statistic of the
+window is used (minimum, mean or a percentile) looks like a detail. Practitioners know it matters: the
+Netflix documentation~\cite{netflixrepo} warns that the minimum can cause excessive load shedding, and Uber's auto-tuner aggregates each interval by its 90th
+percentile, then applies a median filter and smoothing~\cite{cinnamon}. We found no published measurement of how much it matters, and no
+quantitative account of why.
+
+We make four contributions. (1)~An explanation: the noise of the window minimum depends on the lower tail
+of the latency distribution and need not shrink usefully with more samples (Section~\ref{sec:noise}).
+(2)~The fixed point of the Gradient2 update for a service that is not overloaded, as a function of that
+noise, and the finding that the algorithm's baseline correction pushes the limit well below it
+(Section~\ref{sec:bound}). (3)~Measurements on an unmodified open-source implementation, alone and in a
+closed-loop simulation that we check against a real server (Sections~\ref{sec:exp} and~\ref{sec:practice}). (4)~The same simulation driven by
+response times from a public production trace, where the minimum causes rejections on seven of 20
+interfaces and the mean on two (Section~\ref{sec:trace}).
+
+\section{Background: the Gradient2 update}
+
+Once per sampling window, Gradient2~\cite{netflixrepo} receives one latency value $x$. It keeps $S$, the
+most recent value, and $L$, an exponential average of past values (600 windows by default). The limit $E$
+is updated as
+\begin{eqnarray*}
+g &=& \max\bigl(0.5,\ \min(1,\ \tau L / S)\bigr),\\
+E &\leftarrow& (1-s)\,E + s\,(gE + q),
+\end{eqnarray*}
+with smoothing $s=0.2$, growth term $q=4$ and tolerance $\tau\ge 1$. The limit is clamped to
+$[20, 200]$ by default. In addition, when $L/S > 2$ the baseline $L$ is multiplied by $0.9$ in the Go port
+studied here ($0.95$ in the Java original), which is meant to speed recovery after a long overload.
+
+The rule is asymmetric. A window with $S \le \tau L$ gives $g=1$ and raises the limit by $sq = 0.8$,
+whatever the margin. A window with $S > \tau L$ lowers it in proportion to $E$. The limit therefore
+ratchets: any variation of $S$ above $\tau L$ costs concurrency, and variation below earns nothing extra.
+One more rule matters later: the limit is left unchanged in any window whose peak in-flight count is below
+$E/2$ (the service is ``application limited''), so the limit never grows past twice the observed demand.
+
+In the Java library, Gradient2 placed behind the \texttt{WindowedLimit} wrapper receives the window
+\emph{mean} by default, and the default tolerance is $\tau = 1.5$. The Go port also has a
+\texttt{WindowedLimit} that passes the mean. Its general-purpose limiter type, \texttt{DefaultLimiter},
+instead passes the window \emph{minimum} to whichever algorithm it is given, and the port's default
+tolerance is $\tau = 1.0$. (\texttt{DefaultLimiter}'s own default algorithm is Vegas, for which the minimum
+is the intended input.) Gradient2 constructed directly behind \texttt{DefaultLimiter} therefore receives
+the minimum, although the comment on the Go Gradient2 implementation states that the algorithm is designed
+for the average because the minimum leads to excessive load shedding~\cite{gorepo}. A user raised this in
+the project's issue tracker in 2021, and a change adding a mean-reporting variant of \texttt{DefaultLimiter}
+is under review~\cite{pr274}.
+
+\section{Why the minimum stays noisy}
+\label{sec:noise}
+
+Let a window hold $n$ independent latencies with mean $\mu$ and coefficient of variation $c$. The window
+mean has coefficient of variation $c/\sqrt{n}$: more samples always help.
+
+The minimum behaves differently, and its behaviour is set by the lower tail~\cite{orderstats}. For a
+lognormal distribution with shape parameter $\sigma$, extreme-value theory gives the minimum of $n$ samples a
+coefficient of variation of about $(\pi/\sqrt{6})\,\sigma/\sqrt{2\ln n}$ (0.19 for $\sigma=0.5$ and $n=300$;
+Table~\ref{tab:cv} measures 0.187): it falls with the square root of the \emph{logarithm} of the window size. In
+the extreme case of exponential latencies the minimum of $n$ samples is again exponential, with mean
+$\mu/n$, so its coefficient of variation is exactly $1$ for every $n$. More traffic makes the minimum
+smaller but hardly steadier. If instead latencies have a hard floor $f$ (a fixed
+amount of work that every request performs), the minimum converges to $f$ and its noise vanishes as $n$
+grows; then it is the steadiest statistic available.
+
+Real services lie between these cases; an exponential lower tail is not realistic for a service with any
+fixed cost and serves here as the limiting case. Table~\ref{tab:cv} gives the measured coefficient of variation for
+six distributions with the same mean. For a lognormal distribution with $\sigma=0.5$ the minimum is six
+times noisier than the mean at $n=300$ and fifteen times noisier at $n=3000$. The gradient compares one
+window's value with a long average of the same statistic, so this noise enters $L/S$ directly.
+
+\begin{table}[t]
+\caption{Coefficient of variation of window statistics (2000 windows). All distributions have mean 80\,ms.}
+\label{tab:cv}
+\begin{tabular}{lrrrrr}
+\toprule
+Latency distribution & $n$ & min & mean & p50 & p90\\
+\midrule
+Uniform $\pm10\%$ & 300 & 0.001 & 0.003 & 0.006 & 0.003\\
+Lognormal, $\sigma=0.25$ & 300 & 0.096 & 0.015 & 0.019 & 0.024\\
+Lognormal, $\sigma=0.5$ & 30 & 0.238 & 0.096 & 0.113 & 0.161\\
+Lognormal, $\sigma=0.5$ & 300 & 0.187 & 0.031 & 0.038 & 0.049\\
+Lognormal, $\sigma=0.5$ & 3000 & 0.150 & 0.010 & 0.011 & 0.016\\
+Lognormal, $\sigma=1.0$ & 300 & 0.362 & 0.076 & 0.075 & 0.098\\
+Exponential & 30 & 0.989 & 0.178 & 0.248 & 0.239\\
+Exponential & 300 & 0.984 & 0.060 & 0.084 & 0.078\\
+Exponential & 3000 & 0.993 & 0.018 & 0.027 & 0.023\\
+5\,ms floor + exponential & 300 & 0.048 & 0.057 & 0.077 & 0.076\\
+5\,ms floor + exponential & 3000 & 0.005 & 0.017 & 0.024 & 0.023\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The fixed point, and why the limit falls below it}
+\label{sec:bound}
+
+Consider a service whose latency does not depend on its concurrency and whose latency distribution does not
+change, so that the window statistic is stationary. We call such a service \emph{healthy}: any reduction of
+its limit is a false alarm. Taking expectations of the update rule at a fixed point gives
+\[
+E^{*} \;=\; \frac{q}{\mathrm{E}[\,1-g\,]}.
+\]
+The limit settles where the growth term balances the mean fractional loss per window. If the statistic
+never exceeds $\tau L$, the loss is zero and the limit grows to its cap (or to twice the demand). Otherwise
+the limiter settles near $E^{*}$ however much capacity the service has. With $q=4$, a mean loss of only 4\%
+per window gives a limit of 100, and a loss of 20\% gives 20, the default floor. This is exact for the
+mean limit when $L$ is constant and an approximation otherwise; it is not a bound.
+
+Table~\ref{tab:eq} compares $E^{*}$, computed from the fed statistic with $L$ set to its mean, with the
+limit the library reaches over 20\,000 windows with the cap and floor removed. For the mean, and for the minimum
+under moderate spread, they agree to within about 1\%. For the minimum under wide spread the library settles one third
+to two thirds lower.
+
+The cause is the baseline correction. A window whose minimum is unusually small triggers $L/S>2$ and
+shrinks $L$ by 10\%; $L$ then recovers only at the rate of a 600-window average, so later windows look
+slow. To confirm this we re-implemented the update (it sits a constant 0.5 above the library, which
+truncates the limit to an integer) and switched the correction off. Without it the limit returns to the fixed point (Table~\ref{tab:eq}, column
+``no corr.''). With exponential latencies the correction fires in 11\% of windows and holds $L$ at 0.22 of
+the statistic's true mean. A mechanism added to speed recovery from overload thus manufactures the
+appearance of overload when its input is noisy.
+
+\begin{table}[t]
+\caption{Long-run limit of a healthy service with the cap raised to 10\,000 and the floor lowered to 1 ($n=300$, $\tau=1$). ``No corr.'': our re-implementation with the baseline correction disabled. The uniform case is omitted: its limit was still growing after 20\,000 windows.}
+\label{tab:eq}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Fed the minimum} & \multicolumn{2}{c}{Fed the mean}\\
+Latency distribution & library & no corr. & $E^{*}$ & library & $E^{*}$\\
+\midrule
+Lognormal, $\sigma=0.25$ & 119 & 119 & 119 & 697 & 696\\
+Lognormal, $\sigma=0.5$ & 45 & 67 & 67 & 338 & 339\\
+Lognormal, $\sigma=1.0$ & 15 & 41 & 41 & 146 & 147\\
+Exponential & 10 & 31 & 31 & 184 & 186\\
+5\,ms floor + exponential & 250 & 250 & 248 & 195 & 197\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two further consequences follow. Even the mean has a finite fixed point at $\tau=1$, so a service whose
+capacity exceeds a few hundred concurrent requests is throttled by noise unless $\tau$ is raised or the
+window enlarged. And the fixed point under the minimum can lie below the default floor, in which case the
+limit stays at or just above its starting value.
+
+\section{Experiments on the unmodified algorithm}
+\label{sec:exp}
+
+We drive \texttt{Gradient2Limit} from \texttt{go-concurrency-limits} v1.0.2~\cite{gorepo} directly, with
+default parameters (start 20, floor 20, cap 200), one value per window, and in-flight requests equal to the
+limit so that the application-limited rule never applies. No request is dropped and the latency
+distribution never changes: the service is healthy in the sense of Section~\ref{sec:bound}. Results are means over 20 seeds.
+
+\begin{table}[t]
+\caption{Limit after 120 windows of a healthy service ($n=300$, $\tau=1$).}
+\label{tab:limit}
+\begin{tabular}{lrrrr}
+\toprule
+Latency distribution & min & mean & p50 & p90\\
+\midrule
+Uniform $\pm10\%$ & 115 & 113 & 112 & 113\\
+Lognormal, $\sigma=0.25$ & 76 & 106 & 105 & 100\\
+Lognormal, $\sigma=0.5$ & 53 & 97 & 96 & 88\\
+Lognormal, $\sigma=1.0$ & 21 & 78 & 82 & 71\\
+Exponential & 20 & 86 & 76 & 82\\
+5\,ms floor + exp. & 92 & 87 & 78 & 82\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statistic.} Table~\ref{tab:limit} shows the limit after two minutes of one-second windows.
+Without noise every statistic climbs at 0.8 per window to about 115. With spread and no floor, the minimum
+falls behind: to 53 for a lognormal distribution with $\sigma=0.5$, and to the floor for wider spread. The mean and the median stay within about a third of
+the noise-free value in every case. Where a floor exists the minimum is as good as or better than the
+others, which matches Section~\ref{sec:noise}.
+
+\paragraph{Window size.} Table~\ref{tab:n} feeds the minimum and varies the number of samples per window
+over three orders of magnitude. For lognormal latencies a thousandfold increase in traffic recovers only
+part of the gap, as the $\sqrt{\ln n}$ rate predicts; for exponential latencies nothing changes. Busier services are not protected.
+
+\begin{table}[t]
+\caption{Limit after 120 windows when fed the minimum, by samples per window ($\tau=1$).}
+\label{tab:n}
+\begin{tabular}{lrrrr}
+\toprule
+Latency distribution & 30 & 300 & 3000 & 30\,000\\
+\midrule
+Lognormal, $\sigma=0.25$ & 68 & 76 & 82 & 87\\
+Lognormal, $\sigma=0.5$ & 38 & 53 & 63 & 67\\
+Lognormal, $\sigma=1.0$ & 20 & 21 & 27 & 31\\
+Exponential & 20 & 20 & 20 & 20\\
+5\,ms floor + exponential & 46 & 92 & 112 & 115\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tolerance.} Table~\ref{tab:tol} varies $\tau$. At the Java default of 1.5 the mean is
+unaffected by noise in every case. The minimum is rescued for moderate spread but not for wide spread:
+with exponential latencies it stays at the floor even at $\tau=2$. A tolerance large enough to absorb the
+noise of the minimum would also absorb a real doubling of latency, which defeats the limiter.
+
+\begin{table}[t]
+\caption{Limit after 120 windows by tolerance $\tau$, fed the minimum / the mean ($n=300$).}
+\label{tab:tol}
+\begin{tabular}{lrrr}
+\toprule
+Latency distribution & $\tau=1.0$ & $\tau=1.5$ & $\tau=2.0$\\
+\midrule
+Lognormal, $\sigma=0.25$ & 76 / 106 & 116 / 116 & 116 / 116\\
+Lognormal, $\sigma=0.5$ & 53 / 97 & 116 / 116 & 116 / 116\\
+Lognormal, $\sigma=1.0$ & 21 / 78 & 64 / 116 & 104 / 116\\
+Exponential & 20 / 86 & 20 / 116 & 21 / 116\\
+5\,ms floor + exponential & 92 / 87 & 116 / 116 & 116 / 116\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Closed-loop simulation}
+\label{sec:practice}
+
+The runs above hold in-flight requests at the limit. To include admission, rejection and the
+application-limited rule, we built a discrete-event simulation in virtual time around the same library
+code. Requests arrive as a Poisson process at a 64-worker server with a FIFO queue and a mean service time
+of 80\,ms. A request is rejected on arrival if in-flight requests have reached the limit. A window layer
+follows the rule of the library's \texttt{DefaultLimiter} (update at the first completion more than one
+second after the previous update, if at least 100 samples were collected) and passes either the minimum or
+the mean, with the window's peak in-flight count, to the unmodified \texttt{Gradient2Limit}. Each run
+lasts four simulated hours; the first 30 minutes are discarded. Load is the offered load as a share of
+capacity. Table~\ref{tab:sim} reports means over 10 seeds. At 90\% load some requests wait for a worker,
+so latency there depends on concurrency and the server is better described as not overloaded than as
+healthy in the strict sense of Section~\ref{sec:bound}.
+
+\begin{table}[t]
+\caption{Closed loop, four simulated hours: share of requests rejected (range over 10 seeds) and mean limit. LN: lognormal service times. 0\% means below 0.05\%.}
+\label{tab:sim}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Rejected / limit}\\
+Service time & Load & $\tau$ & fed the minimum & fed the mean\\
+\midrule
+LN, $\sigma=0.25$ & 50\% & 1.0 & 0\% / 114 & 0\% / 120\\
+LN, $\sigma=0.25$ & 70\% & 1.0 & 0\% / 135 & 0\% / 153\\
+LN, $\sigma=0.25$ & 90\% & 1.0 & 0\% / 123 & 0\% / 158\\
+LN, $\sigma=0.25$ & 70\% & 1.5 & 0\% / 155 & 0\% / 155\\
+LN, $\sigma=0.5$ & 50\% & 1.0 & 4.4\% (2.9--6.4) / 47 & 0\% / 118\\
+LN, $\sigma=0.5$ & 70\% & 1.0 & 13.3\% (10.4--17.1) / 50 & 0\% / 150\\
+LN, $\sigma=0.5$ & 90\% & 1.0 & 23.6\% (16.3--29.9) / 50 & 0\% / 154\\
+LN, $\sigma=0.5$ & 70\% & 1.5 & 0\% / 155 & 0\% / 155\\
+LN, $\sigma=1.0$ & 50\% & 1.0 & 40.3\% (40.1--40.5) / 20 & 0\% / 98\\
+LN, $\sigma=1.0$ & 70\% & 1.0 & 56.2\% (55.8--56.4) / 20 & 0\% / 125\\
+LN, $\sigma=1.0$ & 90\% & 1.0 & 65.4\% (65.2--65.6) / 20 & 0\% / 126\\
+LN, $\sigma=1.0$ & 70\% & 1.5 & 12.6\% (9.2--16.5) / 53 & 0\% / 159\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fed the mean, the limiter rejects nothing in any of the twelve configurations. Fed the minimum at
+$\tau=1$, the limiter is harmless for narrow spread, rejects 4 to 24\% of requests at $\sigma=0.5$, and
+sits at its floor for $\sigma=1.0$, rejecting 40\% of the traffic offered at half of capacity and 65\% at
+90\%. Raising $\tau$ to 1.5 removes the rejections at $\sigma=0.5$ but not at $\sigma=1.0$. Run length
+matters: 20-minute runs of the $\sigma=0.5$, 70\% case gave 16\% with a range of 3 to 33\% across seeds,
+because the limit wanders slowly.
+
+A separate observation: the first 30 seconds are poor under either statistic (40\% rejected with the
+minimum, 36\% with the mean, at $\sigma=0.5$ and 70\% load, 10 seeds), because the limit starts at 20 and grows by
+at most 0.8 per window. Short measurements therefore cannot tell the two apart, and cold start deserves
+its own study.
+
+\paragraph{Check on a real server.} To see whether the simulation leaves out anything that matters, we
+repeated four of its configurations with real requests. A Go \texttt{net/http} server with 64 workers
+sleeps for each drawn service time behind the library's own HTTP middleware and \texttt{DefaultLimiter};
+a separate client process sends requests over the loopback interface on a Poisson schedule at 70\% of
+capacity. Each run lasts 40 minutes of wall-clock time, the first 10 discarded, which leaves about a
+million requests. The mean-fed runs use the library with the change of~\cite{pr274} applied; the
+minimum-fed runs use the default constructor, which the change leaves as it is.
+Table~\ref{tab:server} agrees with Table~\ref{tab:sim} in every row: the same configurations reject, by
+similar amounts, and the limits are within 10\% of the simulated ones. Timers delivered a mean service time of 80.2\,ms for 80.0\,ms requested, and the client sent some requests up to 135\,ms after their scheduled time. The runs shared one ten-core laptop, 24 at a time, so this
+confirms the mechanism in real code paths, not behaviour under network delay or processor contention.
+
+\begin{table}[t]
+\caption{Real server, 40-minute runs at 70\% load: share of requests rejected (range over 3 runs) and mean limit.}
+\label{tab:server}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Service time & $\tau$ & fed the minimum & fed the mean\\
+\midrule
+LN, $\sigma=0.25$ & 1.0 & 0\% / 140 & 0\% / 146\\
+LN, $\sigma=0.5$ & 1.0 & 15.6\% (9.8--18.8) / 47 & 0\% / 143\\
+LN, $\sigma=1.0$ & 1.0 & 56.2\% (55.7--56.4) / 20 & 0\% / 125\\
+LN, $\sigma=1.0$ & 1.5 & 9.9\% (4.3--14.9) / 58 & 0\% / 152\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Real response times}
+\label{sec:trace}
+
+To see where real services fall, we took response times from the public Alibaba 2022 microservice
+trace~\cite{alitrace}, which records them in whole milliseconds. The window minimum sits near the 0.1st
+percentile of the distribution, so we need interfaces whose fastest calls are well above that resolution.
+From the first 30 minutes of the call-graph table we kept every RPC interface with (1)~at least 5000 calls,
+(2)~calls in each of the ten three-minute files and no more than 30\% of them in any one, and (3)~a
+0.1st-percentile response time of at least 10\,ms. The trace contains repeated records; a record identical in every field to an earlier one is dropped first.
+Of 102{,}521 interfaces, 750 pass the first rule, 739
+the second and 19 the third, with 263{,}508 calls. The sample is therefore the slow 2.6\% of the busy
+interfaces, and says nothing about services that answer in a few milliseconds.
+
+For each interface we reran the closed loop of Section~\ref{sec:practice} at 70\% offered load, with
+service times rescaled to a mean of 80\,ms and each reading spread uniformly over its 1\,ms bin. Service
+times were either drawn independently from the interface's readings or replayed in trace order, cyclically.
+Rescaling keeps the load and the window size (about 560 samples) the same for every interface; a real
+service with a shorter response time would fill its windows with more samples.
+
+\begin{table}[t]
+\caption{Closed loop with service times from 19 interfaces of the Alibaba 2022 trace: rejected requests
+(\%) at 70\% offered load, four simulated hours, 10 seeds; 0.0 means below 0.05\%. $c$: coefficient of
+variation of the response times; $c_{\min}$: that of the minimum of 560 independent draws. The ``in order'' columns replay the trace in order at $\tau=1$; ``trim'' drops the readings below
+each interface's 0.1st percentile ($\tau=1$, independent draws).}
+\label{tab:trace}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & & & \multicolumn{2}{c}{$\tau=1$} & \multicolumn{2}{c}{$\tau=1.5$} & \multicolumn{2}{c}{in order} & trim\\
+ & ms & $c$ & $c_{\min}$ & min & mean & min & mean & min & mean & min\\
+\midrule
+A & 28 & 0.17 & 0.02 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+B & 48 & 0.21 & 0.12 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+C & 76 & 0.22 & 0.24 & 13.2 & 0.0 & 0.0 & 0.0 & 8.5 & 0.0 & 0.0\\
+D & 105 & 0.27 & 0.11 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+E & 39 & 0.28 & 0.17 & 2.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+F & 41 & 0.32 & 0.05 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+G & 159 & 0.33 & 0.12 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+H & 40 & 0.37 & 0.01 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+I & 166 & 0.40 & 0.19 & 0.4 & 0.0 & 0.0 & 0.0 & 0.2 & 0.0 & 0.0\\
+J & 103 & 0.43 & 0.11 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+K & 46 & 0.45 & 0.03 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+L & 28 & 0.47 & 0.04 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+M & 60 & 0.52 & 0.65 & 56.9 & 0.0 & 56.9 & 0.0 & 56.9 & 0.0 & 0.0\\
+N & 23 & 0.55 & 0.05 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+O & 94 & 0.64 & 0.29 & 56.9 & 0.0 & 49.7 & 0.0 & 57.0 & 0.0 & 0.0\\
+P & 66 & 0.70 & 0.12 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+Q & 109 & 1.07 & 0.15 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+R & 412 & 6.65 & 0.25 & 7.2 & 56.1 & 0.0 & 0.0 & 12.7 & 56.6 & 0.0\\
+S & 262 & 7.08 & 0.37 & 56.9 & 32.4 & 55.3 & 0.0 & 57.0 & 48.1 & 0.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:trace} gives the result. At the Go default tolerance and with independent draws, the
+minimum-fed limiter rejects requests on seven of the 19 interfaces: about 57\% on three (M, O, S), where
+the limit sits at its floor of 20, and between 0.4\% and 13\% on four (C, E, I, R). The figure of 57\% is
+what a fixed limit of 20 gives when the offered load needs 45 slots on average. On six further interfaces
+(B, D, G, J, P, Q) nothing is rejected, but the limit settles at 56--64\% of the mean-fed one; at 90\%
+load three of them begin to reject (0.1--1.1\%), and ten of the 19 interfaces reject in all.
+
+The mean is not safe either. Interfaces R and S have extreme upper tails ($c\approx 7$; a 99th percentile
+more than ten times the median), which make the window mean itself noisy ($c$ of 0.28 and 0.30 for 560
+draws). At $\tau=1$ the mean-fed limiter rejects 56\% and 32\% on them, and on R it does worse than the
+minimum-fed one. On the other 17 interfaces it rejects nothing. At the Java default tolerance of 1.5 the
+mean-fed limiter rejects nothing on any of the 19, while the minimum-fed one still rejects 50--57\% on
+three.
+
+\paragraph{The extreme lower tail decides.} On the affected interfaces the fastest readings are
+rare and lie far below the rest. Interface M has a 0.1st percentile of 15\,ms, and eight of its 9754
+readings are between 1 and 10\,ms; O has four zero readings and two more below 5\,ms among 45{,}897. We
+repeated the $\tau=1$ minimum-fed runs without the readings below each interface's 0.1st percentile, which
+removes between 0 and 24 readings per interface (last column of Table~\ref{tab:trace}). The minimum-fed
+limiter then rejects nothing on any of the 19 at 70\% load, and at 90\% load at most 1.5\% on four. On
+six interfaces (I, M, O, Q, R, S) its limit still settles at half to three quarters of the 150 or so that
+it reaches on the others. The trim removes the bottom 0.1\% by construction, and not all of what it removes is far from the rest: on O, 18 of the 24 trimmed readings are at 9 or 10\,ms against a 0.1st percentile of 11\,ms. We did not apply the same trim to the synthetic distributions. The trace does not say what the fastest responses are (fast failures, cache hits and short-circuit paths are all plausible) and at 1\,ms resolution it cannot describe this tail well. What the result shows is that, on real data, whether a minimum-fed Gradient2 limiter rejects traffic is decided by fewer than 0.1\% of calls. The library discards
+only samples under 100\,$\mu$s, a rule our simulation omits; at most it would remove readings of zero
+here. Without the five zero readings (four on O), O rejects 53\% instead of 57\% and no other figure
+moves by more than 0.2 points.
+
+\paragraph{Robustness.} Replayed in trace order, the minimum-fed limiter rejects on six of the same seven
+interfaces (E recovers) and the mean-fed one on the same two. This is a limited test: at 560 requests per
+second an interface's 30 minutes of calls pass in 9 to 154 seconds and then repeat, so the replay keeps
+the order of neighbouring calls but not the pace of the trace, and its ten runs differ only in where
+they start. The 1\,ms resolution does not drive the results: without spreading readings over their bin,
+every figure in the $\tau=1$ minimum column changes by at most 0.2 points.
+
+The spread of the response times does not predict which interfaces suffer under the minimum: Q, with
+$c=1.07$, rejects nothing and C, with $c=0.22$, is not spared. The spread of the window minimum orders
+them better. Post hoc, the seven rejecting interfaces have $c_{\min}$ between 0.17 and 0.65 and the 12 others
+between 0.01 and 0.15. The gap is narrow and the sample small, so we read this as support for the
+account in Section~\ref{sec:noise}, not as a threshold: an interface whose fastest calls cluster at a
+floor has a steady minimum however long its upper tail is, and one whose fastest calls are rare and
+scattered does not.
+
+The trace records response times at the caller, pooled over the instances of a service, including
+downstream time, and only for sampled calls; we use them as realistic shapes, not as a model of one server.
+
+\section{Related work}
+
+Delay-based congestion control has long faced the problem of estimating an unloaded delay from noisy
+samples. TCP Vegas compares the current round-trip time with the minimum ever seen~\cite{vegas}; LEDBAT
+and BBR keep a windowed minimum, and BBR must periodically drain its queue to refresh it~\cite{ledbat,bbr};
+Copa estimates queueing delay from minima of the round-trip time over a short and a long window~\cite{copa}; CoDel tracks the minimum sojourn time
+over an interval~\cite{codel}. Arun et al.\ prove that delay-convergent algorithms can starve flows when
+measured delay has non-congestive jitter larger than the algorithm's operating range~\cite{starvation}.
+Our setting is the server-side analogue. Network paths have a propagation delay that acts as a hard floor,
+which is why minimum filters work there; request latencies of a service often have no comparable floor,
+and the window minimum is then a noisy order statistic.
+
+Overload control for services has mostly been studied at the level of admission policy: SEDA's adaptive
+admission control~\cite{seda}, DAGOR's queueing-time detection and priority-based shedding at
+WeChat~\cite{dagor}, Breakwater's credit-based scheme driven by queueing delay~\cite{breakwater}, and more
+recently TopFull and Rajomon~\cite{topfull,rajomon}. These systems choose their overload signal
+deliberately (often queueing time, not total latency) but do not isolate the effect of the window
+statistic. Industrial reports describe gradient limiters in production~\cite{netflixblog,cinnamon,envoy}.
+Envoy measures the unloaded latency in separate periodic windows at very low concurrency, summarises both
+windows by a configurable percentile, and adds a buffer to the baseline to allow for normal variance. Our
+results quantify why such measures are needed.
+
+\section{Limitations and next steps}
+
+The evidence covers one algorithm, Gradient2, in one Go port, on a construction path that is not the
+library's default. Service times are independent draws, from synthetic distributions or from the empirical distributions of
+one trace, or a cyclic replay of that trace. Nineteen slow interfaces from 30 minutes of one company's trace,
+read at 1\,ms resolution and rescaled to a common mean, do not tell us how common the harmful regime is in
+general, and the trace cannot resolve the lower tail of fast services at all.
+The closed loop is a simulation, checked against a real server only on one machine over the loopback interface, with synthetic service times and 40-minute runs. The fixed point in
+Section~\ref{sec:bound} ignores the baseline correction; a model that includes it is future work.
+
+We plan to (1)~use traces with finer time resolution and per-instance latency; (2)~repeat the real-server runs across machines and extend
+them to the Java library, Envoy and other ports; (3)~evaluate the cost of each statistic during real
+overload, since a steadier statistic may react more slowly; and (4)~release the test harness so that
+maintainers can run these checks in continuous integration.
+
+\section{Reproducibility and availability}
+
+The four experiment programs (about 1100 lines of Go, depending only on the library under test), their raw
+output, and the scripts that apply the selection rule and rebuild the trace extract from the public source will be made public with the
+article. The simulations are seeded and deterministic; the real-server runs are seeded for service times and arrivals but depend on wall-clock timing, so their results vary between runs. Table~\ref{tab:trace} labels interfaces A--S in order of
+$c$; the raw output gives their trace identifiers.
+
+\begin{acks}
+Generative AI tools were used in developing the experiment code and in drafting and editing this text. The
+author reviewed all content and is responsible for it.
+\end{acks}
+
+\begin{thebibliography}{20}
+\bibitem{netflixblog} Eran Landau, William Thurston, and Tim Bozarth. 2018. Performance Under Load. Netflix Technology Blog. \url{https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581}
+\bibitem{netflixrepo} Netflix. 2018--2026. concurrency-limits. \url{https://github.com/Netflix/concurrency-limits}
+\bibitem{gorepo} Cody Lee and contributors. 2026. go-concurrency-limits, version 1.0.2. \url{https://github.com/platinummonkey/go-concurrency-limits}
+\bibitem{envoy} Envoy Project Authors. 2019--2026. Adaptive Concurrency filter. \url{https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter}
+\bibitem{cinnamon} Timothy Smyth, Jakob Holdgaard Thomsen, and Vladimir Gavrilenko. 2023. Cinnamon Auto-Tuner: Adaptive Concurrency in the Wild. Uber Engineering Blog, December 2023. \url{https://www.uber.com/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild}
+\bibitem{orderstats} Herbert A. David and Haikady N. Nagaraja. 2003. \emph{Order Statistics} (3rd ed.). Wiley.
+\bibitem{vegas} Lawrence S. Brakmo, Sean W. O'Malley, and Larry L. Peterson. 1994. TCP Vegas: New Techniques for Congestion Detection and Avoidance. In \emph{Proc. ACM SIGCOMM}.
+\bibitem{ledbat} Stanislav Shalunov, Greg Hazel, Janardhan Iyengar, and Mirja Kuehlewind. 2012. Low Extra Delay Background Transport (LEDBAT). RFC 6817.
+\bibitem{bbr} Neal Cardwell, Yuchung Cheng, C. Stephen Gunn, Soheil Hassas Yeganeh, and Van Jacobson. 2016. BBR: Congestion-Based Congestion Control. \emph{ACM Queue} 14, 5.
+\bibitem{copa} Venkat Arun and Hari Balakrishnan. 2018. Copa: Practical Delay-Based Congestion Control for the Internet. In \emph{Proc. USENIX NSDI}.
+\bibitem{codel} Kathleen Nichols and Van Jacobson. 2012. Controlling Queue Delay. \emph{ACM Queue} 10, 5.
+\bibitem{starvation} Venkat Arun, Mohammad Alizadeh, and Hari Balakrishnan. 2022. Starvation in End-to-End Congestion Control. In \emph{Proc. ACM SIGCOMM}.
+\bibitem{seda} Matt Welsh and David Culler. 2003. Adaptive Overload Control for Busy Internet Servers. In \emph{Proc. USENIX USITS}.
+\bibitem{dagor} Hao Zhou, Ming Chen, Qian Lin, Yong Wang, Xiaobin She, Sifan Liu, Rui Gu, Beng Chin Ooi, and Junfeng Yang. 2018. Overload Control for Scaling WeChat Microservices. In \emph{Proc. ACM SoCC}.
+\bibitem{breakwater} Inho Cho, Ahmed Saeed, Joshua Fried, Seo Jin Park, Mohammad Alizadeh, and Adam Belay. 2020. Overload Control for $\mu$s-scale RPCs with Breakwater. In \emph{Proc. USENIX OSDI}.
+\bibitem{topfull} Jinwoo Park, Jaehyeong Park, Youngmok Jung, Hwijoon Lim, Hyunho Yeo, and Dongsu Han. 2024. TopFull: An Adaptive Top-Down Overload Control for SLO-Oriented Microservices. In \emph{Proc. ACM SIGCOMM}.
+\bibitem{rajomon} Jiali Xing, Akis Giannoukos, Paul Loh, Shuyue Wang, Justin Qiu, Henri Maxime Demoulin, Konstantinos Kallas, and Benjamin C. Lee. 2025. Rajomon: Decentralized and Coordinated Overload Control for Latency-Sensitive Microservices. In \emph{Proc. USENIX NSDI}.
+\bibitem{alitrace} Shutian Luo, Huanle Xu, Kejiang Ye, Guoyao Xu, Liping Zhang, Guodong Yang, and Chengzhong Xu. 2022. The Power of Prediction: Microservice Auto Scaling via Workload Learning. In \emph{Proc. ACM SoCC}. Trace: \url{https://github.com/alibaba/clusterdata/tree/master/cluster-trace-microservices-v2022}
+\bibitem{pr274} Susheel Gounder. 2026. limiter: add NewDefaultLimiterWithAverageRTT. Pull request 274, go-concurrency-limits. \url{https://github.com/platinummonkey/go-concurrency-limits/pull/274}
+\end{thebibliography}
+
+\end{document}

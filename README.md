@@ -160,3 +160,7 @@ failure and the effect does not appear.
 
 Related work and positioning: [RELATED_WORK.md](RELATED_WORK.md). Old in-process model results are kept in
 `results/v0-model` for reference only.
+
+## Paper
+
+A preprint describing the main result is in [paper/paper.pdf](paper/paper.pdf) (journal layout: [paper/paper_elsevier.pdf](paper/paper_elsevier.pdf)). The scripts under `repro/` regenerate every number in it.

@@ -1,0 +1,56 @@
+E. Long-run limit (no cap, 20000 windows, n=300, tolerance 1.0): simulated vs predicted q/E[1-g]
+latency                    min (sim / pred)      mean (sim / pred)
+uniform +-10%              8190 / 14944            2942 / 2998      
+lognormal s=0.25            119 / 119               697 / 696       
+lognormal s=0.5              45 / 67                338 / 339       
+lognormal s=1.0              15 / 41                146 / 147       
+exponential                  10 / 31                184 / 186       
+floor + exponential         250 / 248               195 / 197       
+
+A. Coefficient of variation of the window statistic (2000 windows)
+latency                   n      min     mean      p50      p90
+uniform +-10%            30    0.007    0.010    0.017    0.009
+uniform +-10%           300    0.001    0.003    0.006    0.003
+uniform +-10%          3000    0.000    0.001    0.002    0.001
+lognormal s=0.25         30    0.122    0.046    0.056    0.080
+lognormal s=0.25        300    0.096    0.015    0.019    0.024
+lognormal s=0.25       3000    0.077    0.005    0.006    0.008
+lognormal s=0.5          30    0.238    0.096    0.113    0.161
+lognormal s=0.5         300    0.187    0.031    0.038    0.049
+lognormal s=0.5        3000    0.150    0.010    0.011    0.016
+lognormal s=1.0          30    0.463    0.236    0.227    0.332
+lognormal s=1.0         300    0.362    0.076    0.075    0.098
+lognormal s=1.0        3000    0.289    0.025    0.023    0.032
+exponential              30    0.989    0.178    0.248    0.239
+exponential             300    0.984    0.060    0.084    0.078
+exponential            3000    0.993    0.018    0.027    0.023
+floor + exponential      30    0.336    0.167    0.227    0.232
+floor + exponential     300    0.048    0.057    0.077    0.076
+floor + exponential    3000    0.005    0.017    0.024    0.023
+
+B. Limit after 120 healthy windows (start 20, cap 200), n=300, tolerance 1.0; share of windows that lowered the limit
+latency                       min         mean          p50          p90
+uniform +-10%          115 (  0%)   113 (  0%)   112 (  0%)   113 (  0%)
+lognormal s=0.25        76 (  7%)   106 (  0%)   105 (  0%)   100 (  0%)
+lognormal s=0.5         53 ( 16%)    97 (  0%)    96 (  1%)    88 (  3%)
+lognormal s=1.0         21 ( 25%)    78 (  6%)    82 (  5%)    71 (  9%)
+exponential             20 ( 14%)    86 (  4%)    76 (  7%)    82 (  6%)
+floor + exponential     92 (  4%)    87 (  3%)    78 (  6%)    82 (  5%)
+
+C. Limit after 120 windows fed the minimum, by samples per window (tolerance 1.0)
+latency                  n=30    n=300   n=3000  n=30000
+uniform +-10%             111      115      115      115
+lognormal s=0.25           68       76       82       87
+lognormal s=0.5            38       53       63       67
+lognormal s=1.0            20       21       27       31
+exponential                20       20       20       20
+floor + exponential        46       92      112      115
+
+D. Limit after 120 windows by rttTolerance, n=300 (min / mean)
+latency                     tol 1.0        tol 1.5        tol 2.0
+uniform +-10%            115 /  113     116 /  116     116 /  116
+lognormal s=0.25          76 /  106     116 /  116     116 /  116
+lognormal s=0.5           53 /   97     116 /  116     116 /  116
+lognormal s=1.0           21 /   78      64 /  116     104 /  116
+exponential               20 /   86      20 /  116      21 /  116
+floor + exponential       92 /   87     116 /  116     116 /  116
