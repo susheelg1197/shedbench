@@ -1,0 +1,151 @@
+diff --git a/limit/gradient2.go b/limit/gradient2.go
+index e5bcab3..0d7e613 100644
+--- a/limit/gradient2.go
++++ b/limit/gradient2.go
+@@ -17,6 +17,10 @@ import (
+ // applied to the base RTT so that the value is kept stable yet is allowed to adapt to long term changes in latency
+ // characteristics.
+ //
++// Note: limiter.NewDefaultLimiter reports the minimum RTT of each sample window to the limit. To give Gradient2Limit the
++// average it is designed for, wrap it in a WindowedLimit or build the limiter with
++// limiter.NewDefaultLimiterWithAverageRTT.
++//
+ // The core algorithm re-calculates the limit every sampling window (ex. 1 second) using the formula
+ //     // Calculate the gradient limiting to the range [0.5, 1.0] to filter outliers
+ //     gradient = max(0.5, min(1.0, longtermRtt / currentRtt));
+diff --git a/limiter/default.go b/limiter/default.go
+index ac47511..28250a7 100644
+--- a/limiter/default.go
++++ b/limiter/default.go
+@@ -95,9 +95,13 @@ func (l *DefaultListener) updateLimit(endTime int64, current measurements.Immuta
+ 					minVal = minWindowTime
+ 				}
+ 				l.limiter.nextUpdateTime = endTime + minVal
++				rtt := current.CandidateRTTNanoseconds()
++				if l.limiter.useAverageRTT {
++					rtt = current.AverageRTTNanoseconds()
++				}
+ 				l.limiter.limit.OnSample(
+ 					0,
+-					current.CandidateRTTNanoseconds(),
++					rtt,
+ 					current.MaxInFlight(),
+ 					current.DidDrop(),
+ 				)
+@@ -116,6 +120,7 @@ type DefaultLimiter struct {
+ 	maxWindowTime   int64
+ 	windowSize      int
+ 	minRTTThreshold int64
++	useAverageRTT   bool
+ 	logger          limit.Logger
+ 	registry        core.MetricRegistry
+ 
+@@ -170,7 +175,34 @@ func NewDefaultLimiterWithFactory(
+ 	return NewDefaultLimiter(l, minWindowTime, maxWindowTime, minRTTThreshold, windowSize, strategyFactory(l.EstimatedLimit()), logger, registry)
+ }
+ 
+-// NewDefaultLimiter creates a new DefaultLimiter.
++// NewDefaultLimiterWithAverageRTT creates a new DefaultLimiter that reports the average RTT of each sample window
++// to the Limit algorithm instead of the minimum RTT.
++//
++// NewDefaultLimiter reports the window minimum, which suits algorithms that estimate a no-load RTT such as
++// VegasLimit. Gradient2Limit is designed around the window average: with the minimum, request latencies that vary
++// widely and have no hard floor make the short term RTT noisy relative to the long term RTT, and the estimated limit
++// can stay at its minimum on a service that is not overloaded. This matches limit.WindowedLimit, and the Java
++// library's WindowedLimit, which reports the average by default.
++func NewDefaultLimiterWithAverageRTT(
++	limit core.Limit,
++	minWindowTime int64,
++	maxWindowTime int64,
++	minRTTThreshold int64,
++	windowSize int,
++	strategy core.Strategy,
++	logger limit.Logger,
++	registry core.MetricRegistry,
++) (*DefaultLimiter, error) {
++	l, err := NewDefaultLimiter(limit, minWindowTime, maxWindowTime, minRTTThreshold, windowSize, strategy, logger, registry)
++	if err != nil {
++		return nil, err
++	}
++	l.useAverageRTT = true
++	return l, nil
++}
++
++// NewDefaultLimiter creates a new DefaultLimiter. Each sample window reports its minimum RTT to the Limit algorithm;
++// use NewDefaultLimiterWithAverageRTT to report the average instead.
+ func NewDefaultLimiter(
+ 	limit core.Limit,
+ 	minWindowTime int64,
+diff --git a/limiter/default_test.go b/limiter/default_test.go
+index 8b5cf62..0caf7d8 100644
+--- a/limiter/default_test.go
++++ b/limiter/default_test.go
+@@ -233,3 +233,68 @@ func TestDefaultLimiter(t *testing.T) {
+ 		listener.OnSuccess()
+ 	})
+ }
++
++type recordingLimit struct {
++	rtts []int64
++}
++
++func (l *recordingLimit) EstimatedLimit() int                              { return 10 }
++func (l *recordingLimit) NotifyOnChange(consumer core.LimitChangeListener) {}
++func (l *recordingLimit) OnSample(startTime int64, rtt int64, inFlight int, didDrop bool) {
++	l.rtts = append(l.rtts, rtt)
++}
++
++func TestDefaultLimiterReportedRTT(t *testing.T) {
++	t.Parallel()
++
++	// A window of 20 samples: one fast request (10 ms) and nineteen at 50 ms. Minimum 10 ms, average 48 ms.
++	window := measurements.NewDefaultImmutableSampleWindow()
++	window = window.AddSample(-1, int64(10*time.Millisecond), 5)
++	for i := 0; i < 19; i++ {
++		window = window.AddSample(-1, int64(50*time.Millisecond), 5)
++	}
++
++	cases := []struct {
++		name     string
++		build    func(l core.Limit) (*DefaultLimiter, error)
++		expected int64
++	}{
++		{
++			name: "NewDefaultLimiter reports the window minimum",
++			build: func(l core.Limit) (*DefaultLimiter, error) {
++				return NewDefaultLimiter(l, 1e9, 1e9, 1e5, 10, strategy.NewSimpleStrategy(10),
++					limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
++			},
++			expected: int64(10 * time.Millisecond),
++		},
++		{
++			name: "NewDefaultLimiterWithAverageRTT reports the window average",
++			build: func(l core.Limit) (*DefaultLimiter, error) {
++				return NewDefaultLimiterWithAverageRTT(l, 1e9, 1e9, 1e5, 10, strategy.NewSimpleStrategy(10),
++					limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
++			},
++			expected: int64(48 * time.Millisecond),
++		},
++	}
++	for _, tc := range cases {
++		tc := tc
++		t.Run(tc.name, func(t *testing.T) {
++			asrt := assert.New(t)
++			rec := &recordingLimit{}
++			limiter, err := tc.build(rec)
++			asrt.NoError(err)
++			listener := DefaultListener{limiter: limiter}
++			listener.updateLimit(time.Now().UnixNano(), *window)
++			asrt.Equal([]int64{tc.expected}, rec.rtts)
++		})
++	}
++}
++
++func TestNewDefaultLimiterWithAverageRTTValidation(t *testing.T) {
++	t.Parallel()
++	asrt := assert.New(t)
++	l, err := NewDefaultLimiterWithAverageRTT(nil, 1e9, 1e9, 1e5, 10, strategy.NewSimpleStrategy(10),
++		limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
++	asrt.Error(err)
++	asrt.Nil(l)
++}

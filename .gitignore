@@ -1,0 +1,8 @@
+/shedbench
+repro/paperserver/paperserver
+repro/paperserver/gcl/
+repro/gozero/bin/
+repro/papertrace/data/
+paper/
+__pycache__/
+.DS_Store

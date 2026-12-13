@@ -1,0 +1,4 @@
+interfaces with RPC calls: 102521
+after rule 1 (>=5000 calls): 750
+after rule 2 (all files, no file >30%): 739
+after rule 3 (p0.1 >= 10 ms): 19

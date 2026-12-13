@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="760" height="410" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="600" fill="#191919">brownout-long: requests answered in time</text>
+<text x="16" y="46" font-size="12" fill="#666666">Brownout with a 20 s warm-up and a 20 s tail, for the larger service. Mean of runs; whisker is the 95% interval; tick marks the capacity reference.</text>
+<line x1="130.0" y1="64" x2="130.0" y2="370" stroke="#e6e6e6"/>
+<text x="130.0" y="388" font-size="11" fill="#666666" text-anchor="middle">0%</text>
+<line x1="270.0" y1="64" x2="270.0" y2="370" stroke="#e6e6e6"/>
+<text x="270.0" y="388" font-size="11" fill="#666666" text-anchor="middle">25%</text>
+<line x1="410.0" y1="64" x2="410.0" y2="370" stroke="#e6e6e6"/>
+<text x="410.0" y="388" font-size="11" fill="#666666" text-anchor="middle">50%</text>
+<line x1="550.0" y1="64" x2="550.0" y2="370" stroke="#e6e6e6"/>
+<text x="550.0" y="388" font-size="11" fill="#666666" text-anchor="middle">75%</text>
+<line x1="690.0" y1="64" x2="690.0" y2="370" stroke="#e6e6e6"/>
+<text x="690.0" y="388" font-size="11" fill="#666666" text-anchor="middle">100%</text>
+<text x="120" y="83" font-size="12" fill="#191919" text-anchor="end">none</text>
+<path d="M130,70 h503.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-503.9 z" fill="#257de0"><title>none: 90.7% ± 0.2 (capacity reference 89.5%)</title></path>
+<line x1="636.6" y1="79" x2="639.2" y2="79" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.4" y1="67" x2="631.4" y2="91" stroke="#666666" stroke-width="2"/>
+<text x="647.2" y="83" font-size="12" fill="#191919">90.7%</text>
+<text x="120" y="113" font-size="12" fill="#191919" text-anchor="end">ratelimit</text>
+<path d="M130,100 h503.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-503.9 z" fill="#257de0"><title>ratelimit: 90.7% ± 0.2 (capacity reference 89.5%)</title></path>
+<line x1="636.6" y1="109" x2="639.1" y2="109" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.4" y1="97" x2="631.4" y2="121" stroke="#666666" stroke-width="2"/>
+<text x="647.1" y="113" font-size="12" fill="#191919">90.7%</text>
+<text x="120" y="143" font-size="12" fill="#191919" text-anchor="end">static</text>
+<path d="M130,130 h501.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-501.1 z" fill="#257de0"><title>static: 90.2% ± 0.1 (capacity reference 89.5%)</title></path>
+<line x1="634.4" y1="139" x2="635.8" y2="139" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.4" y1="127" x2="631.4" y2="151" stroke="#666666" stroke-width="2"/>
+<text x="643.8" y="143" font-size="12" fill="#191919">90.2%</text>
+<text x="120" y="173" font-size="12" fill="#191919" text-anchor="end">aimd-ref</text>
+<path d="M130,160 h447.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-447.8 z" fill="#257de0"><title>aimd-ref: 80.7% ± 0.6 (capacity reference 89.4%)</title></path>
+<line x1="578.7" y1="169" x2="584.9" y2="169" stroke="#191919" stroke-width="1.5"/>
+<line x1="630.6" y1="157" x2="630.6" y2="181" stroke="#666666" stroke-width="2"/>
+<text x="638.6" y="173" font-size="12" fill="#191919">80.7%</text>
+<text x="120" y="203" font-size="12" fill="#191919" text-anchor="end">gcl-aimd</text>
+<path d="M130,190 h192.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-192.5 z" fill="#257de0"><title>gcl-aimd: 35.1% ± 1.2 (capacity reference 89.4%)</title></path>
+<line x1="319.9" y1="199" x2="333.2" y2="199" stroke="#191919" stroke-width="1.5"/>
+<line x1="630.6" y1="187" x2="630.6" y2="211" stroke="#666666" stroke-width="2"/>
+<text x="638.6" y="203" font-size="12" fill="#191919">35.1%</text>
+<text x="120" y="233" font-size="12" fill="#191919" text-anchor="end">gcl-aimd-fastwin</text>
+<path d="M130,220 h427.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-427.5 z" fill="#257de0"><title>gcl-aimd-fastwin: 77.0% ± 1.1 (capacity reference 89.5%)</title></path>
+<line x1="555.1" y1="229" x2="567.9" y2="229" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.0" y1="217" x2="631.0" y2="241" stroke="#666666" stroke-width="2"/>
+<text x="639.0" y="233" font-size="12" fill="#191919">77.0%</text>
+<text x="120" y="263" font-size="12" fill="#191919" text-anchor="end">gcl-vegas</text>
+<path d="M130,250 h93.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-93.7 z" fill="#257de0"><title>gcl-vegas: 17.4% ± 2.9 (capacity reference 89.4%)</title></path>
+<line x1="211.5" y1="259" x2="243.9" y2="259" stroke="#191919" stroke-width="1.5"/>
+<line x1="630.7" y1="247" x2="630.7" y2="271" stroke="#666666" stroke-width="2"/>
+<text x="638.7" y="263" font-size="12" fill="#191919">17.4%</text>
+<text x="120" y="293" font-size="12" fill="#191919" text-anchor="end">gcl-gradient2</text>
+<path d="M130,280 h221.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-221.3 z" fill="#257de0"><title>gcl-gradient2: 40.2% ± 1.5 (capacity reference 89.7%)</title></path>
+<line x1="347.0" y1="289" x2="363.7" y2="289" stroke="#191919" stroke-width="1.5"/>
+<line x1="632.1" y1="277" x2="632.1" y2="301" stroke="#666666" stroke-width="2"/>
+<text x="640.1" y="293" font-size="12" fill="#191919">40.2%</text>
+<text x="120" y="323" font-size="12" fill="#191919" text-anchor="end">failsafe</text>
+<path d="M130,310 h264.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-264.7 z" fill="#257de0"><title>failsafe: 48.0% ± 10.6 (capacity reference 89.6%)</title></path>
+<line x1="339.1" y1="319" x2="458.2" y2="319" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.6" y1="307" x2="631.6" y2="331" stroke="#666666" stroke-width="2"/>
+<text x="639.6" y="323" font-size="12" fill="#191919">48.0%</text>
+<text x="120" y="353" font-size="12" fill="#191919" text-anchor="end">codel</text>
+<path d="M130,340 h497.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-497.5 z" fill="#257de0"><title>codel: 89.6% ± 0.2 (capacity reference 89.6%)</title></path>
+<line x1="630.6" y1="349" x2="632.4" y2="349" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.9" y1="337" x2="631.9" y2="361" stroke="#666666" stroke-width="2"/>
+<text x="640.4" y="353" font-size="12" fill="#191919">89.6%</text>
+</svg>

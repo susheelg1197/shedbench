@@ -1,0 +1,30 @@
+F. Ablation of the baseline correction (fed the minimum, n=300, tolerance 1, floor 1, cap 10000, 20000 windows)
+latency                library  own+corr  own-corr fixed point  L/mean(min)  corr rate
+lognormal s=0.25         118.6     119.1     119.1       119.3         1.00       0.0%
+lognormal s=0.5           45.3      45.8      66.5        66.6         0.94       0.2%
+lognormal s=1.0           14.5      15.0      41.1        41.1         0.68       1.5%
+exponential               10.4      10.9      30.9        30.7         0.22      10.9%
+floor + exponential      249.7     250.2     250.2       248.4         1.00       0.0%
+
+G. Closed loop, virtual time: 64 workers, mean service 80 ms, Poisson arrivals, 4 h, first 30 min discarded, 10 seeds
+   cells: rejected % (min-max over seeds) / mean limit
+latency             load  tol                fed the minimum                   fed the mean
+lognormal s=0.25     50%  1.0     0.0% ( 0.0- 0.0) /   114     0.0% ( 0.0- 0.0) /   120
+lognormal s=0.25     70%  1.0     0.0% ( 0.0- 0.0) /   135     0.0% ( 0.0- 0.0) /   153
+lognormal s=0.25     90%  1.0     0.0% ( 0.0- 0.0) /   123     0.0% ( 0.0- 0.0) /   158
+lognormal s=0.25     70%  1.5     0.0% ( 0.0- 0.0) /   155     0.0% ( 0.0- 0.0) /   155
+lognormal s=0.5      50%  1.0     4.4% ( 2.9- 6.4) /    47     0.0% ( 0.0- 0.0) /   118
+lognormal s=0.5      70%  1.0    13.3% (10.4-17.1) /    50     0.0% ( 0.0- 0.0) /   150
+lognormal s=0.5      90%  1.0    23.6% (16.3-29.9) /    50     0.0% ( 0.0- 0.0) /   154
+lognormal s=0.5      70%  1.5     0.0% ( 0.0- 0.0) /   155     0.0% ( 0.0- 0.0) /   155
+lognormal s=1.0      50%  1.0    40.3% (40.1-40.5) /    20     0.0% ( 0.0- 0.0) /    98
+lognormal s=1.0      70%  1.0    56.2% (55.8-56.4) /    20     0.0% ( 0.0- 0.0) /   125
+lognormal s=1.0      90%  1.0    65.4% (65.2-65.6) /    20     0.0% ( 0.0- 0.0) /   126
+lognormal s=1.0      70%  1.5    12.6% ( 9.2-16.5) /    53     0.0% ( 0.0- 0.0) /   159
+
+H. First 30 s only (cold start from limit 20), lognormal s=0.5, 70% load, tolerance 1, 10 seeds: rejected %
+   mean-fed=false  40.0%
+   mean-fed=true   36.2%
+
+H2. 20-minute runs, nothing discarded, lognormal s=0.5, 70% load, tolerance 1, fed the minimum, 10 seeds: rejected %
+    16.0% ( 2.8-32.5)

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="760" height="290" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="600" fill="#191919">steady: requests answered in time</text>
+<text x="16" y="46" font-size="12" fill="#666666">Healthy service at a constant 70% of capacity for 60 s. Nothing goes wrong; any rejection is the strategy's own doing. Mean of runs; whisker is the 95% interval; tick marks the capacity reference.</text>
+<line x1="130.0" y1="64" x2="130.0" y2="250" stroke="#e6e6e6"/>
+<text x="130.0" y="268" font-size="11" fill="#666666" text-anchor="middle">0%</text>
+<line x1="270.0" y1="64" x2="270.0" y2="250" stroke="#e6e6e6"/>
+<text x="270.0" y="268" font-size="11" fill="#666666" text-anchor="middle">25%</text>
+<line x1="410.0" y1="64" x2="410.0" y2="250" stroke="#e6e6e6"/>
+<text x="410.0" y="268" font-size="11" fill="#666666" text-anchor="middle">50%</text>
+<line x1="550.0" y1="64" x2="550.0" y2="250" stroke="#e6e6e6"/>
+<text x="550.0" y="268" font-size="11" fill="#666666" text-anchor="middle">75%</text>
+<line x1="690.0" y1="64" x2="690.0" y2="250" stroke="#e6e6e6"/>
+<text x="690.0" y="268" font-size="11" fill="#666666" text-anchor="middle">100%</text>
+<text x="120" y="83" font-size="12" fill="#191919" text-anchor="end">aimd-ref</text>
+<path d="M130,70 h556.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-556.0 z" fill="#257de0"><title>aimd-ref: 100.0% ± 0.0 (capacity reference 100.0%)</title></path>
+<line x1="689.9" y1="79" x2="690.0" y2="79" stroke="#191919" stroke-width="1.5"/>
+<line x1="690.0" y1="67" x2="690.0" y2="91" stroke="#666666" stroke-width="2"/>
+<text x="698.0" y="83" font-size="12" fill="#191919">100.0%</text>
+<text x="120" y="113" font-size="12" fill="#191919" text-anchor="end">gcl-aimd</text>
+<path d="M130,100 h407.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-407.9 z" fill="#257de0"><title>gcl-aimd: 73.5% ± 0.5 (capacity reference 100.0%)</title></path>
+<line x1="539.3" y1="109" x2="544.4" y2="109" stroke="#191919" stroke-width="1.5"/>
+<line x1="690.0" y1="97" x2="690.0" y2="121" stroke="#666666" stroke-width="2"/>
+<text x="698.0" y="113" font-size="12" fill="#191919">73.5%</text>
+<text x="120" y="143" font-size="12" fill="#191919" text-anchor="end">gcl-vegas</text>
+<path d="M130,130 h108.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-108.1 z" fill="#257de0"><title>gcl-vegas: 20.0% ± 0.9 (capacity reference 100.0%)</title></path>
+<line x1="237.3" y1="139" x2="247.0" y2="139" stroke="#191919" stroke-width="1.5"/>
+<line x1="690.0" y1="127" x2="690.0" y2="151" stroke="#666666" stroke-width="2"/>
+<text x="698.0" y="143" font-size="12" fill="#191919">20.0%</text>
+<text x="120" y="173" font-size="12" fill="#191919" text-anchor="end">gcl-gradient2</text>
+<path d="M130,160 h263.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-263.4 z" fill="#257de0"><title>gcl-gradient2: 47.8% ± 4.6 (capacity reference 100.0%)</title></path>
+<line x1="371.6" y1="169" x2="423.3" y2="169" stroke="#191919" stroke-width="1.5"/>
+<line x1="690.0" y1="157" x2="690.0" y2="181" stroke="#666666" stroke-width="2"/>
+<text x="698.0" y="173" font-size="12" fill="#191919">47.8%</text>
+<text x="120" y="203" font-size="12" fill="#191919" text-anchor="end">failsafe</text>
+<path d="M130,190 h387.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-387.1 z" fill="#257de0"><title>failsafe: 69.8% ± 23.1 (capacity reference 100.0%)</title></path>
+<line x1="391.6" y1="199" x2="650.6" y2="199" stroke="#191919" stroke-width="1.5"/>
+<line x1="690.0" y1="187" x2="690.0" y2="211" stroke="#666666" stroke-width="2"/>
+<text x="698.0" y="203" font-size="12" fill="#191919">69.8%</text>
+<text x="120" y="233" font-size="12" fill="#191919" text-anchor="end">codel</text>
+<path d="M130,220 h555.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-555.9 z" fill="#257de0"><title>codel: 100.0% ± 0.0 (capacity reference 100.0%)</title></path>
+<line x1="689.9" y1="229" x2="690.0" y2="229" stroke="#191919" stroke-width="1.5"/>
+<line x1="690.0" y1="217" x2="690.0" y2="241" stroke="#666666" stroke-width="2"/>
+<text x="698.0" y="233" font-size="12" fill="#191919">100.0%</text>
+</svg>

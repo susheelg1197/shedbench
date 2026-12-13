@@ -1,0 +1,56 @@
+{
+  "spike": {
+    "phases": "5s@0.5,10s@2.0,10s@0.5",
+    "retries": 0,
+    "disturb": [
+      5,
+      15
+    ],
+    "about": "Load doubles past capacity for 10 s, then returns to half."
+  },
+  "brownout": {
+    "phases": "5s@0.7,10s@0.7@3,15s@0.7",
+    "retries": 0,
+    "disturb": [
+      5,
+      15
+    ],
+    "about": "Load stays at 70% of capacity while the service runs 3x slower for 10 s."
+  },
+  "ramp": {
+    "phases": "4s@0.6,2s@0.8,2s@1.0,2s@1.2,2s@1.4,2s@1.6,2s@1.8,2s@2.0,6s@0.6",
+    "retries": 0,
+    "disturb": [
+      6,
+      18
+    ],
+    "about": "Load climbs in steps from 60% to 200% of capacity, then drops back."
+  },
+  "retrystorm": {
+    "phases": "5s@0.8,3s@2.0,17s@0.8",
+    "retries": 2,
+    "disturb": [
+      5,
+      8
+    ],
+    "about": "A 3 s spike to 200% while every caller retries a failed request up to twice."
+  },
+  "brownout-long": {
+    "phases": "20s@0.7,10s@0.7@3,20s@0.7",
+    "retries": 0,
+    "disturb": [
+      20,
+      30
+    ],
+    "about": "Brownout with a 20 s warm-up and a 20 s tail, for the larger service."
+  },
+  "steady": {
+    "phases": "60s@0.7",
+    "retries": 0,
+    "disturb": [
+      0,
+      0
+    ],
+    "about": "Healthy service at a constant 70% of capacity for 60 s. Nothing goes wrong; any rejection is the strategy's own doing."
+  }
+}

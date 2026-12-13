@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 778 616" width="778" height="616" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="778" height="616" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="600" fill="#191919">brownout: share answered in time, second by second</text>
+<text x="16" y="46" font-size="12" fill="#666666">Mean across runs. The shaded band is the disturbance. Each panel runs 0 to 100%.</text>
+<rect x="76.2" y="70" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="40" y1="160.0" x2="250" y2="160.0" stroke="#e6e6e6"/>
+<line x1="40" y1="115.0" x2="250" y2="115.0" stroke="#e6e6e6"/>
+<line x1="40" y1="70.0" x2="250" y2="70.0" stroke="#e6e6e6"/>
+<text x="34" y="74.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="34" y="164.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="40" y="174" font-size="10" fill="#666666">0 s</text>
+<text x="250" y="174" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="40.0,70.0 47.2,70.0 54.5,70.0 61.7,70.0 69.0,70.0 76.2,115.8 83.4,119.1 90.7,119.8 97.9,116.4 105.2,116.7 112.4,118.5 119.7,117.6 126.9,117.9 134.1,118.3 141.4,114.2 148.6,70.0 155.9,70.0 163.1,70.0 170.3,70.0 177.6,70.0 184.8,70.0 192.1,70.0 199.3,70.0 206.6,70.0 213.8,70.0 221.0,70.0 228.3,70.0 235.5,70.0 242.8,70.0 250.0,70.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="62" font-size="12" font-weight="600" fill="#191919">none</text>
+<rect x="322.2" y="70" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="286" y1="160.0" x2="496" y2="160.0" stroke="#e6e6e6"/>
+<line x1="286" y1="115.0" x2="496" y2="115.0" stroke="#e6e6e6"/>
+<line x1="286" y1="70.0" x2="496" y2="70.0" stroke="#e6e6e6"/>
+<text x="280" y="74.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="280" y="164.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="286" y="174" font-size="10" fill="#666666">0 s</text>
+<text x="496" y="174" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="286.0,70.0 293.2,70.0 300.5,70.0 307.7,70.0 315.0,70.0 322.2,115.6 329.4,119.2 336.7,119.9 343.9,116.9 351.2,116.7 358.4,118.5 365.7,117.6 372.9,117.9 380.1,118.4 387.4,114.1 394.6,70.0 401.9,70.0 409.1,70.0 416.3,70.8 423.6,70.0 430.8,70.0 438.1,70.0 445.3,70.0 452.6,70.0 459.8,70.0 467.0,70.0 474.3,70.0 481.5,70.0 488.8,70.0 496.0,70.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="286" y="62" font-size="12" font-weight="600" fill="#191919">ratelimit</text>
+<rect x="568.2" y="70" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="532" y1="160.0" x2="742" y2="160.0" stroke="#e6e6e6"/>
+<line x1="532" y1="115.0" x2="742" y2="115.0" stroke="#e6e6e6"/>
+<line x1="532" y1="70.0" x2="742" y2="70.0" stroke="#e6e6e6"/>
+<text x="526" y="74.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="526" y="164.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="532" y="174" font-size="10" fill="#666666">0 s</text>
+<text x="742" y="174" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="532.0,70.0 539.2,70.0 546.5,70.0 553.7,70.0 561.0,70.0 568.2,115.9 575.4,119.9 582.7,117.2 589.9,118.0 597.2,118.1 604.4,116.8 611.7,117.3 618.9,117.7 626.1,118.0 633.4,117.3 640.6,70.6 647.9,70.0 655.1,70.0 662.3,70.0 669.6,70.0 676.8,70.0 684.1,70.0 691.3,70.0 698.6,70.0 705.8,70.0 713.0,70.0 720.3,70.0 727.5,70.0 734.8,70.0 742.0,70.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="532" y="62" font-size="12" font-weight="600" fill="#191919">static</text>
+<rect x="76.2" y="204" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="40" y1="294.0" x2="250" y2="294.0" stroke="#e6e6e6"/>
+<line x1="40" y1="249.0" x2="250" y2="249.0" stroke="#e6e6e6"/>
+<line x1="40" y1="204.0" x2="250" y2="204.0" stroke="#e6e6e6"/>
+<text x="34" y="208.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="34" y="298.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="40" y="308" font-size="10" fill="#666666">0 s</text>
+<text x="250" y="308" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="40.0,204.2 47.2,204.0 54.5,204.0 61.7,204.0 69.0,204.0 76.2,254.3 83.4,253.5 90.7,252.4 97.9,249.7 105.2,251.9 112.4,252.5 119.7,249.9 126.9,252.2 134.1,251.7 141.4,253.0 148.6,205.2 155.9,204.0 163.1,204.0 170.3,204.0 177.6,204.0 184.8,204.0 192.1,204.0 199.3,204.0 206.6,204.0 213.8,204.0 221.0,204.0 228.3,204.0 235.5,204.0 242.8,204.0 250.0,204.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="196" font-size="12" font-weight="600" fill="#191919">aimd-ref</text>
+<rect x="322.2" y="204" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="286" y1="294.0" x2="496" y2="294.0" stroke="#e6e6e6"/>
+<line x1="286" y1="249.0" x2="496" y2="249.0" stroke="#e6e6e6"/>
+<line x1="286" y1="204.0" x2="496" y2="204.0" stroke="#e6e6e6"/>
+<text x="280" y="208.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="280" y="298.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="286" y="308" font-size="10" fill="#666666">0 s</text>
+<text x="496" y="308" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="286.0,207.1 293.2,205.9 300.5,206.2 307.7,205.6 315.0,204.8 322.2,251.6 329.4,253.8 336.7,255.0 343.9,254.1 351.2,260.2 358.4,265.1 365.7,269.6 372.9,275.6 380.1,278.3 387.4,282.1 394.6,271.9 401.9,266.0 409.1,255.6 416.3,246.2 423.6,236.4 430.8,228.7 438.1,224.0 445.3,217.1 452.6,211.9 459.8,210.3 467.0,208.7 474.3,207.0 481.5,205.6 488.8,205.3 496.0,204.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="286" y="196" font-size="12" font-weight="600" fill="#191919">gcl-aimd</text>
+<rect x="568.2" y="204" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="532" y1="294.0" x2="742" y2="294.0" stroke="#e6e6e6"/>
+<line x1="532" y1="249.0" x2="742" y2="249.0" stroke="#e6e6e6"/>
+<line x1="532" y1="204.0" x2="742" y2="204.0" stroke="#e6e6e6"/>
+<text x="526" y="208.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="526" y="298.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="532" y="308" font-size="10" fill="#666666">0 s</text>
+<text x="742" y="308" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="532.0,205.8 539.2,204.3 546.5,204.4 553.7,204.7 561.0,204.2 568.2,252.5 575.4,260.3 582.7,265.6 589.9,262.5 597.2,260.8 604.4,266.5 611.7,264.6 618.9,272.1 626.1,274.4 633.4,269.5 640.6,222.8 647.9,205.2 655.1,204.9 662.3,204.5 669.6,204.3 676.8,204.3 684.1,204.2 691.3,204.2 698.6,204.1 705.8,204.1 713.0,204.0 720.3,204.1 727.5,204.0 734.8,204.2 742.0,204.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="532" y="196" font-size="12" font-weight="600" fill="#191919">gcl-aimd-fastwin</text>
+<rect x="76.2" y="338" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="40" y1="428.0" x2="250" y2="428.0" stroke="#e6e6e6"/>
+<line x1="40" y1="383.0" x2="250" y2="383.0" stroke="#e6e6e6"/>
+<line x1="40" y1="338.0" x2="250" y2="338.0" stroke="#e6e6e6"/>
+<text x="34" y="342.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="34" y="432.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="40" y="442" font-size="10" fill="#666666">0 s</text>
+<text x="250" y="442" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="40.0,338.0 47.2,338.0 54.5,338.1 61.7,338.4 69.0,338.1 76.2,384.8 83.4,387.5 90.7,386.0 97.9,383.3 105.2,385.9 112.4,386.2 119.7,383.8 126.9,387.2 134.1,385.3 141.4,386.7 148.6,344.2 155.9,342.3 163.1,340.7 170.3,340.5 177.6,340.5 184.8,340.3 192.1,340.5 199.3,339.6 206.6,339.1 213.8,339.0 221.0,339.0 228.3,339.1 235.5,338.9 242.8,338.5 250.0,338.6" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="330" font-size="12" font-weight="600" fill="#191919">gcl-vegas</text>
+<rect x="322.2" y="338" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="286" y1="428.0" x2="496" y2="428.0" stroke="#e6e6e6"/>
+<line x1="286" y1="383.0" x2="496" y2="383.0" stroke="#e6e6e6"/>
+<line x1="286" y1="338.0" x2="496" y2="338.0" stroke="#e6e6e6"/>
+<text x="280" y="342.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="280" y="432.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="286" y="442" font-size="10" fill="#666666">0 s</text>
+<text x="496" y="442" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="286.0,338.0 293.2,338.0 300.5,338.0 307.7,338.3 315.0,338.1 322.2,384.5 329.4,387.0 336.7,385.5 343.9,384.8 351.2,385.9 358.4,385.6 365.7,384.8 372.9,385.9 380.1,385.9 387.4,384.6 394.6,339.3 401.9,338.2 409.1,338.0 416.3,338.0 423.6,338.0 430.8,338.0 438.1,338.0 445.3,338.0 452.6,338.0 459.8,338.0 467.0,338.0 474.3,338.0 481.5,338.0 488.8,338.0 496.0,338.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="286" y="330" font-size="12" font-weight="600" fill="#191919">gcl-gradient2</text>
+<rect x="568.2" y="338" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="532" y1="428.0" x2="742" y2="428.0" stroke="#e6e6e6"/>
+<line x1="532" y1="383.0" x2="742" y2="383.0" stroke="#e6e6e6"/>
+<line x1="532" y1="338.0" x2="742" y2="338.0" stroke="#e6e6e6"/>
+<text x="526" y="342.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="526" y="432.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="532" y="442" font-size="10" fill="#666666">0 s</text>
+<text x="742" y="442" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="532.0,338.0 539.2,338.0 546.5,338.0 553.7,338.2 561.0,338.0 568.2,384.1 575.4,387.3 582.7,385.1 589.9,385.4 597.2,387.0 604.4,384.1 611.7,385.8 618.9,385.9 626.1,384.6 633.4,385.9 640.6,339.2 647.9,338.2 655.1,338.0 662.3,338.2 669.6,338.1 676.8,338.0 684.1,338.1 691.3,338.0 698.6,338.0 705.8,338.0 713.0,338.1 720.3,338.0 727.5,338.0 734.8,338.0 742.0,338.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="532" y="330" font-size="12" font-weight="600" fill="#191919">failsafe</text>
+<rect x="76.2" y="472" width="72.4" height="90" fill="#f3f3f3"/>
+<line x1="40" y1="562.0" x2="250" y2="562.0" stroke="#e6e6e6"/>
+<line x1="40" y1="517.0" x2="250" y2="517.0" stroke="#e6e6e6"/>
+<line x1="40" y1="472.0" x2="250" y2="472.0" stroke="#e6e6e6"/>
+<text x="34" y="476.0" font-size="10" fill="#666666" text-anchor="end">100</text>
+<text x="34" y="566.0" font-size="10" fill="#666666" text-anchor="end">0</text>
+<text x="40" y="576" font-size="10" fill="#666666">0 s</text>
+<text x="250" y="576" font-size="10" fill="#666666" text-anchor="end">29 s</text>
+<polyline points="40.0,472.2 47.2,472.1 54.5,472.3 61.7,472.5 69.0,472.3 76.2,519.8 83.4,521.3 90.7,520.9 97.9,517.6 105.2,519.6 112.4,520.4 119.7,517.9 126.9,520.4 134.1,519.6 141.4,520.8 148.6,473.1 155.9,472.9 163.1,472.5 170.3,472.9 177.6,472.7 184.8,472.9 192.1,472.8 199.3,472.2 206.6,472.2 213.8,472.5 221.0,472.6 228.3,472.4 235.5,472.5 242.8,472.2 250.0,472.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="464" font-size="12" font-weight="600" fill="#191919">codel</text>
+</svg>

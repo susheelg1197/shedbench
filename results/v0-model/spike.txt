@@ -1,0 +1,7 @@
+none          offered=20062 good=2146 (10.7% answered in time)
+static        offered=20062 good=11980 (59.7% answered in time)
+aimd          offered=20062 good=11966 (59.6% answered in time)
+gcl-vegas     offered=20062 good=11916 (59.4% answered in time)
+gcl-gradient2 offered=20062 good=11972 (59.7% answered in time)
+gcl-aimd      offered=20062 good=11963 (59.6% answered in time)
+failsafe      offered=20062 good=11975 (59.7% answered in time)

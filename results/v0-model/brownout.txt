@@ -1,0 +1,7 @@
+none          offered=11156 good=2821 (25.3% answered in time)
+static        offered=11156 good=6324 (56.7% answered in time)
+aimd          offered=11156 good=7487 (67.1% answered in time)
+gcl-vegas     offered=11156 good=7786 (69.8% answered in time)
+gcl-gradient2 offered=11156 good=7592 (68.1% answered in time)
+gcl-aimd      offered=11156 good=5164 (46.3% answered in time)
+failsafe      offered=11156 good=7721 (69.2% answered in time)
