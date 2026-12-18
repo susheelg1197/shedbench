@@ -1,0 +1,20 @@
+z23_rc200                      load 0.7  503   0.05%  timeouts  0.00%  served/capacity  70.0%  p50     68 p99    352 ms  n 167033  lag 508 ms
+z23_rc500                      load 0.7  503   0.14%  timeouts  0.00%  served/capacity  69.9%  p50     68 p99    353 ms  n 168000  lag 456 ms
+z23_rc200                      load 1.5  503  40.00%  timeouts  0.00%  served/capacity  90.0%  p50     89 p99    385 ms  n 215861  lag 508 ms
+z23_rc500                      load 1.5  503  39.80%  timeouts  0.00%  served/capacity  90.3%  p50    108 p99    406 ms  n 216893  lag 456 ms
+z23_rc200                      load 0.7  503   0.03%  timeouts  0.00%  served/capacity  70.0%  p50     68 p99    351 ms  n 185121  lag 508 ms
+z23_rc500                      load 0.7  503   0.09%  timeouts  0.00%  served/capacity  69.9%  p50     68 p99    352 ms  n 184852  lag 456 ms
+z23_buf50                      load 0.7  503   0.03%  timeouts  0.00%  served/capacity  70.0%  p50     68 p99    352 ms  n 168067  lag 469 ms
+z23_docs                       load 0.7  503   0.85%  timeouts  0.00%  served/capacity  69.4%  p50     68 p99    352 ms  n 168663  lag 487 ms
+z23_buf50                      load 1.5  503  39.66%  timeouts  0.00%  served/capacity  90.5%  p50     94 p99    388 ms  n 216735  lag 469 ms
+z23_docs                       load 1.5  503  42.29%  timeouts  0.00%  served/capacity  86.6%  p50     86 p99    380 ms  n 215883  lag 487 ms
+z23_buf50                      load 0.7  503   0.03%  timeouts  0.00%  served/capacity  70.0%  p50     68 p99    351 ms  n 184966  lag 469 ms
+z23_docs                       load 0.7  503   2.84%  timeouts  0.00%  served/capacity  68.0%  p50     68 p99    350 ms  n 185063  lag 487 ms
+z23_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     68 p99    353 ms  n 167863  lag 471 ms
+z23_off                        load 1.5  503  12.79%  timeouts 55.96%  served/capacity  46.9%  p50   9426 p99   9995 ms  n 216181  lag 471 ms
+z23_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     69 p99    397 ms  n 184562  lag 471 ms
+http.z23_buf50.adaptive_concurrency.gradient_controller.rq_blocked: 100971
+http.z23_docs.adaptive_concurrency.gradient_controller.rq_blocked: 116513
+http.z23_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.z23_rc200.adaptive_concurrency.gradient_controller.rq_blocked: 100120
+http.z23_rc500.adaptive_concurrency.gradient_controller.rq_blocked: 99995

@@ -1,0 +1,24 @@
+Written BEFORE the runs (Dec 17, 2026, 3:35 PM), after an outside-style review asked for them. Void if the generator's lag exceeds 0.3 s.
+cap0, cap1 (A, C) and repeats: 64 workers, 32 from 330 s, 64 again from 660 s; arrivals constant at 70% of 64 workers (140% of 32).
+1. First period: adaptive, fixed 80 and fixed 160 refuse at most 0.3%; fixed 51 refuses 3-8%.
+2. Middle: every setting keeps at least 90% of the 32 workers doing useful work (printed served/capacity at least 45%). No timeouts.
+3. Middle: median latency of fixed 160 at least 1.7 times that of fixed 80; the adaptive limiter's within 20% of fixed 80 (it measures its baseline with 51 requests on 32 workers, so it learns a queue).
+4. Last period: the adaptive limiter refuses at most 0.5%.
+If 3 holds, the paper must say the adaptive limiter with this remedy is no better than a fixed 80 when capacity halves.
+f160: fixed 160 on servers with 64 and 128 workers (A, C).
+5. On 128: at most 0.5% refused at 70%, at most 3% at 90%, work at 150% at least 90%.
+6. On 64 at 150%: median at least 1.7 times the adaptive limiter's in Table fixed.
+If 5 holds, a generous fixed limit beats the adaptive one on refusals when the size is unknown, and only latency under overload speaks for adapting.
+nt0: B and C without the calls of 29 s and more (0.8% and 0.4% of calls), Envoy's defaults.
+7. Loss within 15% of the calculation: B 7.16%, C 6.54%.
+nt1: the same two with the cloud guide's example, 500 workers.
+8. Both under 2.5% (calculated 1.61% and 1.07%), against 6.7% and 8.9% with those calls.
+
+RESULTS so far (all lags under 0.06 s). cap0, cap1 first runs: 1 HELD (fixed 51: 5.5%, 4.3%; others at most 0.03%). 2 HELD (98.6-99.2% of the 32 workers). 3 HELD (median fixed 160 / fixed 80: 382/178 and 346/148 ms; adaptive 150 and 147 ms). 4 HELD (0.02%, 0.01%).
+So with this remedy the adaptive limiter is no better than a fixed limit of 80 when capacity halves.
+nt0: 7 HELD, B 8.01% (calculated 7.16%), C 6.88% (6.54%).
+f160: 5 HELD (128 workers: 0.00% at 70%, 0.12% and 0.00% at 90%, 99.3-99.4% work at 150%). 6 HELD (64 workers at 150%: median 180 and 152 ms against 68-73 and 41 ms adaptive).
+nt1: 8 HELD, 1.26% (C) and 1.86% (B) without the long calls, against 8.9% and 6.7% with them.
+cap0r1 agrees with cap0.
+
+cap1r1 agrees: adaptive 149 ms, fixed 80 147 ms, fixed 160 344 ms in the middle period; fixed 51 4.2-4.5%. Final score 8 of 8.

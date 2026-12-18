@@ -1,0 +1,10 @@
+snP_p12                        load 0.7  503   5.59%  timeouts  0.00%  served/capacity  66.1%  p50     61 p99    441 ms  n 503851  lag 33 ms
+snP_p25                        load 0.7  503  14.86%  timeouts  0.00%  served/capacity  59.6%  p50     61 p99    440 ms  n 504375  lag 80 ms
+snP_p3                         load 0.7  503   3.77%  timeouts  0.00%  served/capacity  67.4%  p50     61 p99    440 ms  n 505047  lag 84 ms
+snP_p6                         load 0.7  503   2.88%  timeouts  0.00%  served/capacity  68.0%  p50     61 p99    440 ms  n 505096  lag 85 ms
+snP_p50                        load 0.7  503  13.82%  timeouts  0.00%  served/capacity  60.3%  p50     61 p99    441 ms  n 502770  lag 84 ms
+http.snP_p12.adaptive_concurrency.gradient_controller.rq_blocked: 28380
+http.snP_p25.adaptive_concurrency.gradient_controller.rq_blocked: 79258
+http.snP_p3.adaptive_concurrency.gradient_controller.rq_blocked: 19916
+http.snP_p50.adaptive_concurrency.gradient_controller.rq_blocked: 71317
+http.snP_p6.adaptive_concurrency.gradient_controller.rq_blocked: 15000

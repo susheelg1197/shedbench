@@ -1,0 +1,7 @@
+Written BEFORE any gw or probe result was read (Dec 16, 2026, ~16:05). Docs example with min_concurrency m = 3, 6, 12, 25, 50 (N = 50, p90, minimum limit 25).
+Refusals caused by the measurement alone (probe_cost.py): snP 2.61 1.42 0.70 0.26 0.02; KraG 12.31 10.49 6.78 1.17 0.02; VMyh 2.21 1.15 0.57 0.22 0.02 (%).
+Refusals from a baseline that is too low come on top, and grow with m; not predicted in numbers.
+1. VMyh (not affected by the docs example): refusals fall steadily with m; lowest at m = 50.
+2. snP: U shape. Lowest at m = 6, 12 or 25; m = 50 the highest.
+3. KraG: m = 3 above 8%; lowest at m = 25 or 50.
+4. At m = 3 every service is at or above its measurement-only number.

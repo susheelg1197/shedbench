@@ -1,0 +1,15 @@
+Kra3_rc500                     load 0.9  503  10.03%  timeouts  0.00%  served/capacity  81.0%  p50     34 p99    361 ms  n 625621  lag 47 ms
+Kra3_rc500                     load 1.5  503  53.27%  timeouts  0.00%  served/capacity  70.1%  p50     58 p99    389 ms  n 215719  lag 47 ms
+Kra3_rc200f50                  load 0.9  503   2.20%  timeouts  0.00%  served/capacity  88.0%  p50     35 p99    369 ms  n 627202  lag 56 ms
+Kra3_rc200f50                  load 1.5  503  38.90%  timeouts  0.00%  served/capacity  91.7%  p50     52 p99    386 ms  n 216430  lag 56 ms
+Kra3_rc500f50                  load 0.9  503   2.63%  timeouts  0.00%  served/capacity  87.6%  p50     36 p99    366 ms  n 627719  lag 47 ms
+Kra3_rc500f50                  load 1.5  503  36.40%  timeouts  0.00%  served/capacity  95.4%  p50     63 p99    386 ms  n 215724  lag 47 ms
+Kra3_docs                      load 0.9  503  11.30%  timeouts  0.00%  served/capacity  79.8%  p50     33 p99    360 ms  n 626999  lag 44 ms
+Kra3_docs                      load 1.5  503  50.29%  timeouts  0.00%  served/capacity  74.6%  p50     47 p99    377 ms  n 215552  lag 44 ms
+Kra3_off                       load 0.9  503   0.00%  timeouts  0.00%  served/capacity  90.0%  p50     40 p99    928 ms  n 625722  lag 46 ms
+Kra3_off                       load 1.5  503  13.97%  timeouts 52.57%  served/capacity  50.2%  p50   9634 p99   9997 ms  n 216092  lag 46 ms
+http.Kra3_docs.adaptive_concurrency.gradient_controller.rq_blocked: 202159
+http.Kra3_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.Kra3_rc200f50.adaptive_concurrency.gradient_controller.rq_blocked: 111210
+http.Kra3_rc500.adaptive_concurrency.gradient_controller.rq_blocked: 198322
+http.Kra3_rc500f50.adaptive_concurrency.gradient_controller.rq_blocked: 109102

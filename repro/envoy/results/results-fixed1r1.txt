@@ -1,0 +1,25 @@
+Kra_fix64                      load 0.7  503   0.04%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    362 ms  n 168000  lag 51 ms
+Kra_fix64                      load 0.9  503   4.24%  timeouts  0.00%  served/capacity  86.2%  p50     32 p99    363 ms  n 216472  lag 51 ms
+Kra_fix64                      load 1.5  503  35.87%  timeouts  0.00%  served/capacity  96.2%  p50     31 p99    365 ms  n 215932  lag 51 ms
+Kra_fix64                      load 0.7  503   0.05%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    361 ms  n 118026  lag 51 ms
+Kra_fix51                      load 0.7  503   4.32%  timeouts  0.00%  served/capacity  67.0%  p50     32 p99    362 ms  n 168067  lag 44 ms
+Kra_fix51                      load 0.9  503  18.60%  timeouts  0.00%  served/capacity  73.3%  p50     32 p99    366 ms  n 216738  lag 44 ms
+Kra_fix51                      load 1.5  503  48.63%  timeouts  0.00%  served/capacity  77.1%  p50     31 p99    366 ms  n 216230  lag 44 ms
+Kra_fix51                      load 0.7  503   4.20%  timeouts  0.00%  served/capacity  67.1%  p50     32 p99    366 ms  n 117413  lag 44 ms
+Kra_adapt51                    load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    365 ms  n 167863  lag 54 ms
+Kra_adapt51                    load 0.9  503   0.86%  timeouts  0.00%  served/capacity  89.2%  p50     34 p99    366 ms  n 215922  lag 54 ms
+Kra_adapt51                    load 1.5  503  36.40%  timeouts  0.00%  served/capacity  95.4%  p50     41 p99    369 ms  n 215660  lag 54 ms
+Kra_adapt51                    load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    361 ms  n 117880  lag 54 ms
+Kra_gw                         load 0.7  503  11.55%  timeouts  0.00%  served/capacity  61.9%  p50     32 p99    363 ms  n 168663  lag 57 ms
+Kra_gw                         load 0.9  503  16.66%  timeouts  0.00%  served/capacity  75.0%  p50     34 p99    367 ms  n 215912  lag 57 ms
+Kra_gw                         load 1.5  503  55.68%  timeouts  0.00%  served/capacity  66.5%  p50     45 p99    373 ms  n 216599  lag 57 ms
+Kra_gw                         load 0.7  503  11.88%  timeouts  0.00%  served/capacity  61.7%  p50     32 p99    365 ms  n 117140  lag 57 ms
+Kra_fix80                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    367 ms  n 167033  lag 56 ms
+Kra_fix80                      load 0.9  503   0.53%  timeouts  0.00%  served/capacity  89.5%  p50     34 p99    365 ms  n 215942  lag 56 ms
+Kra_fix80                      load 1.5  503  34.02%  timeouts  0.00%  served/capacity  99.0%  p50     49 p99    382 ms  n 216766  lag 56 ms
+Kra_fix80                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    366 ms  n 117637  lag 56 ms
+http.Kra_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 93505
+http.Kra_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 180979
+http.Kra_fix64.adaptive_concurrency.gradient_controller.rq_blocked: 100708
+http.Kra_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 86831
+http.Kra_gw.adaptive_concurrency.gradient_controller.rq_blocked: 217721

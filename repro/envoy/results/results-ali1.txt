@@ -1,0 +1,6 @@
+FME500_n500                    load 0.7  503  36.79%  timeouts  0.00%  served/capacity  44.2%  p50     70 p99    244 ms  n 1311945  lag 370 ms
+FME500_n500                    load 0.7  503   2.00%  timeouts  0.00%  served/capacity  68.6%  p50     68 p99    217 ms  n 2493713  lag 370 ms
+Kra500_ali                     load 0.7  503  11.79%  timeouts  0.00%  served/capacity  61.7%  p50     32 p99    420 ms  n 1311832  lag 275 ms
+Kra500_ali                     load 0.7  503   9.07%  timeouts  0.00%  served/capacity  63.6%  p50     31 p99    387 ms  n 2492253  lag 275 ms
+http.FME500_n500.adaptive_concurrency.gradient_controller.rq_blocked: 646778
+http.Kra500_ali.adaptive_concurrency.gradient_controller.rq_blocked: 510429

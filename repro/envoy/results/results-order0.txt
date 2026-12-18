@@ -1,0 +1,10 @@
+XkZ_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    214 ms  n 505096  lag 65 ms
+z83_rc500f51m51                load 0.7  503   0.09%  timeouts  0.00%  served/capacity  69.9%  p50     77 p99    192 ms  n 502770  lag 64 ms
+O5m_docs                       load 0.7  503   1.34%  timeouts  0.00%  served/capacity  69.1%  p50     61 p99    195 ms  n 503851  lag 59 ms
+z23_rc500f51m51                load 0.7  503   0.08%  timeouts  0.00%  served/capacity  69.9%  p50     68 p99    352 ms  n 505047  lag 65 ms
+Kra_docs                       load 0.7  503   5.36%  timeouts  0.00%  served/capacity  66.2%  p50     31 p99    363 ms  n 504375  lag 64 ms
+http.Kra_docs.adaptive_concurrency.gradient_controller.rq_blocked: 27022
+http.O5m_docs.adaptive_concurrency.gradient_controller.rq_blocked: 7171
+http.XkZ_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.z23_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 455
+http.z83_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 476

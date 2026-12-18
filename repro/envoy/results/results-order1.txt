@@ -1,0 +1,10 @@
+FME_docs                       load 0.7  503   1.60%  timeouts  0.00%  served/capacity  68.9%  p50     68 p99    201 ms  n 503851  lag 51 ms
+O5m_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    195 ms  n 505047  lag 50 ms
+snP_rc500f51m51                load 0.7  503   0.08%  timeouts  0.00%  served/capacity  69.9%  p50     61 p99    441 ms  n 502770  lag 49 ms
+KLH_docs                       load 0.7  503   5.70%  timeouts  0.00%  served/capacity  66.0%  p50     21 p99    912 ms  n 504375  lag 50 ms
+Kra_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    363 ms  n 505096  lag 51 ms
+http.FME_docs.adaptive_concurrency.gradient_controller.rq_blocked: 10638
+http.KLH_docs.adaptive_concurrency.gradient_controller.rq_blocked: 28770
+http.Kra_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.O5m_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.snP_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 419

@@ -1,0 +1,6 @@
+XkZ500_ali                     load 0.7  503   6.37%  timeouts  0.00%  served/capacity  65.5%  p50     67 p99    214 ms  n 1311945  lag 27 ms
+XkZ500_ali                     load 0.7  503   0.46%  timeouts  0.00%  served/capacity  69.7%  p50     67 p99    214 ms  n 2493713  lag 27 ms
+KLH500_ali                     load 0.7  503   8.96%  timeouts  0.00%  served/capacity  63.7%  p50     21 p99    911 ms  n 1311832  lag 44 ms
+KLH500_ali                     load 0.7  503   6.68%  timeouts  0.00%  served/capacity  65.3%  p50     21 p99    911 ms  n 2492253  lag 44 ms
+http.KLH500_ali.adaptive_concurrency.gradient_controller.rq_blocked: 407306
+http.XkZ500_ali.adaptive_concurrency.gradient_controller.rq_blocked: 202703

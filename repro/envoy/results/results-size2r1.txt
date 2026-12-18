@@ -1,0 +1,17 @@
+snP128_rc500f102               load 0.7  503   0.79%  timeouts  0.00%  served/capacity  69.4%  p50     61 p99    447 ms  n 470390  lag 230 ms
+snP128_rc500f102               load 0.9  503   1.35%  timeouts  0.00%  served/capacity  88.8%  p50     63 p99    463 ms  n 604557  lag 230 ms
+snP128_rc500f102               load 1.5  503  37.46%  timeouts  0.00%  served/capacity  93.8%  p50     92 p99    488 ms  n 430431  lag 230 ms
+snP128_docs                    load 0.7  503  14.92%  timeouts  0.00%  served/capacity  59.6%  p50     61 p99    447 ms  n 471534  lag 307 ms
+snP128_docs                    load 0.9  503  31.14%  timeouts  0.00%  served/capacity  62.0%  p50     62 p99    462 ms  n 604407  lag 307 ms
+snP128_docs                    load 1.5  503  62.96%  timeouts  0.00%  served/capacity  55.6%  p50     67 p99    446 ms  n 431665  lag 307 ms
+snP128_rc500f102m102           load 0.7  503   0.04%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 469202  lag 458 ms
+snP128_rc500f102m102           load 0.9  503   1.69%  timeouts  0.00%  served/capacity  88.5%  p50     62 p99    450 ms  n 605592  lag 458 ms
+snP128_rc500f102m102           load 1.5  503  38.56%  timeouts  0.00%  served/capacity  92.2%  p50     73 p99    461 ms  n 431016  lag 458 ms
+snP128_rc500f50                load 0.7  503   0.78%  timeouts  0.00%  served/capacity  69.5%  p50     61 p99    446 ms  n 470079  lag 471 ms
+snP128_rc500f50                load 0.9  503   2.06%  timeouts  0.00%  served/capacity  88.1%  p50     63 p99    450 ms  n 603847  lag 471 ms
+snP128_rc500f50                load 1.5  503  44.58%  timeouts  0.00%  served/capacity  83.1%  p50     89 p99    479 ms  n 432241  lag 471 ms
+http.snP128_docs.adaptive_concurrency.gradient_controller.rq_blocked: 576596
+http.snP128_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.snP128_rc500f102.adaptive_concurrency.gradient_controller.rq_blocked: 202423
+http.snP128_rc500f102m102.adaptive_concurrency.gradient_controller.rq_blocked: 204537
+http.snP128_rc500f50.adaptive_concurrency.gradient_controller.rq_blocked: 243378

@@ -1,0 +1,13 @@
+Written BEFORE the runs (Dec 16, 2026). Defaults proposed in envoyproxy/gateway PR 10413 and istio/api PR 3661 on real Envoy 1.40.2.
+64 workers, 70% load (about 45 in flight), original-order trace, 930 s, 7 services (5 affected by the docs example, 2 not). One run per cell.
+gw = proposed defaults; gwF = + minimum limit 51 (the only relevant knob PR 10413 exposes); gwFM = + min_concurrency 51; gwFMN = + 500 samples.
+Reasoning: a measurement takes 50 samples x 80 ms / 3 at a time = 1.3 s every ~63 s, about 2% of the time, with over 90% refused; then the limit climbs from 3 to 45 in about 1-1.5 s.
+1. gw: 2-5% refused on at least 6 of 7 services, INCLUDING the 2 the docs example does not affect.
+2. gwF: still 1.5-3% on at least 6 of 7, because the minimum limit does not apply during the measurement.
+3. gwFM: under gwF on the 2 unaffected services; completion bias returns, so above 0.5% on at least 2 of the 5 affected.
+4. gwFMN: at most 0.5% on at least 6 of 7.
+
+CORRECTION, 16:00 Dec 16, before any gw0-gw5 result was read: the limit does not climb from 3 after a measurement; Envoy restores the old limit (gradient_controller.cc, updateMinRTT).
+But requests already running hold places until they finish, so the window is longer on services with very slow calls. Numbers from probe_cost.py (saved in probe_cost.txt).
+5. gw refusals are within a factor of 1.5 of probe_cost.txt (m=3, N=50) on at least 5 of 7 services. Anything above it is refusals outside the probes.
+Predictions 1-4 stay as first written and are still the ones to score.

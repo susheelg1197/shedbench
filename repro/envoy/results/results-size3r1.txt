@@ -1,0 +1,17 @@
+Kra128_rc500f102m102           load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    361 ms  n 469202  lag 46 ms
+Kra128_rc500f102m102           load 0.9  503   1.04%  timeouts  0.00%  served/capacity  89.1%  p50     33 p99    362 ms  n 605592  lag 46 ms
+Kra128_rc500f102m102           load 1.5  503  37.06%  timeouts  0.00%  served/capacity  94.4%  p50     53 p99    383 ms  n 431016  lag 46 ms
+Kra128_rc500f102               load 0.7  503   2.21%  timeouts  0.00%  served/capacity  68.5%  p50     31 p99    368 ms  n 470390  lag 63 ms
+Kra128_rc500f102               load 0.9  503   4.84%  timeouts  0.00%  served/capacity  85.6%  p50     33 p99    365 ms  n 604557  lag 63 ms
+Kra128_rc500f102               load 1.5  503  39.21%  timeouts  0.00%  served/capacity  91.2%  p50     54 p99    388 ms  n 430431  lag 63 ms
+Kra128_rc500f50                load 0.7  503   2.20%  timeouts  0.00%  served/capacity  68.5%  p50     31 p99    361 ms  n 470079  lag 53 ms
+Kra128_rc500f50                load 0.9  503   8.46%  timeouts  0.00%  served/capacity  82.4%  p50     32 p99    368 ms  n 603847  lag 53 ms
+Kra128_rc500f50                load 1.5  503  52.00%  timeouts  0.00%  served/capacity  72.0%  p50     56 p99    391 ms  n 432241  lag 53 ms
+Kra128_docs                    load 0.7  503   4.21%  timeouts  0.00%  served/capacity  67.1%  p50     31 p99    361 ms  n 471534  lag 66 ms
+Kra128_docs                    load 0.9  503   8.11%  timeouts  0.00%  served/capacity  82.7%  p50     32 p99    359 ms  n 604407  lag 66 ms
+Kra128_docs                    load 1.5  503  60.79%  timeouts  0.00%  served/capacity  58.8%  p50     45 p99    366 ms  n 431665  lag 66 ms
+http.Kra128_docs.adaptive_concurrency.gradient_controller.rq_blocked: 384859
+http.Kra128_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.Kra128_rc500f102.adaptive_concurrency.gradient_controller.rq_blocked: 240715
+http.Kra128_rc500f102m102.adaptive_concurrency.gradient_controller.rq_blocked: 192362
+http.Kra128_rc500f50.adaptive_concurrency.gradient_controller.rq_blocked: 324000

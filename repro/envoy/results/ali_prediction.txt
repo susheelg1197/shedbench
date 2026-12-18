@@ -1,0 +1,30 @@
+Written BEFORE the runs (Dec 17, 2026). Settings copied from Alibaba Cloud's guide; server size as the guide states (500 at once); 70% load; model output in ali_model.txt. Scored on the last 600 s.
+1. Service FME with the guide's settings refuses more than 50% (model 90%).
+2. Services A (snP) and C (KraG) refuse less than 2% (model 0.2% and 0.1%).
+3. Service FME with request_count 500 refuses less than 5% (model 1.2%).
+Reading fixed in advance: the model finds the guide safe for 18 of 19 services, and any write-up says so. If 1 fails, there is no case against the guide and nothing is proposed to Alibaba Cloud.
+The run is void if the load generator's worst lag is above 0.3 s.
+
+RESULT run 1 (Dec 17, 12:48 PM). ali0 valid (lag 0.11 s): prediction 1 HELD, FME with the guide's settings refused 84.3% (85.9% in the first 330 s); A refused 0.69%, so that half of 2 held.
+ali1 VOID by the rule above (lag 0.37 s): C 9.07% (would FAIL prediction 2), FME with 500 samples 2.00% (would hold 3). Rerun as ali1r1; also ali0r1, a repeat with the slots swapped. Predictions unchanged.
+
+Second model, made AFTER run 1: ali_drain.py counts the requests already in flight when a probe starts. It gives 8.95% for C (measured 9.07% in the void run) and 0.60% for A (measured 0.69%).
+New predictions, written BEFORE ali0r1, ali1r1 and ali2 (Dec 17, about 12:55 PM), last 600 s:
+4. C with the guide's settings refuses 7.5-10.5%.
+5. Service KLH, never tested with these settings: 5-8% (model 6.42%).
+6. Service D (XkZ): at most 1% (model 0.43%).
+7. FME above 80% again; FME with 500 samples under 3%; A between 0.4% and 1.2%.
+Void rule unchanged: worst lag above 0.3 s.
+
+RESULT ali2 (valid, lag 0.04 s): prediction 5 HELD, KLH 6.68% (model 6.42%). Prediction 6 HELD, D 0.46% (model 0.43%).
+
+Proposed change (min_concurrency 400, request_count 2000, all else as in the guide). Written BEFORE ali3 and ali4 (Dec 17, about 1:30 PM):
+8. FME, C and KLH each refuse at most 1% at 70% load (second period).
+9. KLH at 150% load: no timeouts, useful work at least 90%.
+If 8 fails on any service, the change is not offered as a fix.
+
+RESULT ali1r1 (valid, lag 0.03 s): prediction 4 HELD, C 8.88%. Prediction 7, FME with 500 samples: HELD, 1.37%.
+
+RESULT ali0r1 (valid, lag 0.10 s): prediction 7 FAILED for FME, 64.37% (predicted above 80%); A 0.81%, held. FME with the guide's settings over two valid runs: 84.3% and 64.4%. Quote both, never 84% alone.
+
+RESULT ali3, ali4 (valid, lag 0.17 s and 0.12 s): prediction 8 HELD: FME, C and KLH each refused under 0.01% in the second period (first 330 s: 1.30%, 1.40%, 0.01%). Prediction 9 HELD: KLH at 150% load, no timeouts, useful work 98.1%. One run per service.

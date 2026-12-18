@@ -1,0 +1,10 @@
+Kra_p12                        load 0.7  503   8.33%  timeouts  0.00%  served/capacity  64.2%  p50     32 p99    363 ms  n 502770  lag 37 ms
+Kra_p6                         load 0.7  503  12.61%  timeouts  0.00%  served/capacity  61.2%  p50     32 p99    362 ms  n 504375  lag 50 ms
+Kra_p3                         load 0.7  503  14.24%  timeouts  0.00%  served/capacity  60.0%  p50     32 p99    365 ms  n 503851  lag 51 ms
+Kra_p50                        load 0.7  503   8.13%  timeouts  0.00%  served/capacity  64.3%  p50     32 p99    363 ms  n 505096  lag 41 ms
+Kra_p25                        load 0.7  503   2.44%  timeouts  0.00%  served/capacity  68.3%  p50     32 p99    363 ms  n 505047  lag 40 ms
+http.Kra_p12.adaptive_concurrency.gradient_controller.rq_blocked: 41992
+http.Kra_p25.adaptive_concurrency.gradient_controller.rq_blocked: 12317
+http.Kra_p3.adaptive_concurrency.gradient_controller.rq_blocked: 72119
+http.Kra_p50.adaptive_concurrency.gradient_controller.rq_blocked: 41062
+http.Kra_p6.adaptive_concurrency.gradient_controller.rq_blocked: 63851

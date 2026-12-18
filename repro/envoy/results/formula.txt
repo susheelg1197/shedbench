@@ -1,0 +1,39 @@
+arm                             N true p90  formula Envoy median window ms
+s10_docs                       50      175       78          122       154
+s10_rc200                     200      174      126          144       434
+s10_rc500                     500      175      152          148       972
+snP_docs                       50      137       84          102       158
+snP_rc200                     200      137      106          124       435
+snP_rc500                     500      137      121          127       972
+KLH_docs                       50       51       36           40       116
+KLH_rc200                     200       51       44           42       390
+KLH_rc500                     500       51       46           46       931
+z23_docs                       50      115       91           93       163
+z23_rc200                     200      115      104          105       437
+z23_rc500                     500      115      110          117       973
+MS_37235_O5munyZNVT_r1         50      154       79          136       168
+MS_15600_KraG_YzyRm_r1         50       73       52           57       128
+MS_37235_z83FDS020F_r2         50      123       97           94       168
+MS_15934_z23nSeWGhG_r2         50      115       91           90       163
+MS_48385_XkZlXZsTX8_r3         50      141       92          105       168
+MS_15934_FME9Tstnuy_r1         50      151      112          114       168
+MS_15600_KLH0K5XWXZ_r1         50       51       36           44       116
+MS_51052_snPEbQbBcv_r2         50      137       84           99       158
+MS_37235_O5munyZNVT_r3         50      154       79          135       168
+MS_15600_KraG_YzyRm_r3         50       73       52           61       128
+MS_37235_z83FDS020F_r1         50      123       97           95       168
+MS_15934_z23nSeWGhG_r1         50      115       91           90       163
+MS_48385_XkZlXZsTX8_r2         50      141       92          106       168
+MS_15934_FME9Tstnuy_r3         50      151      112          123       168
+MS_15600_KLH0K5XWXZ_r3         50       51       36           45       116
+MS_51052_snPEbQbBcv_r1         50      137       84           98       158
+MS_37235_O5munyZNVT_r2         50      154       79          135       168
+MS_15600_KraG_YzyRm_r2         50       73       52           59       128
+MS_37235_z83FDS020F_r3         50      123       97           97       168
+MS_15934_z23nSeWGhG_r3         50      115       91           92       163
+MS_48385_XkZlXZsTX8_r1         50      141       92          107       168
+MS_15934_FME9Tstnuy_r2         50      151      112          114       168
+MS_15600_KLH0K5XWXZ_r2         50       51       36           43       116
+MS_51052_snPEbQbBcv_r3         50      137       84          103       158
+formula vs Envoy: median abs error 11%, range -42% to +5%
+true p90 vs Envoy: median abs error 25%, range -2% to +43%

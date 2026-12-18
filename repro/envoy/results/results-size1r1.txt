@@ -1,0 +1,20 @@
+Kra16_rc500f12                 load 0.7  503   1.21%  timeouts  0.00%  served/capacity  69.2%  p50     34 p99    381 ms  n 59206  lag 26 ms
+Kra16_rc500f12                 load 0.9  503   8.14%  timeouts  0.00%  served/capacity  82.7%  p50     44 p99    666 ms  n 75502  lag 26 ms
+Kra16_rc500f12                 load 1.5  503  37.59%  timeouts  0.00%  served/capacity  93.6%  p50     68 p99    637 ms  n 54246  lag 26 ms
+Kra16_docs                     load 0.7  503   0.29%  timeouts  0.00%  served/capacity  69.8%  p50     34 p99    375 ms  n 59077  lag 23 ms
+Kra16_docs                     load 0.9  503   3.84%  timeouts  0.00%  served/capacity  86.5%  p50     48 p99    529 ms  n 75557  lag 23 ms
+Kra16_docs                     load 1.5  503  36.64%  timeouts  0.00%  served/capacity  95.0%  p50    137 p99    836 ms  n 54231  lag 23 ms
+Kra16_rc500f12m12              load 0.7  503   1.79%  timeouts  0.00%  served/capacity  68.7%  p50     33 p99    368 ms  n 58373  lag 22 ms
+Kra16_rc500f12m12              load 0.9  503   8.20%  timeouts  0.00%  served/capacity  82.6%  p50     41 p99    412 ms  n 75072  lag 22 ms
+Kra16_rc500f12m12              load 1.5  503  41.21%  timeouts  0.00%  served/capacity  88.2%  p50     66 p99    436 ms  n 54004  lag 22 ms
+Kra16_rc500f50                 load 0.7  503   0.20%  timeouts  0.00%  served/capacity  69.9%  p50     34 p99    413 ms  n 58811  lag 27 ms
+Kra16_rc500f50                 load 0.9  503   2.36%  timeouts  0.00%  served/capacity  87.9%  p50     59 p99    823 ms  n 75513  lag 27 ms
+Kra16_rc500f50                 load 1.5  503  37.73%  timeouts  0.02%  served/capacity  93.4%  p50    282 p99   1740 ms  n 54365  lag 27 ms
+Kra16_off                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     34 p99    359 ms  n 58849  lag 25 ms
+Kra16_off                      load 0.9  503   0.00%  timeouts  0.07%  served/capacity  89.9%  p50     80 p99   2189 ms  n 75454  lag 25 ms
+Kra16_off                      load 1.5  503   0.00%  timeouts 92.65%  served/capacity  11.0%  p50   9980 p99  10001 ms  n 53849  lag 25 ms
+http.Kra16_docs.adaptive_concurrency.gradient_controller.rq_blocked: 26724
+http.Kra16_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.Kra16_rc500f12.adaptive_concurrency.gradient_controller.rq_blocked: 30823
+http.Kra16_rc500f12m12.adaptive_concurrency.gradient_controller.rq_blocked: 33594
+http.Kra16_rc500f50.adaptive_concurrency.gradient_controller.rq_blocked: 25380

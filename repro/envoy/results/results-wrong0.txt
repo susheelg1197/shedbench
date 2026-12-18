@@ -1,0 +1,20 @@
+snP128_fix80                   load 0.7  503  16.41%  timeouts  0.00%  served/capacity  58.5%  p50     61 p99    440 ms  n 334889  lag 103 ms
+snP128_fix80                   load 0.9  503  33.31%  timeouts  0.00%  served/capacity  60.0%  p50     61 p99    440 ms  n 433024  lag 103 ms
+snP128_fix80                   load 1.5  503  59.16%  timeouts  0.00%  served/capacity  61.3%  p50     61 p99    441 ms  n 431390  lag 103 ms
+snP128_fix80                   load 0.7  503  16.41%  timeouts  0.00%  served/capacity  58.5%  p50     61 p99    440 ms  n 234560  lag 103 ms
+snP128_adapt51                 load 0.7  503   0.38%  timeouts  0.00%  served/capacity  69.7%  p50     61 p99    440 ms  n 336064  lag 68 ms
+snP128_adapt51                 load 0.9  503   1.69%  timeouts  0.00%  served/capacity  88.5%  p50     63 p99    447 ms  n 431700  lag 68 ms
+snP128_adapt51                 load 1.5  503  37.18%  timeouts  0.00%  served/capacity  94.2%  p50     71 p99    455 ms  n 431969  lag 68 ms
+snP128_adapt51                 load 0.7  503   0.13%  timeouts  0.00%  served/capacity  69.9%  p50     61 p99    440 ms  n 234930  lag 68 ms
+snP128_fix64                   load 0.7  503  31.95%  timeouts  0.00%  served/capacity  47.6%  p50     61 p99    441 ms  n 336417  lag 68 ms
+snP128_fix64                   load 0.9  503  46.31%  timeouts  0.00%  served/capacity  48.3%  p50     61 p99    440 ms  n 432566  lag 68 ms
+snP128_fix64                   load 1.5  503  67.34%  timeouts  0.00%  served/capacity  49.0%  p50     61 p99    440 ms  n 431851  lag 68 ms
+snP128_fix64                   load 0.7  503  31.90%  timeouts  0.00%  served/capacity  47.7%  p50     61 p99    440 ms  n 235281  lag 68 ms
+snP128_fix51                   load 0.7  503  45.30%  timeouts  0.00%  served/capacity  38.3%  p50     61 p99    441 ms  n 336354  lag 78 ms
+snP128_fix51                   load 0.9  503  56.99%  timeouts  0.00%  served/capacity  38.7%  p50     61 p99    440 ms  n 431859  lag 78 ms
+snP128_fix51                   load 1.5  503  73.94%  timeouts  0.00%  served/capacity  39.1%  p50     61 p99    440 ms  n 431699  lag 78 ms
+snP128_fix51                   load 0.7  503  44.97%  timeouts  0.00%  served/capacity  38.5%  p50     61 p99    441 ms  n 234154  lag 78 ms
+http.snP128_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 194847
+http.snP128_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 931126
+http.snP128_fix64.adaptive_concurrency.gradient_controller.rq_blocked: 763527
+http.snP128_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 560716

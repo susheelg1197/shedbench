@@ -1,0 +1,10 @@
+O5m_rc500f51m51                load 0.7  503   0.08%  timeouts  0.00%  served/capacity  69.9%  p50     61 p99    196 ms  n 504375  lag 143 ms
+z23_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     68 p99    352 ms  n 505096  lag 135 ms
+z83_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     77 p99    193 ms  n 505047  lag 149 ms
+snP_docs                       load 0.7  503  11.09%  timeouts  0.00%  served/capacity  62.2%  p50     61 p99    441 ms  n 503851  lag 143 ms
+Kra_rc500f51m51                load 0.7  503   0.07%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    362 ms  n 502770  lag 126 ms
+http.Kra_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 361
+http.O5m_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 489
+http.snP_docs.adaptive_concurrency.gradient_controller.rq_blocked: 57736
+http.z23_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.z83_off.adaptive_concurrency.gradient_controller.rq_blocked: 0

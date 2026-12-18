@@ -1,0 +1,16 @@
+Kra_fix80                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    362 ms  n 167033  lag 53 ms
+Kra_fix80                      load 0.7  503  28.86%  timeouts  0.00%  served/capacity  49.8%  p50    147 p99    472 ms  n 167684  lag 53 ms
+Kra_fix80                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    362 ms  n 167974  lag 53 ms
+Kra_adapt51                    load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    365 ms  n 167863  lag 55 ms
+Kra_adapt51                    load 0.7  503  29.50%  timeouts  0.00%  served/capacity  49.3%  p50    149 p99    571 ms  n 168303  lag 55 ms
+Kra_adapt51                    load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    362 ms  n 167573  lag 55 ms
+Kra_fix51                      load 0.7  503   4.24%  timeouts  0.00%  served/capacity  67.0%  p50     31 p99    366 ms  n 168000  lag 54 ms
+Kra_fix160                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    366 ms  n 168663  lag 52 ms
+Kra_fix51                      load 0.7  503  29.40%  timeouts  0.00%  served/capacity  49.4%  p50     75 p99    405 ms  n 168293  lag 54 ms
+Kra_fix160                     load 0.7  503  29.21%  timeouts  0.00%  served/capacity  49.6%  p50    344 p99    694 ms  n 167862  lag 52 ms
+Kra_fix51                      load 0.7  503   4.47%  timeouts  0.00%  served/capacity  66.9%  p50     32 p99    362 ms  n 168652  lag 54 ms
+Kra_fix160                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    361 ms  n 168095  lag 52 ms
+http.Kra_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 55055
+http.Kra_fix160.adaptive_concurrency.gradient_controller.rq_blocked: 54175
+http.Kra_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 70532
+http.Kra_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 53957

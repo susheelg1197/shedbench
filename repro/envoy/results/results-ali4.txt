@@ -1,0 +1,4 @@
+KLH500_fix                     load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     21 p99    911 ms  n 1311832  lag 124 ms
+KLH500_fix                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     21 p99    911 ms  n 1180165  lag 124 ms
+KLH500_fix                     load 1.5  503  34.61%  timeouts  0.00%  served/capacity  98.1%  p50     21 p99    911 ms  n 1688554  lag 124 ms
+http.KLH500_fix.adaptive_concurrency.gradient_controller.rq_blocked: 679159

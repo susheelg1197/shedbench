@@ -1,0 +1,28 @@
+# Envoy's adaptive concurrency probe: code, settings, predictions and results
+
+Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: Envoy's Adaptive Concurrency Filter, Calculated and Measured" (submitted, December 2026): unmodified Envoy 1.40.2 in front of a test server, with response times from the public Alibaba 2022 microservice trace.
+
+## Rebuild the input
+1. `../papertrace/fetch.sh` streams the first 30 minutes of the public trace and keeps the 19 interfaces (rules in `../papertrace/select.py`). The raw trace is not stored here.
+2. `python3 make_trace.py` writes `trace.json` and `trace_ordered.json` (checked to be identical to the files used).
+
+## Run a test
+- `CGO_ENABLED=0 GOOS=linux go build -o harness main.go` (set GOARCH to the machine's).
+- `cp configs/arms-<group>.json configs/envoy-<group>.json .` then `./run.sh <group>`. It needs Docker and pulls `envoyproxy/envoy:v1.40.2`. A run takes 15-20 minutes; run one group at a time.
+- `main.go` is the test server, load generator and stats scraper in one binary. Earlier versions are kept as `main-64.go.txt` and `main-presteps.go.txt`.
+- `gen_*.py` wrote the configs of each group; `configs/` holds the files actually used.
+
+## Results
+- `results/results-<group>.txt`: one line per setting and load phase. Requests refused (503), timeouts, useful work as a share of capacity, latency, and the load generator's worst lag. Runs with a lag above 0.3 s were void where a prediction file says so.
+- `scrape/scrape-<group>.raw.xz`: Envoy's filter stats every 0.2 s (seconds, setting, blocked so far, probe active, limit, baseline ms).
+- `first-run/`: the first run over all 19 interfaces with the documentation example.
+- `build.py` rebuilds all eight tables of the paper from `results/` (checked byte for byte). The two figures were drawn from `results/sweep_check.txt` and the probe groups.
+
+## Predictions
+`results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
+
+## Models
+`probe_cost.py` (traffic lost to a small probe), `formula.py` and `sweep_check.py` (biased baseline), `ali_drain.py` (probe length with calls already running), `notail.py` (interfaces B and C without the calls of 30 s), `window_sim.py`, `per_window.py`, `collapse.py`.
+
+## Known limits
+One machine, one Envoy version, Poisson arrivals, response times rescaled to a mean of 80 ms. Interfaces B and C (MS_15600) contain calls of 30.0-30.1 s that look like timeouts.

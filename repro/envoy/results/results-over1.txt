@@ -1,0 +1,20 @@
+snP_docs                       load 0.7  503   9.68%  timeouts  0.00%  served/capacity  63.2%  p50     61 p99    437 ms  n 168663  lag 46 ms
+snP_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    442 ms  n 167863  lag 43 ms
+snP_off                        load 1.5  503  12.88%  timeouts 53.26%  served/capacity  50.8%  p50   9477 p99   9996 ms  n 216181  lag 43 ms
+snP_docs                       load 1.5  503  52.63%  timeouts  0.00%  served/capacity  71.0%  p50     73 p99    459 ms  n 215883  lag 46 ms
+snP_docs                       load 0.7  503   9.64%  timeouts  0.00%  served/capacity  63.3%  p50     61 p99    440 ms  n 185063  lag 46 ms
+snP_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    446 ms  n 184562  lag 43 ms
+snP_buf50                      load 0.7  503   6.35%  timeouts  0.00%  served/capacity  65.6%  p50     61 p99    462 ms  n 168067  lag 40 ms
+snP_buf50                      load 1.5  503  48.97%  timeouts  0.00%  served/capacity  76.5%  p50     78 p99    462 ms  n 216735  lag 40 ms
+snP_buf50                      load 0.7  503   1.65%  timeouts  0.00%  served/capacity  68.8%  p50     61 p99    440 ms  n 184966  lag 40 ms
+snP_rc500                      load 0.7  503   0.10%  timeouts  0.00%  served/capacity  69.9%  p50     61 p99    447 ms  n 168000  lag 37 ms
+snP_rc500                      load 1.5  503  44.36%  timeouts  0.00%  served/capacity  83.5%  p50    101 p99    502 ms  n 216893  lag 37 ms
+snP_rc500                      load 0.7  503   0.12%  timeouts  0.00%  served/capacity  69.9%  p50     61 p99    446 ms  n 184852  lag 37 ms
+snP_rc200                      load 0.7  503   2.02%  timeouts  0.00%  served/capacity  68.6%  p50     61 p99    446 ms  n 167033  lag 40 ms
+snP_rc200                      load 1.5  503  46.69%  timeouts  0.00%  served/capacity  80.0%  p50     88 p99    492 ms  n 215861  lag 40 ms
+snP_rc200                      load 0.7  503   1.70%  timeouts  0.00%  served/capacity  68.8%  p50     61 p99    437 ms  n 185121  lag 40 ms
+http.snP_buf50.adaptive_concurrency.gradient_controller.rq_blocked: 138198
+http.snP_docs.adaptive_concurrency.gradient_controller.rq_blocked: 165594
+http.snP_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.snP_rc200.adaptive_concurrency.gradient_controller.rq_blocked: 126483
+http.snP_rc500.adaptive_concurrency.gradient_controller.rq_blocked: 113725

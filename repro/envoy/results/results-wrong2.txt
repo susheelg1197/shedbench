@@ -1,0 +1,20 @@
+VMy128_fix51                   load 0.7  503  45.58%  timeouts  0.00%  served/capacity  38.1%  p50     65 p99    184 ms  n 336417  lag 251 ms
+VMy128_fix51                   load 0.9  503  57.65%  timeouts  0.00%  served/capacity  38.1%  p50     65 p99    195 ms  n 432566  lag 251 ms
+VMy128_fix51                   load 1.5  503  74.59%  timeouts  0.00%  served/capacity  38.1%  p50     65 p99    244 ms  n 431851  lag 251 ms
+VMy128_fix64                   load 0.7  503  32.41%  timeouts  0.00%  served/capacity  47.3%  p50     65 p99    184 ms  n 336354  lag 276 ms
+VMy128_fix80                   load 0.7  503  17.33%  timeouts  0.00%  served/capacity  57.9%  p50     65 p99    184 ms  n 336064  lag 232 ms
+VMy128_fix51                   load 0.7  503  45.49%  timeouts  0.00%  served/capacity  38.2%  p50     65 p99    183 ms  n 235281  lag 251 ms
+VMy128_adapt51                 load 0.7  503   0.44%  timeouts  0.00%  served/capacity  69.7%  p50     65 p99    188 ms  n 334889  lag 243 ms
+VMy128_fix64                   load 0.9  503  46.97%  timeouts  0.00%  served/capacity  47.7%  p50     65 p99    195 ms  n 431859  lag 276 ms
+VMy128_fix80                   load 0.9  503  34.15%  timeouts  0.00%  served/capacity  59.3%  p50     65 p99    195 ms  n 431700  lag 232 ms
+VMy128_fix64                   load 1.5  503  68.13%  timeouts  0.00%  served/capacity  47.8%  p50     65 p99    242 ms  n 431699  lag 276 ms
+VMy128_fix80                   load 1.5  503  60.21%  timeouts  0.00%  served/capacity  59.7%  p50     65 p99    249 ms  n 431969  lag 232 ms
+VMy128_fix64                   load 0.7  503  31.89%  timeouts  0.00%  served/capacity  47.7%  p50     65 p99    182 ms  n 234154  lag 276 ms
+VMy128_adapt51                 load 0.9  503   1.70%  timeouts  0.00%  served/capacity  88.5%  p50     67 p99    220 ms  n 433024  lag 243 ms
+VMy128_fix80                   load 0.7  503  17.09%  timeouts  0.00%  served/capacity  58.0%  p50     65 p99    182 ms  n 234930  lag 232 ms
+VMy128_adapt51                 load 1.5  503  37.53%  timeouts  0.00%  served/capacity  93.7%  p50     87 p99    253 ms  n 431390  lag 243 ms
+VMy128_adapt51                 load 0.7  503   0.58%  timeouts  0.00%  served/capacity  69.6%  p50     65 p99    185 ms  n 234560  lag 243 ms
+http.VMy128_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 200219
+http.VMy128_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 941379
+http.VMy128_fix64.adaptive_concurrency.gradient_controller.rq_blocked: 771985
+http.VMy128_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 575821

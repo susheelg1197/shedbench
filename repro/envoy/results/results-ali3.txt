@@ -1,0 +1,6 @@
+FME500_fix                     load 0.7  503   1.30%  timeouts  0.00%  served/capacity  69.1%  p50     69 p99    236 ms  n 1311832  lag 172 ms
+FME500_fix                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    200 ms  n 2492253  lag 172 ms
+Kra500_fix                     load 0.7  503   1.40%  timeouts  0.00%  served/capacity  69.0%  p50     32 p99    413 ms  n 1311945  lag 144 ms
+Kra500_fix                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     31 p99    362 ms  n 2493713  lag 144 ms
+http.FME500_fix.adaptive_concurrency.gradient_controller.rq_blocked: 19188
+http.Kra500_fix.adaptive_concurrency.gradient_controller.rq_blocked: 20392

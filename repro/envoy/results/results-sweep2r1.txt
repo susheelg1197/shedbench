@@ -1,0 +1,25 @@
+XkZ_rc100                      load 0.3  503   0.00%  timeouts  0.00%  served/capacity  30.0%  p50     67 p99    213 ms  n 64906  lag 81 ms
+XkZ_rc100                      load 0.5  503   0.00%  timeouts  0.00%  served/capacity  50.0%  p50     67 p99    214 ms  n 107914  lag 81 ms
+XkZ_rc100                      load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    215 ms  n 151363  lag 81 ms
+XkZ_docs                       load 0.3  503   0.22%  timeouts  0.00%  served/capacity  29.9%  p50     67 p99    216 ms  n 64994  lag 85 ms
+XkZ_docs                       load 0.5  503   2.85%  timeouts  0.00%  served/capacity  48.6%  p50     67 p99    213 ms  n 108146  lag 85 ms
+XkZ_rc100                      load 0.9  503   3.40%  timeouts  0.00%  served/capacity  86.9%  p50     70 p99    217 ms  n 193651  lag 81 ms
+XkZ_docs                       load 0.7  503   5.97%  timeouts  0.00%  served/capacity  65.8%  p50     67 p99    214 ms  n 152094  lag 85 ms
+XkZ_docs                       load 0.9  503   9.36%  timeouts  0.00%  served/capacity  81.6%  p50     70 p99    216 ms  n 194245  lag 85 ms
+XkZ_rc500                      load 0.3  503   0.00%  timeouts  0.00%  served/capacity  30.0%  p50     67 p99    214 ms  n 64279  lag 79 ms
+XkZ_rc200                      load 0.3  503   0.00%  timeouts  0.00%  served/capacity  30.0%  p50     67 p99    215 ms  n 65211  lag 81 ms
+XkZ_rc500                      load 0.5  503   0.00%  timeouts  0.00%  served/capacity  50.0%  p50     67 p99    215 ms  n 107695  lag 79 ms
+XkZ_rc200                      load 0.5  503   0.00%  timeouts  0.00%  served/capacity  50.0%  p50     67 p99    216 ms  n 108138  lag 81 ms
+XkZ_rc500                      load 0.7  503   0.09%  timeouts  0.00%  served/capacity  69.9%  p50     67 p99    214 ms  n 151046  lag 79 ms
+XkZ_rc200                      load 0.7  503   0.06%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    215 ms  n 150952  lag 81 ms
+XkZ_rc500                      load 0.9  503   0.30%  timeouts  0.00%  served/capacity  89.7%  p50     71 p99    218 ms  n 194374  lag 79 ms
+XkZ_rc200                      load 0.9  503   0.11%  timeouts  0.00%  served/capacity  89.9%  p50     71 p99    219 ms  n 194625  lag 81 ms
+XkZ_off                        load 0.3  503   0.00%  timeouts  0.00%  served/capacity  30.0%  p50     67 p99    214 ms  n 64867  lag 73 ms
+XkZ_off                        load 0.5  503   0.00%  timeouts  0.00%  served/capacity  50.0%  p50     67 p99    214 ms  n 107902  lag 73 ms
+XkZ_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    214 ms  n 151444  lag 73 ms
+XkZ_off                        load 0.9  503   0.00%  timeouts  0.00%  served/capacity  90.0%  p50     71 p99    219 ms  n 194966  lag 73 ms
+http.XkZ_docs.adaptive_concurrency.gradient_controller.rq_blocked: 37591
+http.XkZ_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.XkZ_rc100.adaptive_concurrency.gradient_controller.rq_blocked: 6625
+http.XkZ_rc200.adaptive_concurrency.gradient_controller.rq_blocked: 303
+http.XkZ_rc500.adaptive_concurrency.gradient_controller.rq_blocked: 850

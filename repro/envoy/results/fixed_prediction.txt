@@ -1,0 +1,11 @@
+Written BEFORE the runs (Dec 17, 2026, about 5:50 AM). gen_fixed.py: services A, C, G; two runs each; 64 workers.
+A fixed limit c at or below the worker count is a loss system (M/G/c/c), so its refusals follow Erlang's B formula whatever the latency distribution.
+Erlang B, 64 workers: limit 51: 4.4% at 70% load, 17.7% at 90%. Limit 64: 0.1% and 4.3%.
+1. fix51 at 70%: 3-6% refused on all 3 services in both runs. At 90%: 14-21%.
+2. fix64 at 90%: 3-6% on all 3.
+3. adapt51 at 70%: at most 0.2%, so far below fix51 although both use the number 51. At 90%: below 4% on all 3 (never run before with p50).
+4. fix80 at 70%: at most 0.1%; at 90%: at most 1.5%; useful work at 150% at least as high as adapt51 (an operator who knows the server does as well with a plain fixed limit).
+5. fix51 does at most 82% useful work at 150%; adapt51 at least 90%.
+Reading fixed in advance: if 4 holds, the paper must say that a fixed limit slightly above the worker count is the simpler choice when the server size is known.
+
+RESULT: all 5 held in both runs (shedbench/paper2/tab_fixed.tex). By the rule set above, the paper says a fixed limit slightly above the worker count is the simpler choice when the size is known.

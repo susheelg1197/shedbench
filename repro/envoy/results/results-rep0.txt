@@ -1,0 +1,10 @@
+MS_48385_XkZlXZsTX8_r3         load 0.7  503   5.73%  timeouts  0.00%  served/capacity  66.0%  p50     67 p99    214 ms  n 505096  lag 35 ms
+MS_37235_O5munyZNVT_r1         load 0.7  503   1.38%  timeouts  0.00%  served/capacity  69.0%  p50     61 p99    195 ms  n 503851  lag 32 ms
+MS_37235_z83FDS020F_r2         load 0.7  503   0.71%  timeouts  0.00%  served/capacity  69.5%  p50     77 p99    192 ms  n 502770  lag 31 ms
+MS_15934_z23nSeWGhG_r2         load 0.7  503   2.75%  timeouts  0.00%  served/capacity  68.1%  p50     68 p99    349 ms  n 505047  lag 34 ms
+MS_15600_KraG_YzyRm_r1         load 0.7  503   6.32%  timeouts  0.00%  served/capacity  65.6%  p50     31 p99    350 ms  n 504375  lag 35 ms
+http.MS_15600_KraG_YzyRm_r1.adaptive_concurrency.gradient_controller.rq_blocked: 31889
+http.MS_15934_z23nSeWGhG_r2.adaptive_concurrency.gradient_controller.rq_blocked: 13885
+http.MS_37235_O5munyZNVT_r1.adaptive_concurrency.gradient_controller.rq_blocked: 7278
+http.MS_37235_z83FDS020F_r2.adaptive_concurrency.gradient_controller.rq_blocked: 3595
+http.MS_48385_XkZlXZsTX8_r3.adaptive_concurrency.gradient_controller.rq_blocked: 28977

@@ -1,0 +1,9 @@
+19 services: 19; above 1%: 8; others: [0.67, 0.06, 0.05, 0.05, 0.04, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01]
+always above 1%: ['A', 'B', 'C', 'J', 'D']
+order {'XkZ_off': 0.0, 'z83_rc500f51m51': 0.09, 'O5m_docs': 1.34, 'z23_rc500f51m51': 0.08, 'Kra_docs': 5.36, 'FME_docs': 1.6, 'O5m_off': 0.0, 'snP_rc500f51m51': 0.08, 'KLH_docs': 5.7, 'Kra_off': 0.0, 'z83_docs': 2.74, 'XkZ_rc500f51m51': 0.08, 'FME_off': 0.0, 'z23_docs': 0.54, 'KLH_off': 0.0, 'O5m_rc500f51m51': 0.08, 'z23_off': 0.0, 'z83_off': 0.0, 'snP_docs': 11.09, 'Kra_rc500f51m51': 0.07, 'FME_rc500f51m51': 0.1, 'XkZ_docs': 4.51, 'snP_off': 0.0, 'KLH_rc500f51m51': 0.12}
+probe runs per cell {3}
+lowest worst-service value in any run: 7.51
+calc vs measured: [-2.9, -0.6, -0.5, 0.0, 0.5, 1.1, 1.4, 1.8, 1.8, 2.2, 2.4, 2.7, 4.1, 17.6]
+gwFMN max 0.14  gwFM max 0.09
+timeouts off [48.9, 51.55, 52.55, 52.87, 54.68, 58.01] with filter max 0.0
+size arms Kra128_docs Kra128_off Kra128_rc500f102 Kra128_rc500f102m102 Kra128_rc500f50 Kra16_docs Kra16_off Kra16_rc500f12 Kra16_rc500f12m12 Kra16_rc500f50 snP128_docs snP128_off snP128_rc500f102 snP128_rc500f102m102 snP128_rc500f50 snP16_docs snP16_off snP16_rc500f12 snP16_rc500f12m12 snP16_rc500f50

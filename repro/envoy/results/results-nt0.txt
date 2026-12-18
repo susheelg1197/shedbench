@@ -1,0 +1,4 @@
+Kracut_gw                      load 0.7  503   6.88%  timeouts  0.02%  served/capacity  65.2%  p50     53 p99    454 ms  n 504375  lag 20 ms
+KLHcut_gw                      load 0.7  503   8.01%  timeouts  0.00%  served/capacity  64.4%  p50     49 p99    528 ms  n 503851  lag 24 ms
+http.KLHcut_gw.adaptive_concurrency.gradient_controller.rq_blocked: 41274
+http.Kracut_gw.adaptive_concurrency.gradient_controller.rq_blocked: 35519

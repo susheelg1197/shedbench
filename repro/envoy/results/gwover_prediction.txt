@@ -1,0 +1,6 @@
+Written BEFORE the runs (Dec 16, 2026, ~20:45). gen_gwover.py: snP, KraG, VMy; off, gw, gwF (minimum 51), gwFM (+ min_concurrency 51), gwFMN (+ 500 samples).
+1. off: at least 40% of calls time out at 150% on all 3.
+2. gwFM: no timeouts at 150%, useful work at least 85% of capacity on all 3.
+3. gwFM does more useful work at 150% than gw on all 3.
+4. gwF does less useful work at 150% than gwFM on all 3 (a minimum above min_concurrency triggers repeated measurements, Envoy issue 50182).
+5. gwFM refuses at most 0.5% at 70% before AND after the overload on all 3.

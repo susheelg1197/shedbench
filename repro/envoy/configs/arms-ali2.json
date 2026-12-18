@@ -1,0 +1,1 @@
+[{"Name": "KLH500_ali", "Port": 10000, "Phases": [[330, 0.7], [600, 0.7]], "Trace": "MS_15600/KLH0K5XWXZ", "Ordered": true, "Workers": 500}, {"Name": "XkZ500_ali", "Port": 10001, "Phases": [[330, 0.7], [600, 0.7]], "Trace": "MS_48385/XkZlXZsTX8", "Ordered": true, "Workers": 500}]

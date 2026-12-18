@@ -1,0 +1,15 @@
+snPA_docsf50                   load 0.9  503   8.84%  timeouts  0.00%  served/capacity  82.0%  p50     63 p99    440 ms  n 627202  lag 63 ms
+snPA_docsf50                   load 1.5  503  44.22%  timeouts  0.00%  served/capacity  83.7%  p50     66 p99    452 ms  n 216430  lag 63 ms
+snPB_docsf50                   load 0.9  503  10.90%  timeouts  0.00%  served/capacity  80.2%  p50     62 p99    442 ms  n 627719  lag 64 ms
+snPB_docsf50                   load 1.5  503  44.76%  timeouts  0.00%  served/capacity  82.9%  p50     64 p99    448 ms  n 215724  lag 64 ms
+KraA_docsf50                   load 0.9  503   4.55%  timeouts  0.00%  served/capacity  85.9%  p50     33 p99    362 ms  n 625722  lag 64 ms
+KraA_docsf50                   load 1.5  503  41.27%  timeouts  0.00%  served/capacity  88.1%  p50     42 p99    363 ms  n 216092  lag 64 ms
+KraC_docsf50                   load 0.9  503   4.47%  timeouts  0.00%  served/capacity  86.0%  p50     34 p99    366 ms  n 625621  lag 62 ms
+KraC_docsf50                   load 1.5  503  38.88%  timeouts  0.00%  served/capacity  91.7%  p50     49 p99    384 ms  n 215719  lag 62 ms
+KraB_docsf50                   load 0.9  503   5.05%  timeouts  0.00%  served/capacity  85.5%  p50     34 p99    365 ms  n 626999  lag 62 ms
+KraB_docsf50                   load 1.5  503  38.80%  timeouts  0.00%  served/capacity  91.8%  p50     42 p99    370 ms  n 215552  lag 62 ms
+http.KraA_docsf50.adaptive_concurrency.gradient_controller.rq_blocked: 130395
+http.KraB_docsf50.adaptive_concurrency.gradient_controller.rq_blocked: 130388
+http.KraC_docsf50.adaptive_concurrency.gradient_controller.rq_blocked: 126846
+http.snPA_docsf50.adaptive_concurrency.gradient_controller.rq_blocked: 169205
+http.snPB_docsf50.adaptive_concurrency.gradient_controller.rq_blocked: 183654
