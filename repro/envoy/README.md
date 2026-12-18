@@ -1,6 +1,6 @@
 # Envoy's adaptive concurrency probe: code, settings, predictions and results
 
-Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: Envoy's Adaptive Concurrency Filter, Calculated and Measured" (submitted, December 2026): unmodified Envoy 1.40.2 in front of a test server, with response times from the public Alibaba 2022 microservice trace.
+Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: Envoy's Adaptive Concurrency Filter, Calculated and Measured" (manuscript, December 2026): unmodified Envoy 1.40.2 in front of a test server, with response times from the public Alibaba 2022 microservice trace.
 
 ## Rebuild the input
 1. `../papertrace/fetch.sh` streams the first 30 minutes of the public trace and keeps the 19 interfaces (rules in `../papertrace/select.py`). The raw trace is not stored here.
