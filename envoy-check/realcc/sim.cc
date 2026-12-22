@@ -203,6 +203,17 @@ int main(int argc, char** argv) {
       {"S4 ours 1.0 + ext 0.5 (1 s timeout)", &constant, .08, s4l, one, s4e, 7500, 1.0, shRep},
       {"S6 ours 0.3 + ext 0.8 (1 s timeout)", &constant, .08, s6l, one, s6e, 7500, 1.0, shRep},
   };
+  if (getenv("SWEEP")) {
+    js.clear();
+    static const std::vector<std::pair<double, double>> cases{
+        {.20, 1.5}, {.20, 2.5}, {.20, 4.0}, {.35, 1.5}, {.60, 1.5}};
+    for (const auto& [load, step] : cases) {
+      char name[64];
+      snprintf(name, sizeof name, "sweep step x%.1f at 600s, %.0f%% load", step, 100 * load);
+      js.push_back({name, &constant, .08, [load](double) { return load; },
+                    [step](double t) { return t >= 600 ? step : 1.0; }, none, 1800, inf, stepRep});
+    }
+  }
   const unsigned seeds = argc > 2 ? std::stoul(argv[2]) : 3;
   const std::string only = argc > 3 ? argv[3] : "";
   for (const auto& j : js) {

@@ -138,3 +138,15 @@ G1 HELD: step refused 0.0-0.1%, settle 0-10 s.
 G2 FAILED: A3 end limit 616/577/622 vs 515/477/549 unchanged (+12-20%); median 634-718 ms vs 571-587 ms (+11-22%). The gate helped two seeds but did not bring A3 within 10%.
 G3 HELD: 2x overload, A4, S4 and S6 identical to the unchanged file.
 Reading: the A3 harm is not only trace noise. Under overload, a cut whose latency stays high looks the same as a backend slowdown (the open problem, without probes). Per the kill rule, gating is set aside. A recovery-only follow-up has to state the trade: 87% refused for ~7.5 min -> 0.1% after a slowdown, against a 25-32% higher median (11-22% with the gate) in the already-documented noisy-overload runaway. The full patch (with the hold) avoids that trade but is the heuristic the maintainer declined.
+
+## Dec 22, 18:30 - load/step sweep on the real file (written before running), answering the critic's "one load, one step"
+Cases where the backend stays below 95% utilisation after the step (load x step): 20% x1.5, 20% x2.5, 20% x4, 35% x1.5, 60% x1.5; constant service time, 3 seeds, orig vs recovery.
+W1 Unchanged file refuses >= 50% over 600-900 s in every case with step >= 2.5x; with a 1.5x step it refuses less (expected 10-80%, lower confidence).
+W2 Recovery variant: refused <= 2% and settle <= 30 s in every case.
+W3 A 4x step at 20% load is the hardest for the 0.9x test (the sample right after the cut is far above the reference); still expect W2 to hold.
+Kill rule: any case where the variant refuses more than the unchanged file goes into the issue as a limitation.
+Results (results_sweep.txt, real file, 3 seeds):
+W1 HALF FAILED: steps >= 2.5x HELD (20% x2.5: 82.5-82.7% refused, settle 390-400 s; 20% x4: 90.4%, 570 s). 1.5x steps are milder than I predicted: 20% load 0.1% (the 10-80% prediction FAILED), 35% load 3.9-4.1% (FAILED, below 10%), 60% load 17.3-17.5% (held), settling in 0-70 s, 160 s and 220-230 s.
+W2 HELD: the recovery variant refused 0.0-1.0% in every case, settling in 0-30 s.
+W3 HELD: 20% x4 is the hardest case: 0.9-1.0% refused, 30 s to settle (unchanged: 90.4%, 570 s).
+No case where the variant refuses more than the unchanged file.
