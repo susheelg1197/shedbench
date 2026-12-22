@@ -21,8 +21,6 @@ constexpr double LimitCutRatio = 0.85;
 constexpr double LimitRaiseRatio = 1.15;
 // After a cut, latency that stays above this fraction did not follow the cut.
 constexpr double IntrinsicRttRatio = 0.9;
-// After a raise, latency that rises past this ratio followed the raise.
-constexpr double QueueingRttRatio = 1.1;
 
 uint32_t currentInflight(uint64_t state) { return static_cast<uint32_t>(state); }
 
@@ -207,9 +205,6 @@ void EwmaController::checkLimitMove(double sample) {
 void EwmaController::updateBaseline(double sample, std::chrono::duration<double> elapsed) {
   if (warmup_count_ < warmup_windows_) {
     baseline_us_ += (sample - baseline_us_) / ++warmup_count_;
-    return;
-  }
-  if (hold_baseline_ && sample > baseline_us_) {
     return;
   }
   auto decay_time = elapsed;

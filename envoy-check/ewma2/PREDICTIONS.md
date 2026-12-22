@@ -135,6 +135,6 @@ G3 2x overload, A4, S4, S6: identical to the unchanged file within 5%.
 Kill rule: if G1 fails, 1.5x is too strict for a 2.5x step; if G2 fails, the noise is not the cause and the variant is set aside.
 Results (results_gated.txt):
 G1 HELD: step refused 0.0-0.1%, settle 0-10 s.
-G2 FAILED: A3 end limit 616/577/622 vs 515/477/549 unchanged (+12-20%); median 634-718 ms vs 571-587 ms (+8-23%). The gate helped two seeds but did not bring A3 within 10%.
+G2 FAILED: A3 end limit 616/577/622 vs 515/477/549 unchanged (+12-20%); median 634-718 ms vs 571-587 ms (+11-22%). The gate helped two seeds but did not bring A3 within 10%.
 G3 HELD: 2x overload, A4, S4 and S6 identical to the unchanged file.
-Reading: the A3 harm is not only trace noise. Under overload, a cut whose latency stays high looks the same as a backend slowdown (the open problem, without probes). Per the kill rule, gating is set aside. A recovery-only follow-up has to state the trade: 87% refused for ~7.5 min -> 0.1% after a slowdown, against a 8-23% higher median in the already-documented noisy-overload runaway. The full patch (with the hold) avoids that trade but is the heuristic the maintainer declined.
+Reading: the A3 harm is not only trace noise. Under overload, a cut whose latency stays high looks the same as a backend slowdown (the open problem, without probes). Per the kill rule, gating is set aside. A recovery-only follow-up has to state the trade: 87% refused for ~7.5 min -> 0.1% after a slowdown, against a 25-32% higher median (11-22% with the gate) in the already-documented noisy-overload runaway. The full patch (with the hold) avoids that trade but is the heuristic the maintainer declined.

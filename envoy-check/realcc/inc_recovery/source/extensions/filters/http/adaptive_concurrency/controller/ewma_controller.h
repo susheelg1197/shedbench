@@ -86,9 +86,6 @@ private:
   // Probe-free change detection: the limit and sample RTT when the last move test fired.
   double reference_limit_ = 0;
   double reference_rtt_us_ = 0;
-  // Set when a limit move showed the extra latency is our own queueing. While set, the
-  // baseline may drift down but not up, until a cut shows the latency is the backend's.
-  bool hold_baseline_ = false;
   Event::TimerPtr timer_;
 };
 
