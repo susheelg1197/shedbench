@@ -1,0 +1,9 @@
+defaults, 64 workers, 70% load, 30 min, 3 seeds. Limit at the end; refused% in the last 10 min
+mean  200 ms: limit still 3 in  0 of 57 runs, >=45 in 57 | refused% median 0.0 range 0.0-0.0 | constant times, final limit: 146 145 145
+mean  250 ms: limit still 3 in  0 of 57 runs, >=45 in 57 | refused% median 0.0 range 0.0-0.0 | constant times, final limit: 144 142 145
+mean  300 ms: limit still 3 in  0 of 57 runs, >=45 in 57 | refused% median 0.0 range 0.0-0.0 | constant times, final limit: 143 142 145
+mean  350 ms: limit still 3 in  0 of 57 runs, >=45 in 57 | refused% median 0.0 range 0.0-0.0 | constant times, final limit: 3 3 3
+mean  400 ms: limit still 3 in  9 of 57 runs, >=45 in 48 | refused% median 0.0 range 0.0-93.5 | constant times, final limit: 3 3 3
+mean  500 ms: limit still 3 in 42 of 57 runs, >=45 in 14 | refused% median 93.4 range 0.0-93.6 | constant times, final limit: 3 3 3
+mean 1000 ms: limit still 3 in 54 of 57 runs, >=45 in  3 | refused% median 93.4 range 0.0-94.4 | constant times, final limit: 3 3 3
+mean 2000 ms: limit still 3 in 57 of 57 runs, >=45 in  0 | refused% median 93.4 range 90.1-95.2 | constant times, final limit: 3 3 3

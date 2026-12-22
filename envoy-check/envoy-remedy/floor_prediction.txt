@@ -1,0 +1,6 @@
+Written BEFORE the floor runs (Dec 16, 2026, ~5:20 AM).
+Cause proposed: at 90% load on KraG a brief real queue halves the limit down to its floor (25); Envoy then re-measures after
+5 intervals at the floor (gradient_controller.cc) at min(limit, 50) = 25 running requests; ~0.5% of calls last ~9 s and hold
+those slots, so 500 samples take seconds while most requests are refused.
+Prediction: with min_concurrency_limit 50 instead of 25, 500 samples refuses less than half as much on KraG at 90% in all three runs.
+Also expected: no loss of useful work at 150% load beyond 5 points. If either fails, say so.

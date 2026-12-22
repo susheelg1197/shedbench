@@ -1,0 +1,8 @@
+FME_rc500f51m51                load 0.7  503   0.10%  timeouts  0.00%  served/capacity  69.9%  p50     68 p99    201 ms  n 504375  lag 40 ms
+XkZ_docs                       load 0.7  503   4.51%  timeouts  0.00%  served/capacity  66.8%  p50     67 p99    214 ms  n 503851  lag 34 ms
+snP_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 505047  lag 34 ms
+KLH_rc500f51m51                load 0.7  503   0.12%  timeouts  0.00%  served/capacity  69.9%  p50     21 p99    911 ms  n 502770  lag 41 ms
+http.FME_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 552
+http.KLH_rc500f51m51.adaptive_concurrency.gradient_controller.rq_blocked: 585
+http.XkZ_docs.adaptive_concurrency.gradient_controller.rq_blocked: 23448
+http.snP_off.adaptive_concurrency.gradient_controller.rq_blocked: 0

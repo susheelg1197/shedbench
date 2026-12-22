@@ -1,0 +1,10 @@
+snP128_rc500f102m102           load 1.5  503  36.48%  timeouts  0.00%  served/capacity  95.3%  p50    208 p99    653 ms  n 23911  lag 145 ms
+snP128_docs                    load 1.5  503  49.54%  timeouts  0.00%  served/capacity  75.7%  p50     72 p99    439 ms  n 24061  lag 36 ms
+snP128_rc500f50                load 1.5  503  46.86%  timeouts  0.00%  served/capacity  79.7%  p50    114 p99    521 ms  n 23713  lag 69 ms
+snP128_rc500f102               load 1.5  503  35.92%  timeouts  0.00%  served/capacity  96.1%  p50     99 p99    489 ms  n 24130  lag 43 ms
+snP128_off                     load 1.5  503   3.26%  timeouts  5.04%  served/capacity 137.6%  p50   7557 p99   9968 ms  n 23829  lag 38 ms
+http.snP128_docs.adaptive_concurrency.gradient_controller.rq_blocked: 57215
+http.snP128_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.snP128_rc500f102.adaptive_concurrency.gradient_controller.rq_blocked: 35895
+http.snP128_rc500f102m102.adaptive_concurrency.gradient_controller.rq_blocked: 37239
+http.snP128_rc500f50.adaptive_concurrency.gradient_controller.rq_blocked: 45360

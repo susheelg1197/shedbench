@@ -1,0 +1,1 @@
+[{"Name": "s10_probe50_n50", "Port": 10000, "Sigma": 1.0}, {"Name": "s10_probe3_n50", "Port": 10001, "Sigma": 1.0}, {"Name": "s10_probe50_n500", "Port": 10002, "Sigma": 1.0}, {"Name": "s05_probe50_n50", "Port": 10003, "Sigma": 0.5}, {"Name": "s05_probe3_n50", "Port": 10004, "Sigma": 0.5}]

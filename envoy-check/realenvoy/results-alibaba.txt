@@ -1,0 +1,10 @@
+ali_s05                    requests 788783  503 0.17%  other 0  | % per 30s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   worst generator lag 184.438444ms errors map[]
+ali_s10_rep3               requests 787315  503 15.84%  other 0  | % per 30s: 29 24 16 12 17 22 18 15 5 1 0 1 0 3 5 2 2 8 21 28 31 33 33 32 34 28 15 9 13 17
+   worst generator lag 183.949145ms errors map[]
+ali_s10_rep2               requests 787732  503 10.90%  other 0  | % per 30s: 12 5 15 27 29 32 32 32 17 3 1 2 9 23 28 21 16 12 9 1 1 0 0 0 0 0 0 1 0 0
+   worst generator lag 180.331722ms errors map[]
+ctl500_s10                 requests 788754  503 0.59%  other 0  | % per 30s: 3 1 0 1 0 1 0 1 0 1 0 1 0 0 1 0 1 0 1 0 1 0 0 1 0 1 0 1 0 1
+   worst generator lag 182.623742ms errors map[]
+ali_s10_rep1               requests 787279  503 9.97%  other 0  | % per 30s: 18 8 2 1 2 5 4 3 8 12 7 0 0 0 0 0 1 0 0 1 7 17 28 31 33 33 33 29 12 1
+   worst generator lag 183.579134ms errors map[]

@@ -1,0 +1,1 @@
+[{"Name": "KLHcut_gw", "Port": 10000, "Phases": [[930, 0.7]], "Trace": "MS_15600/KLH0K5XWXZ|nt", "Ordered": true, "Workers": 64}, {"Name": "Kracut_gw", "Port": 10001, "Phases": [[930, 0.7]], "Trace": "MS_15600/KraG_YzyRm|nt", "Ordered": true, "Workers": 64}]

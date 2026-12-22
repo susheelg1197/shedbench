@@ -1,0 +1,6 @@
+Written BEFORE the repeats (Dec 16, 2026, ~18:25), after seeing run 1 of each. New arrival patterns (slots rotated).
+1. Probe sweep: no single m is at or below 0.5% on all 3 services, in either repeat.
+2. KraG is lowest at m = 25 in both repeats.
+3. snP at m = 50 is higher than at m = 3 in both repeats.
+4. VMy at m = 12 or 25 is lower than at m = 3 in both repeats.
+5. gw repeat: within a factor of 1.15 of run 1 on at least 6 of 7 services; gwFM at most 0.1% on all 7.

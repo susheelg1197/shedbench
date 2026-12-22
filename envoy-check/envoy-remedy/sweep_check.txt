@@ -1,0 +1,58 @@
+arm  N  load  predicted  per-window median (n windows)  error
+snP   50 0.3      97      98 (4) -1%  readings 93-125
+snP   50 0.5      88      87 (11) +2%  readings 80-115
+snP   50 0.7      84      89 (13) -6%  readings 70-106
+snP   50 0.9      79      87 (11) -9%  readings 72-112
+snP  100 0.3     108     106 (4) +3%  readings 99-115
+snP  100 0.5     100     104 (5) -4%  readings 87-125
+snP  100 0.7      94      99 (6) -5%  readings 85-122
+snP  100 0.9      91      96 (9) -5%  readings 83-112
+snP  200 0.3     120     116 (4) +3%  readings 108-126
+snP  200 0.5     112     112 (4) -0%  readings 106-146
+snP  200 0.7     106     103 (5) +2%  readings 99-118
+snP  200 0.9     102     108 (5) -6%  readings 93-116
+snP  500 0.3     130     136 (4) -4%  readings 118-143
+snP  500 0.5     125     117 (4) +7%  readings 115-119
+snP  500 0.7     121     111 (5) +9%  readings 109-116
+snP  500 0.9     118     114 (4) +4%  readings 105-116
+Kra   50 0.3      60      54 (5) +10%  readings 52-76
+Kra   50 0.5      55      56 (7) -2%  readings 45-66
+Kra   50 0.7      52      54 (6) -5%  readings 49-74
+Kra   50 0.9      49      61 (8) -20%  readings 49-93
+Kra  100 0.3      64      59 (4) +9%  readings 55-64
+Kra  100 0.5      62      62 (4) -2%  readings 54-64
+Kra  100 0.7      58      59 (5) -1%  readings 52-76
+Kra  100 0.9      56      68 (6) -18%  readings 58-74
+Kra  200 0.3      68      63 (3) +8%  readings 59-65
+Kra  200 0.5      65      68 (4) -4%  readings 62-80
+Kra  200 0.7      63      61 (5) +3%  readings 59-65
+Kra  200 0.9      62      60 (5) +3%  readings 57-72
+Kra  500 0.3      70      68 (4) +3%  readings 66-74
+Kra  500 0.5      69      71 (4) -3%  readings 64-78
+Kra  500 0.7      68      67 (4) +1%  readings 64-72
+Kra  500 0.9      67      70 (7) -4%  readings 67-77
+XkZ   50 0.3     116     114 (4) +1%  readings 107-116
+XkZ   50 0.5     102     102 (4) +0%  readings 97-113
+XkZ   50 0.7      92     100 (6) -8%  readings 88-118
+XkZ   50 0.9      86     103 (7) -17%  readings 79-145
+XkZ  100 0.3     129     120 (4) +8%  readings 105-154
+XkZ  100 0.5     120     116 (3) +3%  readings 112-135
+XkZ  100 0.7     112     128 (4) -13%  readings 103-143
+XkZ  100 0.9     105     116 (5) -9%  readings 107-135
+XkZ  200 0.3     136     134 (4) +1%  readings 131-143
+XkZ  200 0.5     132     136 (4) -3%  readings 128-137
+XkZ  200 0.7     126     133 (5) -5%  readings 107-137
+XkZ  200 0.9     122     120 (4) +2%  readings 104-144
+XkZ  500 0.3     140     142 (4) -1%  readings 136-144
+XkZ  500 0.5     138     144 (3) -4%  readings 141-145
+XkZ  500 0.7     136     142 (5) -5%  readings 132-148
+XkZ  500 0.9     134     129 (4) +4%  readings 122-142
+ALL median abs 4%, range -20% to +10% (n=48)
+load 0.3 median abs 3%, range -4% to +10% (n=12)
+load 0.5 median abs 3%, range -4% to +7% (n=12)
+load 0.7 median abs 5%, range -13% to +9% (n=12)
+load 0.9 median abs 5%, range -20% to +4% (n=12)
+N 50 median abs 5%, range -20% to +10% (n=12)
+N 100 median abs 5%, range -18% to +9% (n=12)
+N 200 median abs 3%, range -6% to +8% (n=12)
+N 500 median abs 4%, range -5% to +9% (n=12)

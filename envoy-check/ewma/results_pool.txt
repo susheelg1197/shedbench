@@ -1,0 +1,10 @@
+mean   80 ms load 0.7 pooled=false stuck  0 of 57 | refused% last 10 min median 0.00 range 0.00-0.00 | limit median 149 range 137-151 | constant: limit 150
+mean   80 ms load 0.7 pooled=true  stuck  0 of 57 | refused% last 10 min median 0.00 range 0.00-0.00 | limit median 149 range 137-151 | constant: limit 150
+mean  500 ms load 0.7 pooled=false stuck 42 of 57 | refused% last 10 min median 93.45 range 0.00-93.55 | limit median 3 range 3-142 | constant: limit 3
+mean  500 ms load 0.7 pooled=true  stuck  0 of 57 | refused% last 10 min median 0.00 range 0.00-0.00 | limit median 140 range 134-145 | constant: limit 143
+mean 1000 ms load 0.7 pooled=false stuck 54 of 57 | refused% last 10 min median 93.45 range 0.00-94.37 | limit median 3 range 3-133 | constant: limit 3
+mean 1000 ms load 0.7 pooled=true  stuck  0 of 57 | refused% last 10 min median 0.00 range 0.00-0.27 | limit median 137 range 129-141 | constant: limit 138
+mean 2000 ms load 0.7 pooled=false stuck 57 of 57 | refused% last 10 min median 93.41 range 90.11-95.18 | limit median 3 range 3-3 | constant: limit 3
+mean 2000 ms load 0.7 pooled=true  stuck  0 of 57 | refused% last 10 min median 0.00 range 0.00-0.83 | limit median 133 range 61-136 | constant: limit 130
+mean 1000 ms load 1.5 pooled=false stuck 54 of 57 | refused% last 10 min median 96.91 range 31.10-97.30 | limit median 3 range 3-109 | constant: limit 3
+mean 1000 ms load 1.5 pooled=true  stuck  0 of 57 | refused% last 10 min median 33.26 range 30.84-37.01 | limit median 218 range 97-245 | constant: limit 240

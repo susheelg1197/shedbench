@@ -1,0 +1,20 @@
+ALIBABA CLOUD GUIDE SETTINGS, 80 ms mean, 20 seeds x 20 min, 70% load. Model only, no retries.
+workers dist  count baseline | steady rejects | during minRTT window
+  500   0.25    100  sampled |   1.91% |   0.40%
+  500   0.25    500  sampled |   1.51% |   1.27%
+  500   0.25      0     true |   1.21% |   0.00%
+  500   0.50    100  sampled |   4.74% |   0.45%
+  500   0.50    500  sampled |   1.91% |   1.32%
+  500   0.50      0     true |   1.20% |   0.00%
+  500   1.00    100  sampled |  71.48% |   0.41%
+  500   1.00    500  sampled |   3.23% |   1.64%
+  500   1.00      0     true |   1.20% |   0.00%
+  100   0.25    100  sampled |   0.00% |   0.15%
+  100   0.25    500  sampled |   0.00% |   0.48%
+  100   0.25      0     true |   0.00% |   0.00%
+  100   0.50    100  sampled |   0.00% |   0.15%
+  100   0.50    500  sampled |   0.00% |   0.48%
+  100   0.50      0     true |   0.00% |   0.00%
+  100   1.00    100  sampled |  11.70% |   0.16%
+  100   1.00    500  sampled |   0.00% |   0.51%
+  100   1.00      0     true |   0.00% |   0.00%

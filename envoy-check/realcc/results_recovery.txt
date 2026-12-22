@@ -1,0 +1,21 @@
+step x2.5 at 600s, 35% load, constant    recovery seed 1: limit@590   84 @660  109 @1790  175; refused 600-900s   0.1%; settle   10s
+step x2.5 at 600s, 35% load, constant    recovery seed 2: limit@590   84 @660  116 @1790  176; refused 600-900s   0.0%; settle    0s
+step x2.5 at 600s, 35% load, constant    recovery seed 3: limit@590   85 @660  109 @1790  175; refused 600-900s   0.1%; settle   10s
+step x2.5 at 600s, 35% load, trace       recovery seed 1: limit@590   85 @660  110 @1790  173; refused 600-900s   0.1%; settle   10s
+step x2.5 at 600s, 35% load, trace       recovery seed 2: limit@590   85 @660  110 @1790  179; refused 600-900s   0.1%; settle   10s
+step x2.5 at 600s, 35% load, trace       recovery seed 3: limit@590   84 @660  116 @1790  178; refused 600-900s   0.0%; settle    0s
+2x load from 300s for 2h, 80ms           recovery seed 1: limit@1790  221 end 1000; admitted median last 10 min   1252 ms; refused last 10 min 50.0%
+2x load from 300s for 2h, 80ms           recovery seed 2: limit@1790  290 end 1000; admitted median last 10 min   1249 ms; refused last 10 min 50.0%
+2x load from 300s for 2h, 80ms           recovery seed 3: limit@1790  221 end 1000; admitted median last 10 min   1250 ms; refused last 10 min 50.0%
+A3 overload, Alibaba trace               recovery seed 1: limit@1790  153 end  616; admitted median last 10 min    718 ms; refused last 10 min 50.9%
+A3 overload, Alibaba trace               recovery seed 2: limit@1790  146 end  665; admitted median last 10 min    741 ms; refused last 10 min 49.5%
+A3 overload, Alibaba trace               recovery seed 3: limit@1790  167 end  715; admitted median last 10 min    776 ms; refused last 10 min 49.9%
+A4 overload, 1 s constant                recovery seed 1: limit@1790  227 end 1000; admitted median last 10 min  15664 ms; refused last 10 min 49.9%
+A4 overload, 1 s constant                recovery seed 2: limit@1790  228 end 1000; admitted median last 10 min  15637 ms; refused last 10 min 49.8%
+A4 overload, 1 s constant                recovery seed 3: limit@1790  227 end 1000; admitted median last 10 min  15634 ms; refused last 10 min 50.0%
+S4 ours 1.0 + ext 0.5 (1 s timeout)      recovery seed 1: limit end 1000; our goodput last hour   0.0%; our admitted median last 10 min   1077 ms
+S4 ours 1.0 + ext 0.5 (1 s timeout)      recovery seed 2: limit end 1000; our goodput last hour   0.0%; our admitted median last 10 min   1077 ms
+S4 ours 1.0 + ext 0.5 (1 s timeout)      recovery seed 3: limit end 1000; our goodput last hour   0.0%; our admitted median last 10 min   1078 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      recovery seed 1: limit end  628; our goodput last hour   0.0%; our admitted median last 10 min   1074 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      recovery seed 2: limit end  624; our goodput last hour   0.0%; our admitted median last 10 min   1074 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      recovery seed 3: limit end  630; our goodput last hour   0.0%; our admitted median last 10 min   1072 ms

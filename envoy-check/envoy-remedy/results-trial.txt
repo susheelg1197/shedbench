@@ -1,0 +1,20 @@
+s10_rc200                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     52 p99    496 ms  n 5520  lag 94 ms
+s10_rc200                      load 1.5  503  42.16%  timeouts  0.00%  served/capacity  86.8%  p50    218 p99    716 ms  n 11913  lag 94 ms
+s10_rc200                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     50 p99    469 ms  n 5563  lag 94 ms
+s10_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     51 p99    490 ms  n 5561  lag 82 ms
+s10_off                        load 1.5  503  12.46%  timeouts 69.95%  served/capacity  26.4%  p50   9811 p99  10000 ms  n 11922  lag 82 ms
+s10_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     55 p99    517 ms  n 5496  lag 82 ms
+s10_rc500                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     51 p99    551 ms  n 5499  lag 83 ms
+s10_rc500                      load 1.5  503  46.19%  timeouts  0.00%  served/capacity  80.7%  p50    179 p99    645 ms  n 11982  lag 83 ms
+s10_rc500                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     51 p99    507 ms  n 5658  lag 83 ms
+s10_buf50                      load 0.7  503   6.14%  timeouts  0.00%  served/capacity  65.7%  p50     49 p99    489 ms  n 5672  lag 78 ms
+s10_buf50                      load 1.5  503  49.29%  timeouts  0.00%  served/capacity  76.1%  p50     71 p99    538 ms  n 11981  lag 78 ms
+s10_buf50                      load 0.7  503   1.95%  timeouts  0.00%  served/capacity  68.6%  p50     51 p99    526 ms  n 5729  lag 78 ms
+s10_docs                       load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     52 p99    488 ms  n 5786  lag 105 ms
+s10_docs                       load 1.5  503  64.15%  timeouts  0.00%  served/capacity  53.8%  p50     57 p99    490 ms  n 12138  lag 105 ms
+s10_docs                       load 0.7  503  12.34%  timeouts  0.00%  served/capacity  61.4%  p50     51 p99    509 ms  n 5584  lag 105 ms
+http.s10_buf50.adaptive_concurrency.gradient_controller.rq_blocked: 28370
+http.s10_docs.adaptive_concurrency.gradient_controller.rq_blocked: 33075
+http.s10_off.adaptive_concurrency.gradient_controller.rq_blocked: 0
+http.s10_rc200.adaptive_concurrency.gradient_controller.rq_blocked: 21265
+http.s10_rc500.adaptive_concurrency.gradient_controller.rq_blocked: 23204

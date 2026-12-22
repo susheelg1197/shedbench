@@ -1,0 +1,10 @@
+s05_probe50_n50            requests 168000  503 4.13%  other 0  | % per 30s: 0 4 2 11 7 8 3 5 2 0
+   worst generator lag 40.544181ms errors map[]
+s10_probe3_n50             requests 168663  503 26.50%  other 0  | % per 30s: 24 26 25 27 27 27 24 28 28 29
+   worst generator lag 41.386853ms errors map[]
+s05_probe3_n50             requests 168067  503 21.38%  other 0  | % per 30s: 20 24 19 23 20 21 24 20 24 19
+   worst generator lag 39.350447ms errors map[]
+s10_probe50_n500           requests 167033  503 0.98%  other 0  | % per 30s: 1 1 1 1 1 1 1 1 1 1
+   worst generator lag 40.17994ms errors map[]
+s10_probe50_n50            requests 167863  503 27.31%  other 0  | % per 30s: 33 22 28 31 20 36 26 18 30 29
+   worst generator lag 42.339985ms errors map[]

@@ -1,0 +1,10 @@
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 1: limit end  630; our goodput last hour   0.0%; our admitted median last 10 min   1074 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 2: limit end  621; our goodput last hour   1.7%; our admitted median last 10 min   1074 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 3: limit end  159; our goodput last hour  30.1%; our admitted median last 10 min   1007 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 4: limit end  622; our goodput last hour   7.5%; our admitted median last 10 min   1073 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 5: limit end  115; our goodput last hour  66.5%; our admitted median last 10 min    672 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 6: limit end  116; our goodput last hour  66.8%; our admitted median last 10 min    707 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 7: limit end  618; our goodput last hour  10.1%; our admitted median last 10 min   1073 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 8: limit end  116; our goodput last hour  66.7%; our admitted median last 10 min    704 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 9: limit end   76; our goodput last hour  66.6%; our admitted median last 10 min    409 ms
+S6 ours 0.3 + ext 0.8 (1 s timeout)      patched seed 10: limit end  133; our goodput last hour  66.7%; our admitted median last 10 min    808 ms

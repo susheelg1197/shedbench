@@ -1,0 +1,19 @@
+cold start 64 workers, initial 3 (default): refused% first 60 s | s until <1% | s until limit>=64 | refused% after 180 s
+   median 68.11  range 67.11-69.37 (19 services, mean of 5 seeds each)
+   median 90.00  range 88.00-96.00 (19 services, mean of 5 seeds each)
+   median 95.00  range 95.00-97.00 (19 services, mean of 5 seeds each)
+   median 0.00  range 0.00-0.00 (19 services, mean of 5 seeds each)
+cold start 64 workers, initial 64: refused% first 60 s | s until <1% | refused% after 180 s
+   median 0.01  range 0.00-0.03 (19 services, mean of 5 seeds each)
+   median 0.00  range 0.00-0.00 (19 services, mean of 5 seeds each)
+   median 0.00  range 0.00-0.00 (19 services, mean of 5 seeds each)
+cold start 256 workers, initial 3: refused% first 60 s | s until <1%
+   median 91.72  range 91.14-91.92 (19 services, mean of 5 seeds each)
+   median 264.00  range 260.00-266.00 (19 services, mean of 5 seeds each)
+cold start 1024 workers, initial 3: refused% first 60 s | s until <1%
+   median 97.92  range 97.75-98.15 (19 services, mean of 5 seeds each)
+   median 946.00  range 944.00-954.00 (19 services, mean of 5 seeds each)
+60 s slowdown x4, 64 workers, initial 64: refused% during | refused% first 60 s after | s after end until <1%
+   median 87.05  range 84.73-87.13 (19 services, mean of 5 seeds each)
+   median 51.87  range 32.50-53.25 (19 services, mean of 5 seeds each)
+   median 86.00  range 66.00-90.00 (19 services, mean of 5 seeds each)

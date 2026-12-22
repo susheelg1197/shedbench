@@ -1,0 +1,6 @@
+Kracut_ali                     load 0.7  503  13.73%  timeouts  0.02%  served/capacity  60.4%  p50     52 p99    454 ms  n 1311945  lag 81 ms
+KLHcut_ali                     load 0.7  503   5.93%  timeouts  0.00%  served/capacity  65.8%  p50     49 p99    528 ms  n 1311832  lag 53 ms
+Kracut_ali                     load 0.7  503   1.26%  timeouts  0.03%  served/capacity  69.1%  p50     52 p99    453 ms  n 2493713  lag 81 ms
+KLHcut_ali                     load 0.7  503   1.86%  timeouts  0.00%  served/capacity  68.7%  p50     48 p99    528 ms  n 2492253  lag 53 ms
+http.KLHcut_ali.adaptive_concurrency.gradient_controller.rq_blocked: 229628
+http.Kracut_ali.adaptive_concurrency.gradient_controller.rq_blocked: 321027

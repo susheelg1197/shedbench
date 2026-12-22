@@ -1,0 +1,100 @@
+diff -u src8779/ewma_controller.cc patched/ewma_controller.cc
+--- src8779/ewma_controller.cc	2026-12-21 06:03:25
++++ patched/ewma_controller.cc	2026-12-21 08:22:32
+@@ -16,6 +16,13 @@
+ constexpr double FastDecayRateMultiplier = 30.0;
+ constexpr uint64_t MinRttSamples = 10;
+ constexpr auto PendingBatchLifetime = std::chrono::seconds(30);
++// A limit move this large is the controller's own probe: compare the sample RTT before and after.
++constexpr double LimitCutRatio = 0.85;
++constexpr double LimitRaiseRatio = 1.15;
++// After a cut, latency that stays above this fraction did not follow the cut.
++constexpr double IntrinsicRttRatio = 0.9;
++// After a raise, latency that rises past this ratio followed the raise.
++constexpr double QueueingRttRatio = 1.1;
+ 
+ uint32_t currentInflight(uint64_t state) { return static_cast<uint32_t>(state); }
+ 
+@@ -153,6 +160,7 @@
+   }
+ 
+   sample = std::max(1.0, sample); // Keep sub-microsecond RTTs finite in the ratio below.
++  checkLimitMove(sample);
+   updateBaseline(sample, baseline_elapsed);
+   stats_.baseline_rtt_msecs_.set(baseline_us_ / 1000.0);
+   stats_.sample_rtt_msecs_.set(sample / 1000.0);
+@@ -174,9 +182,42 @@
+   stats_.concurrency_limit_.set(concurrencyLimit());
+ }
+ 
++void EwmaController::checkLimitMove(double sample) {
++  if (warmup_count_ < warmup_windows_) {
++    return;
++  }
++  if (reference_limit_ == 0) {
++    reference_limit_ = estimated_limit_;
++    reference_rtt_us_ = sample;
++    return;
++  }
++  if (estimated_limit_ <= LimitCutRatio * reference_limit_) {
++    if (sample >= IntrinsicRttRatio * reference_rtt_us_) {
++      // The limit fell but the latency did not: the backend is slower, not our queue.
++      baseline_us_ = sample;
++      hold_baseline_ = false;
++      stats_.baseline_resets_.inc();
++    } else {
++      hold_baseline_ = true;
++    }
++  } else if (estimated_limit_ >= LimitRaiseRatio * reference_limit_) {
++    if (sample >= QueueingRttRatio * reference_rtt_us_) {
++      // The latency rose with the limit: that is our own queueing.
++      hold_baseline_ = true;
++    }
++  } else {
++    return;
++  }
++  reference_limit_ = estimated_limit_;
++  reference_rtt_us_ = sample;
++}
++
+ void EwmaController::updateBaseline(double sample, std::chrono::duration<double> elapsed) {
+   if (warmup_count_ < warmup_windows_) {
+     baseline_us_ += (sample - baseline_us_) / ++warmup_count_;
++    return;
++  }
++  if (hold_baseline_ && sample > baseline_us_) {
+     return;
+   }
+   auto decay_time = elapsed;
+diff -u src8779/ewma_controller.h patched/ewma_controller.h
+--- src8779/ewma_controller.h	2026-12-21 06:03:25
++++ patched/ewma_controller.h	2026-12-21 08:22:36
+@@ -24,6 +24,7 @@
+ 
+ #define ALL_EWMA_CONTROLLER_STATS(COUNTER, GAUGE)                                                  \
+   COUNTER(rq_blocked)                                                                              \
++  COUNTER(baseline_resets)                                                                         \
+   GAUGE(concurrency_limit, NeverImport)                                                            \
+   GAUGE(baseline_rtt_msecs, NeverImport)                                                           \
+   GAUGE(sample_rtt_msecs, NeverImport)                                                             \
+@@ -55,6 +56,7 @@
+   uint32_t takeInflightPeak();
+   void updateWindow();
+   void updateBaseline(double sample, std::chrono::duration<double> elapsed);
++  void checkLimitMove(double sample);
+ 
+   TimeSource& time_source_;
+   EwmaControllerStats stats_;
+@@ -81,6 +83,12 @@
+   uint32_t warmup_count_ = 0;
+   double baseline_us_ = 0;
+   double estimated_limit_;
++  // Probe-free change detection: the limit and sample RTT when the last move test fired.
++  double reference_limit_ = 0;
++  double reference_rtt_us_ = 0;
++  // Set when a limit move showed the extra latency is our own queueing. While set, the
++  // baseline may drift down but not up, until a cut shows the latency is the backend's.
++  bool hold_baseline_ = false;
+   Event::TimerPtr timer_;
+ };
+ 

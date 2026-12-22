@@ -1,0 +1,1 @@
+PREDICTION (Dec 16, 2026, before running): a request refused by the adaptive concurrency filter is NOT retried by the same Envoy route retry policy, because the filter answers before the router. Control: a backend that returns 503 IS retried.

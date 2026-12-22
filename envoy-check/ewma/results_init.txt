@@ -1,0 +1,5 @@
+initial 64, mean 1000 ms, slowdown x1 from 300 to 600 s: limit 3 at the end  0 of 57, over half refused in the last 10 min  0
+initial 64, mean 2000 ms, slowdown x1 from 300 to 600 s: limit 3 at the end  0 of 57, over half refused in the last 10 min  0
+initial 64, mean   80 ms, slowdown x4 from 300 to 600 s: limit 3 at the end  0 of 57, over half refused in the last 10 min  0
+initial 64, mean  500 ms, slowdown x4 from 300 to 600 s: limit 3 at the end  0 of 57, over half refused in the last 10 min  0
+initial 64, mean 1000 ms, slowdown x4 from 300 to 600 s: limit 3 at the end  0 of 57, over half refused in the last 10 min  0

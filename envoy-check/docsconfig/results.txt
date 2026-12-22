@@ -1,0 +1,34 @@
+DOCS EXAMPLE CONFIG: probe 50, floor 25, jitter 10%; 64 workers, 80 ms mean, 100 ms update, 60 s minRTT interval, 25% buffer; 20 seeds x 20 min
+dist      load pct count  baseline | steady rejects | during minRTT window | epochs >5% rejected
+lognormal0.25 0.7 p90    50  sampled |   0.00% |   0.02% | 0.0% of 389
+lognormal0.25 0.7 p90   200  sampled |   0.00% |   0.04% | 0.0% of 383
+lognormal0.25 0.7 p90   500  sampled |   0.00% |   0.09% | 0.0% of 380
+lognormal0.25 0.7 p90     0     true |   0.00% |   0.00% | -
+lognormal0.50 0.7 p90    50  sampled |   2.72% |   0.05% | 25.2% of 436
+lognormal0.50 0.7 p90   200  sampled |   0.00% |   0.04% | 0.0% of 383
+lognormal0.50 0.7 p90   500  sampled |   0.00% |   0.09% | 0.0% of 381
+lognormal0.50 0.7 p90     0     true |   0.00% |   0.00% | -
+lognormal1.00 0.7 p90    50  sampled |  11.47% |   1.01% | 91.8% of 2352
+lognormal1.00 0.7 p90   200  sampled |   2.98% |   0.24% | 35.1% of 479
+lognormal1.00 0.7 p90   500  sampled |   0.07% |   0.09% | 0.3% of 380
+lognormal1.00 0.7 p90     0     true |   0.00% |   0.00% | -
+exp      0.00 0.7 p90    50  sampled |   9.33% |   0.71% | 87.6% of 1743
+exp      0.00 0.7 p90   200  sampled |   1.02% |   0.09% | 11.6% of 406
+exp      0.00 0.7 p90   500  sampled |   0.00% |   0.09% | 0.0% of 380
+exp      0.00 0.7 p90     0     true |   0.00% |   0.00% | -
+lognormal0.25 0.5 p90    50  sampled |   0.00% |   0.00% | 0.0% of 388
+lognormal0.25 0.5 p90   200  sampled |   0.00% |   0.00% | 0.0% of 380
+lognormal0.25 0.5 p90   500  sampled |   0.00% |   0.00% | 0.0% of 380
+lognormal0.25 0.5 p90     0     true |   0.00% |   0.00% | -
+lognormal0.50 0.5 p90    50  sampled |   0.65% |   0.01% | 9.0% of 409
+lognormal0.50 0.5 p90   200  sampled |   0.00% |   0.00% | 0.0% of 382
+lognormal0.50 0.5 p90   500  sampled |   0.00% |   0.00% | 0.0% of 380
+lognormal0.50 0.5 p90     0     true |   0.00% |   0.00% | -
+lognormal1.00 0.5 p90    50  sampled |   6.12% |   0.58% | 89.1% of 2202
+lognormal1.00 0.5 p90   200  sampled |   0.81% |   0.05% | 9.3% of 410
+lognormal1.00 0.5 p90   500  sampled |   0.01% |   0.00% | 0.0% of 380
+lognormal1.00 0.5 p90     0     true |   0.00% |   0.00% | -
+exp      0.00 0.5 p90    50  sampled |   4.26% |   0.35% | 80.5% of 1457
+exp      0.00 0.5 p90   200  sampled |   0.14% |   0.00% | 1.3% of 383
+exp      0.00 0.5 p90   500  sampled |   0.00% |   0.00% | 0.0% of 380
+exp      0.00 0.5 p90     0     true |   0.00% |   0.00% | -

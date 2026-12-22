@@ -1,0 +1,8 @@
+snP_gw                         load 0.7  503   3.97%  timeouts  0.00%  served/capacity  67.2%  p50     61 p99    437 ms  n 25394  lag 21 ms
+snP_gwFM                       load 0.7  503   0.05%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    448 ms  n 25010  lag 16 ms
+snP_gwFMN                      load 0.7  503   0.04%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    439 ms  n 25094  lag 22 ms
+snP_gwF                        load 0.7  503   4.94%  timeouts  0.00%  served/capacity  66.5%  p50     61 p99    437 ms  n 25469  lag 21 ms
+http.snP_gw.adaptive_concurrency.gradient_controller.rq_blocked: 1988
+http.snP_gwF.adaptive_concurrency.gradient_controller.rq_blocked: 2035
+http.snP_gwFM.adaptive_concurrency.gradient_controller.rq_blocked: 12
+http.snP_gwFMN.adaptive_concurrency.gradient_controller.rq_blocked: 30

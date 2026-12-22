@@ -1,0 +1,20 @@
+Written BEFORE the runs (Dec 17, 2026, about 3 AM). gen_buf.py: docs example, 19 services, 64 workers, 70% load, only the buffer changed.
+Rule: a service is refused when biased baseline / true p90 < 1/(1+buffer). 'Refused' means above 0.3% (the 25% data has a gap from 0.06 to 0.67).
+The rule was found AFTER seeing the 25% data, where it splits 19 of 19. These runs are its first real test.
+
+Buffer 50% (threshold 0.667): refused 4: MS_37235/O5munyZNVT, MS_51052/snPEbQbBcv, MS_15934/VMyh749EU9, MS_48385/XkZlXZsTX8
+  not refused 15: MS_15600/KraG_YzyRm, MS_15600/KLH0K5XWXZ, MS_15934/FME9Tstnuy, MS_37235/z83FDS020F, MS_15934/z23nSeWGhG, MS_31369/foj0MS5LrK, MS_37235/xJHJj1evBS, MS_60232/bOlgK_QFs_, MS_20413/Q02HLocvPT, MS_5177/Q02HLocvPT, MS_15934/X5DaltpY8P, MS_25843/VqY4vkqzu-, MS_15934/qZBCJ-X_MI, MS_61512/KAv0laZBiT, MS_15131/epu_EEUfwr
+  Counts as held if at least 17 of 19 are right.
+
+Buffer 10% (threshold 0.909): refused 12: MS_37235/O5munyZNVT, MS_51052/snPEbQbBcv, MS_15934/VMyh749EU9, MS_48385/XkZlXZsTX8, MS_15600/KraG_YzyRm, MS_15600/KLH0K5XWXZ, MS_15934/FME9Tstnuy, MS_37235/z83FDS020F, MS_15934/z23nSeWGhG, MS_31369/foj0MS5LrK, MS_37235/xJHJj1evBS, MS_60232/bOlgK_QFs_
+  not refused 7: MS_20413/Q02HLocvPT, MS_5177/Q02HLocvPT, MS_15934/X5DaltpY8P, MS_25843/VqY4vkqzu-, MS_15934/qZBCJ-X_MI, MS_61512/KAv0laZBiT, MS_15131/epu_EEUfwr
+  Counts as held if at least 15 of 19 are right.
+
+Expected weak spot: at 10% the buffer is close to the sampling noise of a 0.1 s window (about 56 requests), so services above the threshold may be refused as well.
+
+--- Added Dec 17, about 5:10 AM, AFTER scoring the first runs (50%: 17 of 19; 10%: 15 of 19; both at the bar) and BEFORE the reruns ---
+Groups buf50_2 and buf10_2 had generator stalls of 0.5-0.7 s and 1.1-1.6 s; all other groups stayed at or below 0.26 s. Other work on the same machine is the likely cause.
+Both groups are rerun unchanged because of the stalls, whatever the outcome. Both versions will be reported. A rerun counts as clean if every lag is at or below 0.3 s.
+Fair comparison to report with the score: at 10%, guessing "all refused" gets 14 of 19, so 15 of 19 is weak evidence. At 50%, guessing "the same nine as at 25%" gets 16.
+
+RESULT of reruns (all lags at or below 0.11 s): 50% 17 of 19 (unchanged), 10% 17 of 19 (was 15). Pair ordering 1.00 and 0.97. 'Same nine' guess: 16 and 16.

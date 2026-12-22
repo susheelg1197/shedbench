@@ -1,0 +1,10 @@
+qZB_gwFMN                      load 0.7  503   0.09%  timeouts  0.00%  served/capacity  69.9%  p50     79 p99    136 ms  n 505096  lag 158 ms
+VMy_gwFM                       load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     65 p99    179 ms  n 505047  lag 153 ms
+snP_gwFM                       load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 502770  lag 157 ms
+KLH_gwF                        load 0.7  503   8.27%  timeouts  0.00%  served/capacity  64.2%  p50     21 p99    911 ms  n 504375  lag 154 ms
+Kra_gw                         load 0.7  503  12.46%  timeouts  0.00%  served/capacity  61.3%  p50     31 p99    365 ms  n 503851  lag 155 ms
+http.KLH_gwF.adaptive_concurrency.gradient_controller.rq_blocked: 42120
+http.Kra_gw.adaptive_concurrency.gradient_controller.rq_blocked: 63269
+http.VMy_gwFM.adaptive_concurrency.gradient_controller.rq_blocked: 86
+http.qZB_gwFMN.adaptive_concurrency.gradient_controller.rq_blocked: 538
+http.snP_gwFM.adaptive_concurrency.gradient_controller.rq_blocked: 48

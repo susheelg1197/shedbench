@@ -1,0 +1,6 @@
+FME500_ali                     load 0.7  503  76.64%  timeouts  0.00%  served/capacity  16.3%  p50     67 p99    201 ms  n 1311945  lag 71 ms
+FME500_ali                     load 0.7  503  64.37%  timeouts  0.00%  served/capacity  24.9%  p50     67 p99    202 ms  n 2493713  lag 71 ms
+snP500_ali                     load 0.7  503  16.20%  timeouts  0.00%  served/capacity  58.7%  p50     61 p99    440 ms  n 1311832  lag 102 ms
+snP500_ali                     load 0.7  503   0.81%  timeouts  0.00%  served/capacity  69.4%  p50     61 p99    442 ms  n 2492253  lag 102 ms
+http.FME500_ali.adaptive_concurrency.gradient_controller.rq_blocked: 2831116
+http.snP500_ali.adaptive_concurrency.gradient_controller.rq_blocked: 343443

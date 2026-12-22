@@ -1,0 +1,20 @@
+Docs example config, 70% load. first-completed = Envoy today; first-started = wait for the first N started
+dist           count rule             median baseline / true p90   steady rejects   probe rejects
+lognormal 0.50    50 first-completed                    0.75            2.72%           0.05%
+lognormal 0.50    50 first-started                      0.98            0.02%           0.03%
+lognormal 0.50   200 first-completed                    0.92            0.00%           0.04%
+lognormal 0.50   200 first-started                      1.00            0.00%           0.05%
+lognormal 0.50   500 first-completed                    0.97            0.00%           0.09%
+lognormal 0.50   500 first-started                      1.00            0.00%           0.10%
+lognormal 1.00    50 first-completed                    0.54           11.47%           1.01%
+lognormal 1.00    50 first-started                      0.92            0.79%           0.12%
+lognormal 1.00   200 first-completed                    0.74            2.98%           0.24%
+lognormal 1.00   200 first-started                      0.99            0.03%           0.09%
+lognormal 1.00   500 first-completed                    0.87            0.07%           0.09%
+lognormal 1.00   500 first-started                      1.00            0.00%           0.15%
+exp       0.00    50 first-completed                    0.56            9.33%           0.71%
+exp       0.00    50 first-started                      0.95            0.47%           0.06%
+exp       0.00   200 first-completed                    0.79            1.02%           0.09%
+exp       0.00   200 first-started                      0.99            0.00%           0.07%
+exp       0.00   500 first-completed                    0.91            0.00%           0.09%
+exp       0.00   500 first-started                      1.00            0.00%           0.11%

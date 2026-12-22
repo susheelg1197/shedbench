@@ -1,0 +1,5 @@
+Written BEFORE the server-size runs (Dec 16, 2026). Servers with 16 and 128 workers; 70%, 90%, 150% load; one run each.
+fNN = minimum limit, mNN = running requests allowed while measuring; NN is 80% of the workers (12, 102).
+1. 16 workers: a minimum of 50 protects less than 12: clearly higher median latency at 150% load.
+2. 128 workers: 500 samples with minimum 50 refuses more at 90% on KraG than with minimum 102.
+3. Docs settings refuse more as the server grows (more requests finish before the slow ones; more running than the limit allows).

@@ -1,0 +1,19 @@
+VMy_gwF                        load 0.7  503   2.54%  timeouts  0.00%  served/capacity  68.2%  p50     65 p99    178 ms  n 167863  lag 36 ms
+VMy_gwF                        load 1.5  503  37.04%  timeouts  0.00%  served/capacity  94.4%  p50     90 p99    247 ms  n 216181  lag 36 ms
+VMy_gw                         load 0.7  503   2.48%  timeouts  0.00%  served/capacity  68.3%  p50     65 p99    178 ms  n 168067  lag 37 ms
+VMy_gwFM                       load 0.7  503   0.03%  timeouts  0.00%  served/capacity  70.0%  p50     65 p99    178 ms  n 168663  lag 40 ms
+VMy_gwFMN                      load 0.7  503   0.12%  timeouts  0.00%  served/capacity  69.9%  p50     65 p99    178 ms  n 167033  lag 39 ms
+VMy_gwF                        load 0.7  503   2.26%  timeouts  0.00%  served/capacity  68.4%  p50     65 p99    179 ms  n 184562  lag 36 ms
+VMy_gw                         load 1.5  503  37.96%  timeouts  0.00%  served/capacity  93.1%  p50     94 p99    222 ms  n 216735  lag 37 ms
+VMy_gwFM                       load 1.5  503  35.26%  timeouts  0.00%  served/capacity  97.1%  p50     86 p99    206 ms  n 215883  lag 40 ms
+VMy_gwFMN                      load 1.5  503  35.47%  timeouts  0.00%  served/capacity  96.8%  p50     94 p99    217 ms  n 215861  lag 39 ms
+VMy_gw                         load 0.7  503   2.37%  timeouts  0.00%  served/capacity  68.3%  p50     65 p99    179 ms  n 184966  lag 37 ms
+VMy_gwFM                       load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     65 p99    178 ms  n 185063  lag 40 ms
+VMy_gwFMN                      load 0.7  503   0.09%  timeouts  0.00%  served/capacity  69.9%  p50     65 p99    178 ms  n 185121  lag 39 ms
+VMy_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     65 p99    178 ms  n 168000  lag 37 ms
+VMy_off                        load 1.5  503  12.87%  timeouts 52.55%  served/capacity  51.9%  p50   9333 p99   9995 ms  n 216893  lag 37 ms
+VMy_off                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     65 p99    214 ms  n 184852  lag 37 ms
+http.VMy_gw.adaptive_concurrency.gradient_controller.rq_blocked: 105565
+http.VMy_gwF.adaptive_concurrency.gradient_controller.rq_blocked: 102463
+http.VMy_gwFM.adaptive_concurrency.gradient_controller.rq_blocked: 88946
+http.VMy_gwFMN.adaptive_concurrency.gradient_controller.rq_blocked: 89758

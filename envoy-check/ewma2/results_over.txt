@@ -1,0 +1,6 @@
+2x load from 300s for 2h, 80ms     8779f4b seed 1: limit@1800  221 @3600  641 @7490 1000; admitted median RTT last 10 min   1247 ms (unloaded 80) [rebase 0, queue 0]
+2x load from 300s for 2h, 80ms     8779f4b seed 2: limit@1800  221 @3600  641 @7490 1000; admitted median RTT last 10 min   1253 ms (unloaded 80) [rebase 0, queue 0]
+2x load from 300s for 2h, 80ms     8779f4b seed 3: limit@1800  220 @3600  641 @7490 1000; admitted median RTT last 10 min   1245 ms (unloaded 80) [rebase 0, queue 0]
+2x load from 300s for 2h, 80ms     fix     seed 1: limit@1800  207 @3600  598 @7490 1000; admitted median RTT last 10 min   1247 ms (unloaded 80) [rebase 0, queue 1]
+2x load from 300s for 2h, 80ms     fix     seed 2: limit@1800  221 @3600  641 @7490 1000; admitted median RTT last 10 min   1253 ms (unloaded 80) [rebase 0, queue 0]
+2x load from 300s for 2h, 80ms     fix     seed 3: limit@1800  281 @3600  814 @7490 1000; admitted median RTT last 10 min   1245 ms (unloaded 80) [rebase 1, queue 0]

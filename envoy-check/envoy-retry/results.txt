@@ -1,0 +1,17 @@
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 503 Service Unavailable
+HTTP/1.1 200 OK
+HTTP/1.1 200 OK
+HTTP/1.1 200 OK
+-- control, 10 requests to a backend that always answers 503
+     10 HTTP/1.1 503 Service Unavailable
+cluster.bad.upstream_rq_retry: 30
+cluster.bad.upstream_rq_total: 40
+cluster.slow.upstream_rq_retry: 0
+cluster.slow.upstream_rq_total: 3
+http.limited.adaptive_concurrency.gradient_controller.rq_blocked: 7

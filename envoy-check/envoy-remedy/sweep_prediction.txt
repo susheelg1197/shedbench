@@ -1,0 +1,13 @@
+Written BEFORE the sweep ran. Predicted p90 read per window (ms); compare with per-window median of min_rtt.
+snP N= 50 loads .3 .5 .7 .9:   97.0   88.5   83.5   79.0  true p90 137
+snP N=100 loads .3 .5 .7 .9:  108.5   99.5   94.5   91.0  true p90 137
+snP N=200 loads .3 .5 .7 .9:  119.5  112.0  105.5  102.0  true p90 137
+snP N=500 loads .3 .5 .7 .9:  130.5  125.0  121.0  117.5  true p90 137
+Kra N= 50 loads .3 .5 .7 .9:   59.5   55.0   51.5   49.0  true p90 73
+Kra N=100 loads .3 .5 .7 .9:   64.5   61.5   58.5   56.0  true p90 73
+Kra N=200 loads .3 .5 .7 .9:   68.0   65.0   63.0   62.0  true p90 73
+Kra N=500 loads .3 .5 .7 .9:   70.5   69.0   68.0   67.0  true p90 73
+XkZ N= 50 loads .3 .5 .7 .9:  115.5  102.0   91.5   86.0  true p90 141
+XkZ N=100 loads .3 .5 .7 .9:  129.0  119.5  111.5  105.0  true p90 141
+XkZ N=200 loads .3 .5 .7 .9:  135.5  131.5  126.0  122.0  true p90 141
+XkZ N=500 loads .3 .5 .7 .9:  139.5  138.5  135.5  134.0  true p90 141

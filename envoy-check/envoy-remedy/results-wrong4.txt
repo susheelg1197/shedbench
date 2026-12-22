@@ -1,0 +1,20 @@
+Kra32_fix80                    load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    367 ms  n 83309  lag 65 ms
+Kra32_fix80                    load 0.9  503   2.20%  timeouts  0.00%  served/capacity  88.0%  p50     43 p99    386 ms  n 107603  lag 65 ms
+Kra32_fix80                    load 1.5  503  33.75%  timeouts  0.00%  served/capacity  99.4%  p50    149 p99    477 ms  n 107865  lag 65 ms
+Kra32_fix80                    load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    360 ms  n 58711  lag 65 ms
+Kra32_adapt51                  load 0.7  503   0.11%  timeouts  0.00%  served/capacity  69.9%  p50     32 p99    361 ms  n 83896  lag 63 ms
+Kra32_adapt51                  load 0.9  503   2.38%  timeouts  0.00%  served/capacity  87.9%  p50     43 p99    476 ms  n 108110  lag 63 ms
+Kra32_adapt51                  load 1.5  503  34.51%  timeouts  0.00%  served/capacity  98.2%  p50    159 p99    573 ms  n 108493  lag 63 ms
+Kra32_adapt51                  load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    361 ms  n 58507  lag 63 ms
+Kra32_fix51                    load 0.7  503   0.10%  timeouts  0.00%  served/capacity  69.9%  p50     32 p99    366 ms  n 84501  lag 64 ms
+Kra32_fix51                    load 0.9  503   2.98%  timeouts  0.00%  served/capacity  87.3%  p50     40 p99    370 ms  n 108144  lag 64 ms
+Kra32_fix51                    load 1.5  503  33.94%  timeouts  0.00%  served/capacity  99.1%  p50     76 p99    410 ms  n 107970  lag 64 ms
+Kra32_fix51                    load 0.7  503   0.15%  timeouts  0.00%  served/capacity  69.9%  p50     32 p99    365 ms  n 58835  lag 64 ms
+Kra32_fix64                    load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    366 ms  n 84141  lag 63 ms
+Kra32_fix64                    load 0.9  503   2.41%  timeouts  0.00%  served/capacity  87.8%  p50     42 p99    377 ms  n 107715  lag 63 ms
+Kra32_fix64                    load 1.5  503  34.63%  timeouts  0.00%  served/capacity  98.1%  p50    109 p99    439 ms  n 108404  lag 63 ms
+Kra32_fix64                    load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     32 p99    361 ms  n 59088  lag 63 ms
+http.Kra32_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 45966
+http.Kra32_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 46505
+http.Kra32_fix64.adaptive_concurrency.gradient_controller.rq_blocked: 46320
+http.Kra32_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 45287

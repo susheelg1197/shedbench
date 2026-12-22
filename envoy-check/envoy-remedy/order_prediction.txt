@@ -1,0 +1,5 @@
+Written BEFORE the time-order runs (Dec 16, 2026). Same response times as before, replayed in the order they were recorded,
+8 affected interfaces, 64 workers, 70% load, 900 s counted, one run each. Slow calls cluster mildly (50-call blocks vary 1.0-1.9x a shuffle).
+1. Docs example: at least 5 of 8 interfaces still above 1% refused.
+2. 500 samples with both limits at 51 (80% of 64): at most 0.5% refused on at least 6 of 8.
+Filter-off arms show whether the order itself creates real queues.

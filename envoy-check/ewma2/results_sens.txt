@@ -1,0 +1,24 @@
+== TH=0.80,1.15,0.9,1.1
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 111 @1790 177; refused 600-900s 0.1%; settle 10s [rebase 1, queue 0]
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 111 @1790 170; refused 600-900s 0.1%; settle 10s [rebase 1, queue 0]
+2x load from 300s for 2h, 80ms fix seed 1: limit@1800 110 @3600 110 @7490 109; admitted median RTT last 10 min 135 ms (unloaded 80) [rebase 0, queue 1]
+== TH=0.90,1.15,0.9,1.1
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 118 @1790 178; refused 600-900s 0.0%; settle 10s [rebase 1, queue 0]
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 118 @1790 168; refused 600-900s 0.0%; settle 10s [rebase 1, queue 1]
+2x load from 300s for 2h, 80ms fix seed 1: limit@1800 110 @3600 110 @7490 109; admitted median RTT last 10 min 135 ms (unloaded 80) [rebase 0, queue 1]
+== TH=0.85,1.10,0.9,1.1
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 118 @1790 178; refused 600-900s 0.0%; settle 10s [rebase 1, queue 1]
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 118 @1790 169; refused 600-900s 0.0%; settle 10s [rebase 1, queue 1]
+2x load from 300s for 2h, 80ms fix seed 1: limit@1800 112 @3600 112 @7490 112; admitted median RTT last 10 min 138 ms (unloaded 80) [rebase 1, queue 2]
+== TH=0.85,1.20,0.9,1.1
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 118 @1790 178; refused 600-900s 0.0%; settle 10s [rebase 1, queue 0]
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 118 @1790 165; refused 600-900s 0.0%; settle 10s [rebase 1, queue 1]
+2x load from 300s for 2h, 80ms fix seed 1: limit@1800 112 @3600 112 @7490 112; admitted median RTT last 10 min 139 ms (unloaded 80) [rebase 1, queue 1]
+== TH=0.85,1.15,0.85,1.05
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 111 @1790 177; refused 600-900s 0.1%; settle 10s [rebase 1, queue 0]
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 111 @1790 168; refused 600-900s 0.1%; settle 10s [rebase 1, queue 2]
+2x load from 300s for 2h, 80ms fix seed 1: limit@1800 110 @3600 110 @7490 109; admitted median RTT last 10 min 135 ms (unloaded 80) [rebase 0, queue 1]
+== TH=0.85,1.15,0.95,1.15
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 111 @1790 177; refused 600-900s 0.1%; settle 10s [rebase 1, queue 0]
+step x2.5 at 600s, 35% load, 80ms fix seed 1: limit@590 86 @660 111 @1790 170; refused 600-900s 0.1%; settle 10s [rebase 1, queue 0]
+2x load from 300s for 2h, 80ms fix seed 1: limit@1800 110 @3600 110 @7490 109; admitted median RTT last 10 min 135 ms (unloaded 80) [rebase 0, queue 1]

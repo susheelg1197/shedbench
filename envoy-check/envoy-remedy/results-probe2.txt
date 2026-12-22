@@ -1,0 +1,10 @@
+VMy_p3                         load 0.7  503   2.29%  timeouts  0.00%  served/capacity  68.4%  p50     65 p99    179 ms  n 503851  lag 43 ms
+VMy_p25                        load 0.7  503   0.50%  timeouts  0.00%  served/capacity  69.6%  p50     65 p99    179 ms  n 505047  lag 49 ms
+VMy_p12                        load 0.7  503   0.60%  timeouts  0.00%  served/capacity  69.6%  p50     65 p99    179 ms  n 502770  lag 65 ms
+VMy_p6                         load 0.7  503   1.14%  timeouts  0.00%  served/capacity  69.2%  p50     65 p99    179 ms  n 504375  lag 64 ms
+VMy_p50                        load 0.7  503   1.80%  timeouts  0.00%  served/capacity  68.7%  p50     65 p99    179 ms  n 505096  lag 44 ms
+http.VMy_p12.adaptive_concurrency.gradient_controller.rq_blocked: 3206
+http.VMy_p25.adaptive_concurrency.gradient_controller.rq_blocked: 5900
+http.VMy_p3.adaptive_concurrency.gradient_controller.rq_blocked: 13841
+http.VMy_p50.adaptive_concurrency.gradient_controller.rq_blocked: 9478
+http.VMy_p6.adaptive_concurrency.gradient_controller.rq_blocked: 6239

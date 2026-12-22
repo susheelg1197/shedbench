@@ -1,0 +1,27 @@
+Written BEFORE the runs (Dec 17, 2026). Controller ported from Envoy PR 47989 (ewma_controller.cc, read Dec 17), all defaults unless said:
+1 s windows, half-life 300 s, warmup 10, limits 3..1000, initial 3, p50, buffer 25%.
+Backend: fixed workers, FIFO queue, Poisson arrivals, response times from the public trace scaled to an 80 ms mean. 19 services, 5 seeds.
+1. Cold start, 64 workers, 70% load: the limit needs 60-110 s to reach 64; at least 30% of requests refused in the first 60 s.
+2. Healthy, after 3 minutes: at most 0.1% refused on all 19 services.
+3. Cold start time grows with size: 256 workers 200-350 s, 1024 workers 600-1300 s until refusals stay under 1%.
+4. A 60 s slowdown (response times x4) at 70% load on 64 workers: after it ends, refusals continue for 30-120 s.
+5. With initial_concurrency = workers, the cold start refuses at most 1%.
+
+Second set, written BEFORE its runs (Dec 17, 2026): mean response time varied, 64 workers, 70% load, defaults, 30 minutes.
+The limit only updates in a 1 s window with at least 10 completions; 3 in flight give 3/latency completions per second.
+6. Mean 200 ms: leaves 3 and reaches 64 in all services.
+7. Mean 1000 ms or more: the limit is still 3 after 30 minutes in all 19 services (refusing over 90%).
+8. Between 300 and 500 ms: some services get stuck or start much later.
+9. Constant response times: stuck exactly when 3/latency < 10, so above 300 ms.
+
+Third set, written BEFORE its runs (Dec 17, 2026), same port, 1 s mean unless said, 64 workers, 70% load, 30 min.
+10. initial 64: never stuck at 1 s or 2 s.
+11. initial 64 with response times x4 from 300 s to 600 s: some runs at 1 s end stuck at 3; none at 80 ms.
+
+Fourth set, written BEFORE its runs (Dec 17, 2026, about 10:25 AM). Candidate fix: the limit also updates from samples pooled across windows (the baseline's batch of at least 10), with the peak taken over the same windows. Everything else default.
+12. 1 s and 2 s means: never stuck at 3 on any of 57 runs; refusals after 20 minutes at most 1%.
+13. Constant 500 ms: leaves 3, reaches at least 45.
+14. 80 ms mean: identical to the original, because every window already holds 10 completions.
+15. Overload at 1 s mean, 150% load: the limit climbs past the original's, since pooling also lets it grow under overload (the known runaway is not fixed by this).
+
+RESULT of the fourth set: 12-15 all held (results_pool.txt).

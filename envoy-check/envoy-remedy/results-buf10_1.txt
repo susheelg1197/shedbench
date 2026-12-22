@@ -1,0 +1,10 @@
+b10_MS_37235_z83FDS020F        load 0.7  503   7.64%  timeouts  0.00%  served/capacity  64.7%  p50     78 p99    211 ms  n 503851  lag 241 ms
+b10_MS_15934_qZBCJ-X_MI        load 0.7  503   0.23%  timeouts  0.00%  served/capacity  69.8%  p50     80 p99    199 ms  n 505096  lag 169 ms
+b10_MS_61512_KAv0laZBiT        load 0.7  503   0.20%  timeouts  0.00%  served/capacity  69.9%  p50     81 p99    195 ms  n 504375  lag 255 ms
+b10_MS_5177_Q02HLocvPT         load 0.7  503   0.69%  timeouts  0.00%  served/capacity  69.5%  p50     81 p99    194 ms  n 505047  lag 198 ms
+b10_MS_15600_KraG_YzyRm        load 0.7  503   8.08%  timeouts  0.00%  served/capacity  64.3%  p50     32 p99    369 ms  n 502770  lag 254 ms
+http.b10_MS_15600_KraG_YzyRm.adaptive_concurrency.gradient_controller.rq_blocked: 42239
+http.b10_MS_15934_qZBCJ-X_MI.adaptive_concurrency.gradient_controller.rq_blocked: 1181
+http.b10_MS_37235_z83FDS020F.adaptive_concurrency.gradient_controller.rq_blocked: 38544
+http.b10_MS_5177_Q02HLocvPT.adaptive_concurrency.gradient_controller.rq_blocked: 3524
+http.b10_MS_61512_KAv0laZBiT.adaptive_concurrency.gradient_controller.rq_blocked: 1039

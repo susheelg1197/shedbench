@@ -7,3 +7,10 @@ paper/paper_v1.tex
 paper/paper_v2_icpe_anonymous.tex
 __pycache__/
 .DS_Store
+# envoy-check build outputs and vendored deps
+envoy-check/**/harness
+envoy-check/**/harness-*
+envoy-check/**/harness.bak
+envoy-check/realcc/deps/
+envoy-check/**/*.o
+envoy-check/**/*.raw

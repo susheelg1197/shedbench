@@ -1,0 +1,1 @@
+[{"Name": "ali_s10_rep1", "Port": 10000, "Sigma": 1.0, "Workers": 100}, {"Name": "ali_s10_rep2", "Port": 10001, "Sigma": 1.0, "Workers": 100}, {"Name": "ali_s10_rep3", "Port": 10002, "Sigma": 1.0, "Workers": 100}, {"Name": "ali_s05", "Port": 10003, "Sigma": 0.5, "Workers": 100}, {"Name": "ctl500_s10", "Port": 10004, "Sigma": 1.0, "Workers": 100}]

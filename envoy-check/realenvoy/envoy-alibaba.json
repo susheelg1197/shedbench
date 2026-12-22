@@ -1,0 +1,576 @@
+{
+ "admin": {
+  "address": {
+   "socket_address": {
+    "address": "127.0.0.1",
+    "port_value": 9901
+   }
+  }
+ },
+ "static_resources": {
+  "listeners": [
+   {
+    "name": "ali_s10_rep1",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10000
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "ali_s10_rep1",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "gradient_controller_config": {
+             "sample_aggregate_percentile": {
+              "value": 60
+             },
+             "concurrency_limit_params": {
+              "max_concurrency_limit": 500,
+              "concurrency_update_interval": "15s"
+             },
+             "min_rtt_calc_params": {
+              "interval": "60s",
+              "request_count": 100,
+              "jitter": {
+               "value": 15
+              },
+              "min_concurrency": 50,
+              "buffer": {
+               "value": 25
+              }
+             }
+            },
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            }
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "ali_s10_rep1"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ali_s10_rep2",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10001
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "ali_s10_rep2",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "gradient_controller_config": {
+             "sample_aggregate_percentile": {
+              "value": 60
+             },
+             "concurrency_limit_params": {
+              "max_concurrency_limit": 500,
+              "concurrency_update_interval": "15s"
+             },
+             "min_rtt_calc_params": {
+              "interval": "60s",
+              "request_count": 100,
+              "jitter": {
+               "value": 15
+              },
+              "min_concurrency": 50,
+              "buffer": {
+               "value": 25
+              }
+             }
+            },
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            }
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "ali_s10_rep2"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ali_s10_rep3",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10002
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "ali_s10_rep3",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "gradient_controller_config": {
+             "sample_aggregate_percentile": {
+              "value": 60
+             },
+             "concurrency_limit_params": {
+              "max_concurrency_limit": 500,
+              "concurrency_update_interval": "15s"
+             },
+             "min_rtt_calc_params": {
+              "interval": "60s",
+              "request_count": 100,
+              "jitter": {
+               "value": 15
+              },
+              "min_concurrency": 50,
+              "buffer": {
+               "value": 25
+              }
+             }
+            },
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            }
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "ali_s10_rep3"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ali_s05",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10003
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "ali_s05",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "gradient_controller_config": {
+             "sample_aggregate_percentile": {
+              "value": 60
+             },
+             "concurrency_limit_params": {
+              "max_concurrency_limit": 500,
+              "concurrency_update_interval": "15s"
+             },
+             "min_rtt_calc_params": {
+              "interval": "60s",
+              "request_count": 100,
+              "jitter": {
+               "value": 15
+              },
+              "min_concurrency": 50,
+              "buffer": {
+               "value": 25
+              }
+             }
+            },
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            }
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "ali_s05"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ctl500_s10",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10004
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "ctl500_s10",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "gradient_controller_config": {
+             "sample_aggregate_percentile": {
+              "value": 60
+             },
+             "concurrency_limit_params": {
+              "max_concurrency_limit": 500,
+              "concurrency_update_interval": "15s"
+             },
+             "min_rtt_calc_params": {
+              "interval": "60s",
+              "request_count": 500,
+              "jitter": {
+               "value": 15
+              },
+              "min_concurrency": 50,
+              "buffer": {
+               "value": 25
+              }
+             }
+            },
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            }
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "ctl500_s10"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "clusters": [
+   {
+    "name": "ali_s10_rep1",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "ali_s10_rep1",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11000
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "ali_s10_rep2",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "ali_s10_rep2",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11001
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "ali_s10_rep3",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "ali_s10_rep3",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11002
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "ali_s05",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "ali_s05",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11003
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "ctl500_s10",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "ctl500_s10",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11004
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

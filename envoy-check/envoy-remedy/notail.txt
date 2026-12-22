@@ -1,0 +1,25 @@
+interface  raw mean ms  defaults %  cloud example %
+KLH           412.0       8.59         6.41
+KLH cut       168.4       7.16         1.61
+Kra           262.3      12.28         8.95
+Kra cut       153.2       6.54         1.07
+all interfaces, defaults, at their own mean instead of 80 ms
+MS_15934/qZBCJ-X_MI         48 ms    1.30
+MS_15934/VMyh749EU9         28 ms    0.77
+MS_37235/O5munyZNVT         23 ms    0.66
+MS_15934/FME9Tstnuy         94 ms    2.62
+MS_37235/z83FDS020F        103 ms    2.85
+MS_37235/xJHJj1evBS        159 ms    4.25
+MS_31369/foj0MS5LrK        166 ms    4.50
+MS_51052/snPEbQbBcv        109 ms    3.54
+MS_61512/KAv0laZBiT         76 ms    2.07
+MS_48385/XkZlXZsTX8         60 ms    1.72
+MS_15131/epu_EEUfwr         28 ms    0.77
+MS_60232/bOlgK_QFs_         40 ms    1.11
+MS_15600/KraG_YzyRm        262 ms   31.50
+MS_15934/X5DaltpY8P        105 ms    2.83
+MS_15600/KLH0K5XWXZ        412 ms   32.44
+MS_15934/z23nSeWGhG         66 ms    1.97
+MS_5177/Q02HLocvPT          41 ms    1.13
+MS_25843/VqY4vkqzu-         46 ms    1.29
+MS_20413/Q02HLocvPT         39 ms    1.08

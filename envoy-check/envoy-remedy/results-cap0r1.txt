@@ -1,0 +1,16 @@
+snP_adapt51                    load 0.7  503   0.01%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 168000  lag 45 ms
+snP_adapt51                    load 0.7  503  29.29%  timeouts  0.00%  served/capacity  49.5%  p50    139 p99    534 ms  n 168293  lag 45 ms
+snP_adapt51                    load 0.7  503   0.03%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 168652  lag 45 ms
+snP_fix51                      load 0.7  503   4.98%  timeouts  0.00%  served/capacity  66.5%  p50     61 p99    440 ms  n 167033  lag 42 ms
+snP_fix51                      load 0.7  503  29.14%  timeouts  0.00%  served/capacity  49.6%  p50    104 p99    484 ms  n 167684  lag 42 ms
+snP_fix51                      load 0.7  503   5.22%  timeouts  0.00%  served/capacity  66.3%  p50     61 p99    440 ms  n 167974  lag 42 ms
+snP_fix160                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 167863  lag 40 ms
+snP_fix160                     load 0.7  503  29.40%  timeouts  0.00%  served/capacity  49.4%  p50    382 p99    768 ms  n 168303  lag 40 ms
+snP_fix160                     load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 167573  lag 40 ms
+snP_fix80                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 168663  lag 39 ms
+snP_fix80                      load 0.7  503  29.21%  timeouts  0.00%  served/capacity  49.6%  p50    178 p99    560 ms  n 167862  lag 39 ms
+snP_fix80                      load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    440 ms  n 168095  lag 39 ms
+http.snP_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 54219
+http.snP_fix160.adaptive_concurrency.gradient_controller.rq_blocked: 54300
+http.snP_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 72734
+http.snP_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 54087

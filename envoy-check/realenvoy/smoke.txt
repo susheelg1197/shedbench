@@ -1,0 +1,12 @@
+
+envoy  version: b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL
+
+sigma0.25-count50          requests 16943  503 0.00%  other 0  | % per 30s: 0
+sigma0.25-nofilter         requests 16703  503 0.00%  other 0  | % per 30s: 0
+sigma0.25-count500         requests 17086  503 0.00%  other 0  | % per 30s: 0
+sigma0.5-count50           requests 16676  503 0.00%  other 0  | % per 30s: 0
+sigma0.5-nofilter          requests 16817  503 0.00%  other 0  | % per 30s: 0
+sigma0.5-count500          requests 16895  503 0.00%  other 0  | % per 30s: 0
+sigma1.0-count500          requests 16805  503 0.00%  other 0  | % per 30s: 0
+sigma1.0-nofilter          requests 16658  503 0.00%  other 0  | % per 30s: 0
+sigma1.0-count50           requests 16523  503 0.00%  other 0  | % per 30s: 0

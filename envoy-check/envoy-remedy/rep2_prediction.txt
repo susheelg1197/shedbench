@@ -1,0 +1,9 @@
+Written BEFORE the runs (Dec 17, 2026, about 7:25 AM). Repeats of the single-run tables with rotated positions, so new arrival patterns: sweep0-2 and size0-3, r1 now, r2 later.
+1. Sweep, 70% load: N=50 above 1% on all 3 services; N=500 at most 0.5% on all 3.
+2. Sweep, 90% load: N=500 on C still above 5%, and higher than on A and D.
+3. Size, 128 workers: docs example above 15% on A and above 3% on C at 70%; 500 samples with both limits at 102 at most 0.2% at 70% and at most 2% at 90% on both.
+4. Size, 16 workers: docs example at most 2% at 70% on both; a minimum of 50 gives the highest median latency at 150% on both.
+
+Note, Dec 17, 9:50 AM: size2r1 and size3r1 were killed for lack of memory (exit 137, 09:30 and 09:47) in the 150% phase and left no results. Rerun without the filter-off arm, which holds the backlog. Predictions unchanged; nothing from the killed runs was read.
+RESULTS so far: prediction 1 HELD, 2 HELD (C 14.5%, A 0.5%, D 0.3%), 4 HELD.
+Prediction 3 FAILED narrowly: on A the docs example refused 14.92% at 70%, under the 15% written. The rest of 3 held (C 4.2%; limits at 102: 0.04% and 0.01% at 70%, 1.69% and 1.04% at 90%). Score 3 of 4. Generator lag reached 0.47 s in size2r1 (others at most 0.12 s); no lag limit had been set for these runs, so it is kept and reported.
