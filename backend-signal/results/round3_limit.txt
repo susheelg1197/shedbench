@@ -1,0 +1,140 @@
+
+## healthy70, sidecar limit 32 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        67.5 [ 66.8- 67.7]    0.0    47.2     0.0    67.4   1.000  67.5-67.5      67.5     57/389
+sidecar+ac     65.3 [ 64.9- 65.6]    0.0    45.6    17.1    65.6   1.000  65.3-65.3      65.3     57/387
+
+## slow, sidecar limit 32 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        55.6 [ 55.1- 56.1]    0.0    48.6     0.0    55.6   1.000  55.6-55.6      55.6     140/788
+sidecar+ac     53.9 [ 53.4- 54.4]    0.0    47.1    24.6    54.1   1.000  53.9-53.9      53.9     140/789
+
+## own2x, sidecar limit 32 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        24.7 [ 24.6- 24.9]    0.0    49.5     0.0    24.8   1.000  24.7-24.7      24.7     57/388
+sidecar+ac     24.3 [ 24.2- 24.5]    0.0    48.7    49.4    24.4   1.000  24.3-24.3      24.3     57/388
+
+## other, sidecar limit 32 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        44.4 [ 44.0- 44.7]   44.4    48.8     0.0    44.6   1.000  44.4-44.4      44.4     57/390
+sidecar+ac     27.0 [ 26.5- 27.3]   50.6    48.5    46.7    30.1   1.000  27.0-27.0      27.0     57/388
+
+## healthy70, sidecar limit 48 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        92.9 [ 92.5- 93.2]    0.0    65.0     0.0    92.8   1.000  92.9-92.9      92.9     57/389
+sidecar+ac     92.1 [ 91.6- 92.4]    0.0    64.4     1.5    92.3   1.000  92.1-92.1      92.1     57/388
+
+## slow, sidecar limit 48 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        80.5 [ 79.9- 81.1]    0.0    70.3     0.0    80.4   1.000  80.5-80.5      80.5     140/789
+sidecar+ac     78.3 [ 77.9- 78.9]    0.0    68.4     9.1    78.7   1.000  78.3-78.3      78.3     140/791
+
+## own2x, sidecar limit 48 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        37.0 [ 36.9- 37.2]    0.0    74.1     0.0    37.2   1.000  37.0-37.0      37.0     57/389
+sidecar+ac     36.5 [ 36.4- 36.6]    0.0    73.0    38.0    36.6   1.000  36.5-36.5      36.5     56/388
+
+## other, sidecar limit 48 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        65.6 [ 65.2- 65.9]   65.7    72.2     0.0    65.9   1.000  65.6-65.6      65.6     57/390
+sidecar+ac     51.8 [ 51.1- 52.3]   70.3    71.8    26.1    55.4   1.000  51.8-51.8      51.8     57/389
+
+## healthy70, sidecar limit 80 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.9 [ 99.9-100.0]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/390
+sidecar+ac     99.9 [ 99.9- 99.9]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/387
+
+## slow, sidecar limit 80 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        98.7 [ 98.7- 98.9]    0.0    86.3     0.0    98.8   1.000  98.7-98.7      98.7     144/790
+sidecar+ac     98.8 [ 98.6- 99.0]    0.0    86.3     0.0    98.8   1.000  98.8-98.8      98.8     144/794
+
+## own2x, sidecar limit 80 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        50.0 [ 49.8- 50.3]    0.0   100.0     0.0    50.0   1.000  50.0-50.0      50.0     76/407
+sidecar+ac     49.9 [ 49.7- 50.1]    0.0    99.8    27.5    50.1   1.000  49.9-49.9      49.9     74/406
+
+## other, sidecar limit 80 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        90.1 [ 89.6- 90.6]   90.1    99.1     0.0    90.4   1.000  90.1-90.1      90.1     69/402
+sidecar+ac     87.1 [ 86.1- 87.9]   91.0    98.9     4.2    88.1   1.000  87.1-87.1      87.1     68/401
+
+## healthy70, sidecar limit 160 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.9 [ 99.9-100.0]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/390
+sidecar+ac     99.9 [ 99.9- 99.9]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/388
+
+## slow, sidecar limit 160 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.0 [ 98.9- 99.0]    0.0    86.4     0.0    99.0   1.000  99.0-99.0      99.0     145/792
+sidecar+ac     99.0 [ 98.9- 99.1]    0.0    86.5     0.0    99.0   1.000  99.0-99.0      99.0     145/795
+
+## own2x, sidecar limit 160 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        49.9 [ 49.7- 50.3]    0.0    99.9     0.0    50.1   1.000  49.9-49.9      49.9     176/505
+sidecar+ac     50.0 [ 49.6- 50.2]    0.0    99.9    27.5    50.1   1.000  50.0-50.0      50.0     175/504
+
+## other, sidecar limit 160 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        90.8 [ 90.4- 91.2]   90.8    99.9     0.0    91.3   1.000  90.8-90.8      90.8     167/494
+sidecar+ac     88.5 [ 87.3- 89.5]   91.6    99.9     3.4    89.5   1.000  88.5-88.5      88.5     166/494
+
+## healthy70, sidecar limit 320 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.9 [ 99.9-100.0]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/390
+sidecar+ac     99.9 [ 99.9- 99.9]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/388
+
+## slow, sidecar limit 320 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.0 [ 98.9- 99.0]    0.0    86.4     0.0    99.0   1.000  99.0-99.0      99.0     145/792
+sidecar+ac     99.0 [ 98.9- 99.1]    0.0    86.5     0.0    99.0   1.000  99.0-99.0      99.0     145/795
+
+## own2x, sidecar limit 320 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        49.9 [ 49.7- 50.2]    0.0    99.7     0.0    50.3   1.000  49.9-49.9      49.9     378/697
+sidecar+ac     49.8 [ 49.6- 50.0]    0.0    99.7    27.5    50.3   1.000  49.8-49.8      49.8     377/696
+
+## other, sidecar limit 320 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        90.7 [ 90.2- 91.1]   90.6    99.7     0.0    91.6   1.000  90.7-90.7      90.7     369/686
+sidecar+ac     88.4 [ 87.2- 89.3]   91.6    99.8     3.5    90.1   1.000  88.4-88.4      88.4     367/685
+
+## healthy70, sidecar limit 640 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.9 [ 99.9-100.0]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/390
+sidecar+ac     99.9 [ 99.9- 99.9]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/388
+
+## slow, sidecar limit 640 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.0 [ 98.9- 99.0]    0.0    86.4     0.0    99.0   1.000  99.0-99.0      99.0     145/792
+sidecar+ac     99.0 [ 98.9- 99.1]    0.0    86.5     0.0    99.0   1.000  99.0-99.0      99.0     145/795
+
+## own2x, sidecar limit 640 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        48.4 [ 48.2- 48.7]    0.0    96.8     0.0    49.3   1.000  48.4-48.4      48.4     782/973
+sidecar+ac     48.4 [ 48.1- 48.6]    0.0    96.8    28.5    49.4   1.000  48.4-48.4      48.4     781/972
+
+## other, sidecar limit 640 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        88.2 [ 87.7- 88.8]   88.2    97.0     0.0    90.4   1.000  88.2-88.2      88.2     772/970
+sidecar+ac     84.6 [ 83.7- 85.6]   89.5    97.0     5.5    88.4   1.000  84.6-84.6      84.6     771/970
+
+## healthy70, sidecar limit 1280 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.9 [ 99.9-100.0]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/390
+sidecar+ac     99.9 [ 99.9- 99.9]    0.0    69.9     0.0   100.0   1.000  99.9-99.9      99.9     57/388
+
+## slow, sidecar limit 1280 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar        99.0 [ 98.9- 99.0]    0.0    86.4     0.0    99.0   1.000  99.0-99.0      99.0     145/792
+sidecar+ac     99.0 [ 98.9- 99.1]    0.0    86.5     0.0    99.0   1.000  99.0-99.0      99.0     145/795
+
+## own2x, sidecar limit 1280 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar         0.0 [  0.0-  0.0]    0.0     0.1     0.0     2.1   1.000   0.0-0.0        0.0     999/1000
+sidecar+ac     28.5 [ 27.7- 29.0]    0.0    57.1    44.7    24.3   1.000  28.5-28.5      28.5     318/994
+
+## other, sidecar limit 1280 (10 seeds, mean [min-max])
+design        our goodput %        others  total   refused first50 Jain   worst-best    largest   p50/p99 ms
+sidecar         5.2 [  4.5-  6.5]    5.3     5.8     0.0    23.2   1.000   5.2-5.2        5.2     992/1000
+sidecar+ac     46.4 [ 43.0- 49.5]   68.3    68.6    28.9    52.9   1.000  46.4-46.4      46.4     723/998
