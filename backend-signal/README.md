@@ -4,14 +4,13 @@ Written 2026-12-26. Nothing was posted. Envoy source read at `3354616d0acbf2f9c4
 
 - **The hint result does not survive a fair baseline.** The 66% compared a hint with one latency controller at the client. An Envoy next to the backend with an ordinary `max_requests` limit gives us 90% in the same case, with no new code. The gradient controller Envoy already ships gives 61%.
 - **Kill rules K1, K2 and K4 fired.** No signal design survived the shared-backend cases.
-- **What is left** is a small docs note. `proposal.md` drafts it. It is not a feature.
-- **Our own public comment is now too strong.** On Dec 21 we wrote that the in-between case "needs the backend signal". It does not. A correction is drafted at the end; it is not posted.
+- **What is left** is at most a small docs note, not a feature.
+- **Correction.** On Dec 21 this account wrote on envoy#47989 that the in-between case "needs the backend signal". It does not; the thread now has a correction.
 
 ## Odds (judgement, not measured)
 | | accepted for discussion | merged within 12 months |
 |---|---|---|
 | New backend signal or filter | 35% | 3% |
-| Docs note in `proposal.md` | 50% | 35% |
 
 A new extension needs a maintainer sponsor and two reviewers (EXTENSION_POLICY.md). tonya11en is open to "different load shedding approaches", but #44686, a larger proposal in the same area, has had no maintainer decision since April. A docs change under 100 lines needs no prior issue (CONTRIBUTING.md), so the note could go straight to a PR once #47989 merges.
 
