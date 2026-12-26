@@ -1,12 +1,29 @@
 # shedbench
 
-An overload test suite for the protection libraries Go services install: concurrency limiters and load
-shedders. Each library runs behind its own shipped HTTP middleware, at its default settings, in front of a
-real HTTP server. The suite measures how many requests are answered in time while something goes wrong, and
-how long the service takes to recover.
+Can your load shedder refuse traffic your service has room for? Some do.
 
-Status: private draft, December 2026. Nothing here has been reported to the library maintainers yet. The
-findings below are observations from this harness and are not confirmed defects.
+shedbench runs Go concurrency limiters and load shedders behind their own HTTP middleware, with default
+settings, in front of a real HTTP server. It measures how many requests are answered in time during spikes,
+slowdowns and retry storms, and how long recovery takes.
+
+**Main result.** In `go-concurrency-limits` v1.0.2, the default limiter gives the Gradient2 algorithm the
+*minimum* latency of each window. The algorithm was written for the *average*. With widely spread response
+times, the limit stays low and a healthy service turns requests away: at 70% load, the reproducer still
+refused about 100 of 560 requests per second after 30 seconds (lognormal latency, sigma 0.5).
+
+**Status, December 2026**
+- Reported upstream. v1.0.3 adds an opt-in constructor that uses the average
+  ([#274](https://github.com/platinummonkey/go-concurrency-limits/pull/274)). The old default is unchanged.
+- The paper is under review. A [preprint](paper/paper.pdf) and the scripts for its numbers are here.
+- [envoy-check](envoy-check) has tests of Envoy's adaptive concurrency filter, including simulations of a
+  controller proposed in [envoy#47989](https://github.com/envoyproxy/envoy/pull/47989).
+
+**Read this first.** Most runs used one laptop and a synthetic service. This is not a ranking. Several
+effects are documented by the libraries or go away with configuration; the sections below say which.
+
+**Try the main result in one command:** `go run ./repro/gradient2`
+
+Built with an AI assistant. Corrections are welcome: open an issue with your command and output.
 
 ## What is tested
 
@@ -87,7 +104,7 @@ rejects traffic a healthy service could serve. With a hard latency floor, or lit
 effect. End to end, with the real `DefaultLimiter` at its defaults and 64 workers at 70% load, the
 reproducer still rejects 98 of 560 requests per second after 30 s (lognormal, sigma 0.5).
 
-Not yet checked: the project's issue tracker, and how the Java original wires Gradient2.
+The library's maintainer merged an opt-in fix ([#274](https://github.com/platinummonkey/go-concurrency-limits/pull/274)). Not yet checked: how the Java original wires Gradient2.
 
 ### 1b. Context from the larger-service runs (not defects)
 

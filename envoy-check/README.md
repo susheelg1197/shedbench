@@ -1,6 +1,6 @@
 # Envoy adaptive concurrency: baseline sampling check
 
-Started Dec 15, 2026. Status: reproduced on real Envoy v1.40.2; sceptical review passed with limits; five repeats agree. Issue drafted, not posted. Nothing has been reported upstream.
+Started Dec 15, 2026. Status: reproduced on real Envoy v1.40.2; sceptical review passed with limits; five repeats agree. Reported upstream as [envoy#50190](https://github.com/envoyproxy/envoy/issues/50190).
 
 ## Question
 Does Envoy share the Paper 1 weakness (window minimum fed to a rule meant for the mean)?
