@@ -1,0 +1,89 @@
+# vLLM KV admission with loose max_tokens: results
+
+Run 2026-12-26 on CPU with vLLM's real scheduler, for [vllm#66680](https://github.com/vllm-project/vllm/pull/66680).
+
+## Verdict
+It adds data on loose `max_tokens` to PR #66680.
+1. Reserving prompt + max_tokens stops all preemption, but at a loose cap it leaves most of the pool idle. In a burst at 16x it produces 77% (short) and 90% (heavy) fewer output tokens per step than the default.
+2. **New to the thread:** an exact cap does not fix this when lengths vary. Heavy-tailed outputs still cost 30% of tokens per step, with 34% of blocks free while requests wait. The PR docs advise the flag when max_tokens is close to the real length; that is not enough on its own.
+3. A watermark of 0.05 removes 93-100% of the recomputation at a cost of 0-4% of tokens per step (cell means), and does not depend on the cap.
+4. The exception is equal-length requests, the case the PR targets. There the watermark still recomputes 30% and the flag 0.
+
+No rule is shown to be faster on a GPU.
+
+## Was data still wanted? Yes, checked Dec 26
+- #64460 is open and unassigned, with no maintainer answer. under-stand owns the fix, PR #66680 (open, review required). It has one unanswered review comment, on sliding-window models; that path is not used here.
+- Every GPU result in the threads uses max_tokens = real output. The loose case was argued only with arithmetic (hello-peter-tang, Nov 8).
+- njhill, who wrote the watermark, also merged #75724 (admission accounting) on Dec 22. The PR head tested here includes #75724, but is over 230 commits behind main.
+- vLLM's AI rules cover PRs: a human must understand and defend the work, and AI use must be disclosed. **Read the comment and be able to defend it before posting.**
+
+## What ran
+- PR head 9766401f19, unmodified `Scheduler` and `KVCacheManager`, built with the repo's `create_scheduler` test helper.
+- Mine: the fake model output, the arrival loop, setting the watermark after construction (the helper pins it to 0), and one overridden method for the fraction rule.
+- 1,000 runs: 5 rules, 5 cap settings, 2 length mixes, 2 arrival patterns, 5 seeds, prefix caching off and on.
+
+## Gate: passed after one fix
+All six of ukisaru's A10G counts match exactly: 0, 60, 56, 4, 44, and 0 with the reservation.
+The first try failed, with every nonzero count 4 times too low. Their `run_case.py` counts one warm-up plus three timed generations, so I multiply by 4. That used the one allowed fix. My steps per generation are 2-3% lower than theirs where I compared (895 against 909, 768 against 790); I did not find out why.
+
+## Main table: burst, prefix caching off
+Mean of 5 seeds. All seeds agree in sign for every difference shown.
+
+| Rule, cap | Preemptions, short / heavy | Recomputed % | Blocks free % while waiting | Tokens per step vs default | Computed tokens vs default | Mean wait, steps |
+|---|---|---|---|---|---|---|
+| default | 74 / 398 | 11.8 / 41.8 | 0.9 / 0.8 | - | - | 525 / 3078 |
+| watermark 0.02 | 7 / 104 | 1.1 / 11.4 | 2.5 / 1.7 | -1.5 / -0.7% | -10 / -21% | 535 / 3120 |
+| watermark 0.05 | 4 / 18 | 0.6 / 2.1 | 5.4 / 4.1 | -4.2 / -2.4% | -10 / -28% | 553 / 3218 |
+| full, 1x | 0 / 0 | 0 / 0 | 12 / 34 | -10 / -30% | -11 / -30% | 600 / 4994 |
+| full, 4x | 0 / 0 | 0 / 0 | 44 / 64 | -41 / -60% | -11 / -30% | 986 / 9849 |
+| full, 16x | 0 / 0 | 0 / 0 | 78 / 91 | -77 / -90% | -11 / -30% | 2669 / 40819 |
+| fraction 0.25, 1x | 17 / 47 | 2.8 / 5.3 | 1.5 / 3.3 | -0.5 / -2.0% | -8 / -26% | 530 / 3191 |
+| fraction 0.25, 4x | 0 / 0 | 0 / 0 | 11 / 19 | -9 / -15% | -11 / -30% | 592 / 3963 |
+| fraction 0.25, 16x | 0 / 0 | 0 / 0 | 44 / 64 | -41 / -60% | -11 / -30% | 986 / 9849 |
+
+- Fraction at 16x equals full at 4x by construction (0.25 x 16 = 4).
+- **Steady arrivals:** the watermarks cost at most 0.3% of tokens per step on average, and not in every seed. Full at 16x never keeps up (-73% and -88%).
+- **Prefix caching on:** preemptions and tokens per step are the same. Recomputation under the default drops to 4.5% and 25.6%, so every rule has less to save.
+- Spread for every cell is in tables.md, with p99 waits and the "own" caps.
+
+## Predictions
+| | Result |
+|---|---|
+| P1 cap does not affect default or watermark | **HELD**, asserted run by run |
+| P2 full never preempts | **HELD** |
+| P3 full at 1x within 10% of default | **MISSED**: heavy -30%; short -10.0%, on the line |
+| P4 full at 16x collapses | **HELD**: 23% and 10% of default, 78% and 91% free |
+| P5 watermark 0.05 cuts recomputation 50%, costs under 5% | **HELD**: cell means 87-100% with caching on or off, cost at most 4.2% |
+| P6 watermark 0.02 cuts it 25% | **HELD**: worst seed 58% |
+| P7 fraction keeps 95% at 4x, loses 30% at 16x | **MISSED**: keeps 91% and 85% at 4x; the 16x part held |
+| P8 full at 16x waits 10 times longer, steady | **HELD**: at least 207 times |
+
+No kill rule stopped the work. The ledger and block count balanced in every run.
+
+## Post-hoc: 120 equal requests, 400 + 1000 (the shape in #64460)
+One deterministic run, added after the grid to be fair to the PR. Full table in fixed.md.
+
+| Rule, 1x | Recomputed % | Tokens per step |
+|---|---|---|
+| default | 58.4 | 32.5 |
+| watermark 0.05 | 30.0 | 32.4 |
+| full | 0 | 20.0 |
+
+## What cannot be concluded without a GPU
+- **Speed.** Smaller batches make each step faster, so -30% tokens per step is not -30% throughput. ukisaru measured a small gain from the reservation on A10G, with outputs very short next to prompts.
+- Two extremes (post-hoc). If every step takes the same time, read the tokens-per-step column. If time follows computed tokens, read the next one: watermark 0.05 and full at 1x are then close (-28% and -30% heavy). The truth depends on the model and GPU.
+- Latency between tokens, and real waiting time in seconds.
+
+## Reproduction
+`bash run.sh` in a fresh folder cloned, installed and reran everything on this Mac in about 7 minutes; tables.md, fixed.md and gate.log came out identical. Linux is untested. It needs git, uv and about 1 GB.
+
+## Other limits
+- One pool size, one prompt mix, one load level (0.9) for steady arrivals. Synthetic lengths.
+- Sync scheduler, full attention, no speculation, no connector.
+- Bursts include the final drain, which lowers tokens per step for every rule.
+- Watermark 0.02 and 0.05 were fixed before the run, but chosen knowing #44594 and our earlier simulation, which it agrees with.
+
+## Before posting
+- Reread PR #66680 first; it changes daily.
+
+Run: `bash run.sh` (needs git and uv, about 1 GB of disk and 7 minutes on an M4). Written with an AI assistant, which also ran the tests.
