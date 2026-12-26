@@ -83,7 +83,5 @@ One deterministic run, added after the grid to be fair to the PR. Full table in 
 - Bursts include the final drain, which lowers tokens per step for every rule.
 - Watermark 0.02 and 0.05 were fixed before the run, but chosen knowing #44594 and our earlier simulation, which it agrees with.
 
-## Before posting
-- Reread PR #66680 first; it changes daily.
 
 Run: `bash run.sh` (needs git and uv, about 1 GB of disk and 7 minutes on an M4). Written with an AI assistant, which also ran the tests.
