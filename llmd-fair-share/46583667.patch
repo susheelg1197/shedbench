@@ -1,0 +1,199 @@
+diff --git a/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go b/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
+index 2493399d..28d67dd1 100644
+--- a/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
++++ b/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
+@@ -71,7 +71,7 @@ type Config struct {
+ 	ChargeEstimateAtDispatch bool `json:"chargeEstimateAtDispatch,omitempty"`
+ 
+ 	// EstimateTTLSeconds bounds how long an estimate waits for its response. An estimate older
+-	// than this, for a request that never reached end of stream, is refunded to its flow.
++	// than this, for a request that never reached end of stream, is dropped.
+ 	EstimateTTLSeconds float64 `json:"estimateTtlSeconds,omitempty"`
+ }
+ 
+@@ -207,7 +207,8 @@ func (p *weightedFairShare) TypedName() fwkplugin.TypedName {
+ 	return fwkplugin.TypedName{Type: WeightedFairShareFairnessPolicyType, Name: p.name}
+ }
+ 
+-// minVirtualService is the virtual service of the flow a band last picked. It never decreases.
++// minVirtualService is the smallest virtual service among the flows queued at the band's last Pick.
++// It never decreases.
+ type minVirtualService struct {
+ 	mu             sync.Mutex
+ 	virtualService float64
+@@ -230,8 +231,8 @@ func (p *weightedFairShare) floorFor(priority int) *minVirtualService {
+ 	return candidate
+ }
+ 
+-// Pick serves the flow with the smallest virtual service (charged cost divided by weight), with
+-// head wait as the tie-break. Candidates below the band's minVirtualService are first raised to
++// Pick serves the flow with the smallest virtual service (charged cost divided by weight) plus
++// pending estimates, with head wait as the tie-break. Candidates below the band's minVirtualService are first raised to
+ // it, so a flow that was idle or is new gets no credit for the time it was absent.
+ func (p *weightedFairShare) Pick(
+ 	_ context.Context,
+@@ -246,7 +247,8 @@ func (p *weightedFairShare) Pick(
+ 
+ 	now := time.Now()
+ 	var best flowcontrol.FlowQueueAccessor
+-	bestVS, bestWait := math.Inf(1), time.Duration(math.MinInt64)
++	bestRank, bestWait := math.Inf(1), time.Duration(math.MinInt64)
++	lowestVS := math.Inf(1)
+ 
+ 	band.IterateQueues(func(queue flowcontrol.FlowQueueAccessor) bool {
+ 		if queue == nil || queue.Len() == 0 {
+@@ -257,21 +259,23 @@ func (p *weightedFairShare) Pick(
+ 			return true
+ 		}
+ 		key := queue.FlowKey()
+-		vs, raised := p.stateFor(key).catchUp(minVS.virtualService, now)
++		vs, pending, raised := p.stateFor(key).catchUp(minVS.virtualService, now)
+ 		if raised {
+ 			setFlowGauge(p.vserviceGauge, key, vs)
+ 		}
+ 
+ 		wait := now.Sub(head.EnqueueTime())
+-		if vs < bestVS || (vs == bestVS && wait > bestWait) {
+-			best, bestVS, bestWait = queue, vs, wait
++		rank := vs + pending
++		if rank < bestRank || (rank == bestRank && wait > bestWait) {
++			best, bestRank, bestWait = queue, rank, wait
+ 		}
++		lowestVS = min(lowestVS, vs)
+ 		return true
+ 	})
+ 
+ 	p.maybePrune(now)
+ 	if best != nil {
+-		minVS.virtualService = max(minVS.virtualService, bestVS)
++		minVS.virtualService = max(minVS.virtualService, lowestVS)
+ 	}
+ 	if p.cfg.ChargeEstimateAtDispatch {
+ 		p.maybeExpireEstimates(now)
+@@ -288,7 +292,8 @@ type pendingEstimate struct {
+ 	charged time.Time
+ }
+ 
+-// chargeEstimate charges the estimated cost of the picked queue's head request to its flow. The
++// chargeEstimate adds the estimated cost of the picked queue's head request to its flow's pending
++// estimates, which count in Pick but are not part of the virtual service. The
+ // head read here is the request the dispatcher takes from the queue Pick returns.
+ func (p *weightedFairShare) chargeEstimate(queue flowcontrol.FlowQueueAccessor, now time.Time) {
+ 	head := queue.Peek()
+@@ -314,25 +319,21 @@ func (p *weightedFairShare) chargeEstimate(queue flowcontrol.FlowQueueAccessor,
+ 	if _, loaded := p.pending.LoadOrStore(req.RequestID, pendingEstimate{key: key, cost: cost, charged: now}); loaded {
+ 		return
+ 	}
+-	setFlowGauge(p.vserviceGauge, key, st.charge(cost/p.weightFor(key), now))
++	st.addPending(cost/p.weightFor(key), 1)
+ }
+ 
+-// settleEstimate removes the request's pending estimate and returns its cost, or zero.
+-func (p *weightedFairShare) settleEstimate(requestID string) float64 {
+-	if requestID == "" {
+-		return 0
+-	}
++// settleEstimate drops the request's estimate, if it still has one.
++func (p *weightedFairShare) settleEstimate(requestID string) {
+ 	v, ok := p.pending.LoadAndDelete(requestID)
+ 	if !ok {
+-		return 0
++		return
+ 	}
+ 	if e, ok := v.(pendingEstimate); ok {
+-		return e.cost
++		p.stateFor(e.key).addPending(-e.cost/p.weightFor(e.key), -1)
+ 	}
+-	return 0
+ }
+ 
+-// maybeExpireEstimates refunds estimates older than estimateTTL, at most once per quarter TTL.
++// maybeExpireEstimates drops estimates older than estimateTTL, at most once per quarter TTL.
+ // They belong to requests that were dropped or failed before end of stream.
+ func (p *weightedFairShare) maybeExpireEstimates(now time.Time) {
+ 	last := p.lastExpiry.Load()
+@@ -347,9 +348,7 @@ func (p *weightedFairShare) maybeExpireEstimates(now time.Time) {
+ 		if !ok || now.Sub(e.charged) <= p.estimateTTL {
+ 			return true
+ 		}
+-		if _, loaded := p.pending.LoadAndDelete(id); loaded {
+-			setFlowGauge(p.vserviceGauge, e.key, p.stateFor(e.key).charge(-e.cost/p.weightFor(e.key), now))
+-		}
++		p.settleEstimate(id.(string)) //nolint:forcetypeassert // keys are request IDs
+ 		return true
+ 	})
+ }
+@@ -359,7 +358,7 @@ func (p *weightedFairShare) ResponseBodyEndOfStreamOnly() bool {
+ 	return true
+ }
+ 
+-// ResponseBody charges the flow for a completed request, less any estimate charged at Pick.
++// ResponseBody charges the flow for a completed request and drops its estimate.
+ func (p *weightedFairShare) ResponseBody(
+ 	_ context.Context,
+ 	request *fwksched.InferenceRequest,
+@@ -375,11 +374,10 @@ func (p *weightedFairShare) ResponseBody(
+ 		p.cfg.CostPerOutputToken*float64(completionTokens)
+ 	key := flowcontrol.FlowKey{ID: fairnessIDFor(request), Priority: request.Objectives.Priority}
+ 	if p.cfg.ChargeEstimateAtDispatch {
+-		estimate := p.settleEstimate(request.RequestID)
++		p.settleEstimate(request.RequestID)
+ 		if !response.IsErrorResponse() {
+ 			p.stateFor(key).recordOutput(completionTokens)
+ 		}
+-		cost -= estimate
+ 	}
+ 	if cost == 0 {
+ 		return
+@@ -394,6 +392,11 @@ type flowState struct {
+ 	virtualService float64
+ 	lastSeen       time.Time
+ 
++	// Estimated virtual service of requests picked and not yet completed. Kept apart from
++	// virtualService so that replacing an estimate with the actual cost never lowers it.
++	pendingService float64
++	pendingCount   int
++
+ 	// Completed output tokens, for the estimate charged at Pick.
+ 	outputSum   float64
+ 	outputCount int
+@@ -415,6 +418,17 @@ func (s *flowState) meanOutput() float64 {
+ 	return s.outputSum / float64(s.outputCount)
+ }
+ 
++// addPending adds (count 1) or removes (count -1) one request's estimate.
++func (s *flowState) addPending(delta float64, count int) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.pendingCount += count
++	s.pendingService += delta
++	if s.pendingCount <= 0 { // clears rounding error, and a flow pruned with requests in flight
++		s.pendingCount, s.pendingService = 0, 0
++	}
++}
++
+ // charge adds delta and returns the new virtual service.
+ func (s *flowState) charge(delta float64, now time.Time) float64 {
+ 	s.mu.Lock()
+@@ -424,16 +438,17 @@ func (s *flowState) charge(delta float64, now time.Time) float64 {
+ 	return s.virtualService
+ }
+ 
+-// catchUp raises virtual service to at least minVS and returns it, and whether it was raised.
+-func (s *flowState) catchUp(minVS float64, now time.Time) (float64, bool) {
++// catchUp raises virtual service to at least minVS and returns it, the pending estimates, and
++// whether it was raised.
++func (s *flowState) catchUp(minVS float64, now time.Time) (vs, pending float64, raised bool) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 	s.lastSeen = now
+ 	if s.virtualService >= minVS {
+-		return s.virtualService, false
++		return s.virtualService, s.pendingService, false
+ 	}
+ 	s.virtualService = minVS
+-	return minVS, true
++	return minVS, s.pendingService, true
+ }
+ 
+ func (s *flowState) lastTouch() time.Time {

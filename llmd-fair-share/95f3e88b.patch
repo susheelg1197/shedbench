@@ -1,0 +1,69 @@
+diff --git a/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go b/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
+index 2493399d..b01e70d9 100644
+--- a/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
++++ b/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
+@@ -211,6 +211,7 @@ func (p *weightedFairShare) TypedName() fwkplugin.TypedName {
+ type minVirtualService struct {
+ 	mu             sync.Mutex
+ 	virtualService float64
++	picks          uint64 // Pick calls so far, to tell a flow that stayed queued from one that returned
+ }
+ 
+ // NewState returns nil: the band's minVirtualService is kept by the policy, keyed by priority.
+@@ -231,8 +232,10 @@ func (p *weightedFairShare) floorFor(priority int) *minVirtualService {
+ }
+ 
+ // Pick serves the flow with the smallest virtual service (charged cost divided by weight), with
+-// head wait as the tie-break. Candidates below the band's minVirtualService are first raised to
+-// it, so a flow that was idle or is new gets no credit for the time it was absent.
++// head wait as the tie-break. A candidate that was not queued at the band's previous Pick is first
++// raised to the band's minVirtualService, so a flow that was idle or is new gets no credit for the
++// time it was absent. A flow that stayed queued is not raised: it can only be below the minimum
++// because an estimate was refunded, and raising it would take the refund away.
+ func (p *weightedFairShare) Pick(
+ 	_ context.Context,
+ 	band flowcontrol.PriorityBandAccessor,
+@@ -244,6 +247,7 @@ func (p *weightedFairShare) Pick(
+ 	minVS.mu.Lock()
+ 	defer minVS.mu.Unlock()
+ 
++	minVS.picks++
+ 	now := time.Now()
+ 	var best flowcontrol.FlowQueueAccessor
+ 	bestVS, bestWait := math.Inf(1), time.Duration(math.MinInt64)
+@@ -257,7 +261,7 @@ func (p *weightedFairShare) Pick(
+ 			return true
+ 		}
+ 		key := queue.FlowKey()
+-		vs, raised := p.stateFor(key).catchUp(minVS.virtualService, now)
++		vs, raised := p.stateFor(key).catchUp(minVS.virtualService, minVS.picks, now)
+ 		if raised {
+ 			setFlowGauge(p.vserviceGauge, key, vs)
+ 		}
+@@ -393,6 +397,7 @@ type flowState struct {
+ 	mu             sync.Mutex
+ 	virtualService float64
+ 	lastSeen       time.Time
++	lastPick       uint64 // the band's last Pick that found this flow queued
+ 
+ 	// Completed output tokens, for the estimate charged at Pick.
+ 	outputSum   float64
+@@ -424,12 +429,15 @@ func (s *flowState) charge(delta float64, now time.Time) float64 {
+ 	return s.virtualService
+ }
+ 
+-// catchUp raises virtual service to at least minVS and returns it, and whether it was raised.
+-func (s *flowState) catchUp(minVS float64, now time.Time) (float64, bool) {
++// catchUp raises virtual service to at least minVS, unless the flow was also queued at the band's
++// previous Pick. It returns the virtual service and whether it was raised.
++func (s *flowState) catchUp(minVS float64, pick uint64, now time.Time) (float64, bool) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 	s.lastSeen = now
+-	if s.virtualService >= minVS {
++	stayedQueued := s.lastPick != 0 && s.lastPick+1 == pick
++	s.lastPick = pick
++	if stayedQueued || s.virtualService >= minVS {
+ 		return s.virtualService, false
+ 	}
+ 	s.virtualService = minVS

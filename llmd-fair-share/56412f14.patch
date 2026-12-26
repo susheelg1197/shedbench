@@ -1,0 +1,405 @@
+diff --git a/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go b/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
+index 2493399d..55ea5990 100644
+--- a/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
++++ b/pkg/epp/framework/plugins/flowcontrol/fairness/weightedfairshare/weightedfairshare.go
+@@ -71,7 +71,7 @@ type Config struct {
+ 	ChargeEstimateAtDispatch bool `json:"chargeEstimateAtDispatch,omitempty"`
+ 
+ 	// EstimateTTLSeconds bounds how long an estimate waits for its response. An estimate older
+-	// than this, for a request that never reached end of stream, is refunded to its flow.
++	// than this, for a request that never reached end of stream, is dropped.
+ 	EstimateTTLSeconds float64 `json:"estimateTtlSeconds,omitempty"`
+ }
+ 
+@@ -207,10 +207,16 @@ func (p *weightedFairShare) TypedName() fwkplugin.TypedName {
+ 	return fwkplugin.TypedName{Type: WeightedFairShareFairnessPolicyType, Name: p.name}
+ }
+ 
+-// minVirtualService is the virtual service of the flow a band last picked. It never decreases.
++// minVirtualService is the rank of the flow a band last picked: the start tag of start-time fair
++// queueing. It decreases only when settled estimates lower every flow that stayed queued.
+ type minVirtualService struct {
+ 	mu             sync.Mutex
+ 	virtualService float64
++
++	// A flow joins at a Pick that finds it queued when the previous Pick did not leave it queued.
++	picks        uint64 // Pick calls so far
++	lastJoin     uint64 // the last Pick at which any flow joined
++	newestQueued uint64 // the latest flowState.joined among the flows the last Pick left queued
+ }
+ 
+ // NewState returns nil: the band's minVirtualService is kept by the policy, keyed by priority.
+@@ -230,9 +236,10 @@ func (p *weightedFairShare) floorFor(priority int) *minVirtualService {
+ 	return candidate
+ }
+ 
+-// Pick serves the flow with the smallest virtual service (charged cost divided by weight), with
+-// head wait as the tie-break. Candidates below the band's minVirtualService are first raised to
+-// it, so a flow that was idle or is new gets no credit for the time it was absent.
++// Pick serves the flow with the smallest rank, its virtual service (charged cost divided by weight)
++// plus the estimates of its requests in flight, with head wait as the tie-break. A flow that joins
++// below the band's minVirtualService is first raised to it, so a flow that was idle or is new gets no
++// credit for the time it was absent.
+ func (p *weightedFairShare) Pick(
+ 	_ context.Context,
+ 	band flowcontrol.PriorityBandAccessor,
+@@ -240,13 +247,22 @@ func (p *weightedFairShare) Pick(
+ 	if band == nil {
+ 		return nil, nil //nolint:nilnil
+ 	}
++	now := time.Now()
++	if p.cfg.ChargeEstimateAtDispatch {
++		p.maybeExpireEstimates(now) // before locking this band: it settles estimates of any band
++	}
+ 	minVS := p.floorFor(band.Priority())
+ 	minVS.mu.Lock()
+ 	defer minVS.mu.Unlock()
+ 
+-	now := time.Now()
++	minVS.picks++
++	if p.cfg.ChargeEstimateAtDispatch {
++		p.followSettledEstimates(band, minVS)
++	}
++	minVS.newestQueued = 0
+ 	var best flowcontrol.FlowQueueAccessor
+-	bestVS, bestWait := math.Inf(1), time.Duration(math.MinInt64)
++	var bestJoined uint64
++	bestRank, bestWait := math.Inf(1), time.Duration(math.MinInt64)
+ 
+ 	band.IterateQueues(func(queue flowcontrol.FlowQueueAccessor) bool {
+ 		if queue == nil || queue.Len() == 0 {
+@@ -257,40 +273,68 @@ func (p *weightedFairShare) Pick(
+ 			return true
+ 		}
+ 		key := queue.FlowKey()
+-		vs, raised := p.stateFor(key).catchUp(minVS.virtualService, now)
+-		if raised {
+-			setFlowGauge(p.vserviceGauge, key, vs)
++		rank, joined, moved := p.stateFor(key).catchUp(minVS, now)
++		if moved {
++			setFlowGauge(p.vserviceGauge, key, rank)
+ 		}
+ 
+ 		wait := now.Sub(head.EnqueueTime())
+-		if vs < bestVS || (vs == bestVS && wait > bestWait) {
+-			best, bestVS, bestWait = queue, vs, wait
++		if rank < bestRank || (rank == bestRank && wait > bestWait) {
++			best, bestRank, bestWait = queue, rank, wait
++			joined, bestJoined = bestJoined, joined
+ 		}
++		minVS.newestQueued = max(minVS.newestQueued, joined)
+ 		return true
+ 	})
+ 
+ 	p.maybePrune(now)
+ 	if best != nil {
+-		minVS.virtualService = max(minVS.virtualService, bestVS)
+-	}
+-	if p.cfg.ChargeEstimateAtDispatch {
+-		p.maybeExpireEstimates(now)
+-		if best != nil {
+-			p.chargeEstimate(best, now)
++		minVS.virtualService = bestRank
++		if p.cfg.ChargeEstimateAtDispatch {
++			if best.Len() > 1 {
++				minVS.newestQueued = max(minVS.newestQueued, bestJoined)
++			} else {
++				p.stateFor(best.FlowKey()).leave()
++			}
++			p.chargeEstimate(best, minVS, now)
+ 		}
+ 	}
+ 	return best, nil
+ }
+ 
++// followSettledEstimates prepares the band for a Pick after estimates were settled. It lowers the
++// minimum to the lowest rank among the flows that stayed queued: all of them can be below it, and a
++// flow raised to the old minimum would then wait for them to catch up. It also records whether a flow
++// joins at this Pick. The caller holds minVS.mu.
++func (p *weightedFairShare) followSettledEstimates(band flowcontrol.PriorityBandAccessor, minVS *minVirtualService) {
++	band.IterateQueues(func(queue flowcontrol.FlowQueueAccessor) bool {
++		if queue == nil || queue.Len() == 0 {
++			return true
++		}
++		if rank, stayed := p.stateFor(queue.FlowKey()).stayedQueued(minVS.picks); stayed {
++			minVS.virtualService = min(minVS.virtualService, rank)
++		} else {
++			minVS.lastJoin = minVS.picks
++		}
++		return true
++	})
++}
++
++// pendingEstimate is the estimate of a request that was picked and has not ended. It holds the flow
++// itself, so settling it never creates state for a flow that was pruned.
+ type pendingEstimate struct {
+ 	key     flowcontrol.FlowKey
+-	cost    float64
++	flow    *flowState
++	band    *minVirtualService
++	service float64 // estimated cost divided by weight
+ 	charged time.Time
++	pick    uint64 // band.picks when it was charged
+ }
+ 
+-// chargeEstimate charges the estimated cost of the picked queue's head request to its flow. The
+-// head read here is the request the dispatcher takes from the queue Pick returns.
+-func (p *weightedFairShare) chargeEstimate(queue flowcontrol.FlowQueueAccessor, now time.Time) {
++// chargeEstimate adds the estimated cost of the picked queue's head request to its flow's pending
++// service. The head read here is the request the dispatcher takes from the queue Pick returns. The
++// caller holds minVS.mu.
++func (p *weightedFairShare) chargeEstimate(queue flowcontrol.FlowQueueAccessor, minVS *minVirtualService, now time.Time) {
+ 	head := queue.Peek()
+ 	if head == nil || head.OriginalRequest() == nil {
+ 		return
+@@ -311,29 +355,32 @@ func (p *weightedFairShare) chargeEstimate(queue flowcontrol.FlowQueueAccessor,
+ 	cost := p.cfg.CostPerRequest +
+ 		p.cfg.CostPerInputToken*float64(promptTokens) +
+ 		p.cfg.CostPerOutputToken*st.meanOutput()
+-	if _, loaded := p.pending.LoadOrStore(req.RequestID, pendingEstimate{key: key, cost: cost, charged: now}); loaded {
++	e := pendingEstimate{key: key, flow: st, band: minVS, service: cost / p.weightFor(key), charged: now, pick: minVS.picks}
++	if _, loaded := p.pending.LoadOrStore(req.RequestID, e); loaded {
+ 		return
+ 	}
+-	setFlowGauge(p.vserviceGauge, key, st.charge(cost/p.weightFor(key), now))
++	setFlowGauge(p.vserviceGauge, key, st.addPending(e.service, now))
+ }
+ 
+-// settleEstimate removes the request's pending estimate and returns its cost, or zero.
+-func (p *weightedFairShare) settleEstimate(requestID string) float64 {
+-	if requestID == "" {
+-		return 0
+-	}
++// settleEstimate replaces the request's estimate with its actual cost and reports whether there was
++// an estimate to replace. Without mayCredit the flow does not end below the band's minimum.
++func (p *weightedFairShare) settleEstimate(requestID string, cost float64, mayCredit bool, now time.Time) bool {
+ 	v, ok := p.pending.LoadAndDelete(requestID)
+ 	if !ok {
+-		return 0
++		return false
+ 	}
+-	if e, ok := v.(pendingEstimate); ok {
+-		return e.cost
++	e, ok := v.(pendingEstimate)
++	if !ok {
++		return false
+ 	}
+-	return 0
++	e.band.mu.Lock()
++	defer e.band.mu.Unlock()
++	setFlowGauge(p.vserviceGauge, e.key, e.flow.settle(e, cost/p.weightFor(e.key), mayCredit, now))
++	return true
+ }
+ 
+-// maybeExpireEstimates refunds estimates older than estimateTTL, at most once per quarter TTL.
+-// They belong to requests that were dropped or failed before end of stream.
++// maybeExpireEstimates drops estimates older than estimateTTL, at most once per quarter TTL. They
++// belong to requests that were dropped or failed before end of stream.
+ func (p *weightedFairShare) maybeExpireEstimates(now time.Time) {
+ 	last := p.lastExpiry.Load()
+ 	if last != 0 && now.UnixNano()-last < int64(p.estimateTTL/4) {
+@@ -344,11 +391,9 @@ func (p *weightedFairShare) maybeExpireEstimates(now time.Time) {
+ 	}
+ 	p.pending.Range(func(id, value any) bool {
+ 		e, ok := value.(pendingEstimate)
+-		if !ok || now.Sub(e.charged) <= p.estimateTTL {
+-			return true
+-		}
+-		if _, loaded := p.pending.LoadAndDelete(id); loaded {
+-			setFlowGauge(p.vserviceGauge, e.key, p.stateFor(e.key).charge(-e.cost/p.weightFor(e.key), now))
++		requestID, isString := id.(string)
++		if ok && isString && now.Sub(e.charged) > p.estimateTTL {
++			p.settleEstimate(requestID, 0, false, now)
+ 		}
+ 		return true
+ 	})
+@@ -359,7 +404,7 @@ func (p *weightedFairShare) ResponseBodyEndOfStreamOnly() bool {
+ 	return true
+ }
+ 
+-// ResponseBody charges the flow for a completed request, less any estimate charged at Pick.
++// ResponseBody charges the flow for a completed request, in place of any estimate charged at Pick.
+ func (p *weightedFairShare) ResponseBody(
+ 	_ context.Context,
+ 	request *fwksched.InferenceRequest,
+@@ -374,18 +419,21 @@ func (p *weightedFairShare) ResponseBody(
+ 		p.cfg.CostPerInputToken*float64(promptTokens) +
+ 		p.cfg.CostPerOutputToken*float64(completionTokens)
+ 	key := flowcontrol.FlowKey{ID: fairnessIDFor(request), Priority: request.Objectives.Priority}
++	now := time.Now()
+ 	if p.cfg.ChargeEstimateAtDispatch {
+-		estimate := p.settleEstimate(request.RequestID)
+-		if !response.IsErrorResponse() {
++		served := !response.IsErrorResponse()
++		if served {
+ 			p.stateFor(key).recordOutput(completionTokens)
+ 		}
+-		cost -= estimate
++		// Credit for a request that cost nothing could never be used up.
++		if p.settleEstimate(request.RequestID, cost, served && cost > 0, now) {
++			return
++		}
+ 	}
+ 	if cost == 0 {
+ 		return
+ 	}
+-	vs := p.stateFor(key).charge(cost/p.weightFor(key), time.Now())
+-	setFlowGauge(p.vserviceGauge, key, vs)
++	setFlowGauge(p.vserviceGauge, key, p.stateFor(key).charge(cost/p.weightFor(key), now))
+ }
+ 
+ // flowState is one flow's virtual service; lastSeen drives idle pruning.
+@@ -394,6 +442,17 @@ type flowState struct {
+ 	virtualService float64
+ 	lastSeen       time.Time
+ 
++	// Estimated service of the requests in flight, zero without ChargeEstimateAtDispatch.
++	pendingService float64
++	pendingCount   int
++
++	lastPick uint64  // the band's last Pick that left the flow queued, or zero
++	joined   uint64  // the Pick at which it last joined
++	joinedAt float64 // the band's minimum at that Pick
++
++	// The band's minimum at its lastJoin plus what this flow was given since, estimates included.
++	sinceJoin float64
++
+ 	// Completed output tokens, for the estimate charged at Pick.
+ 	outputSum   float64
+ 	outputCount int
+@@ -415,31 +474,106 @@ func (s *flowState) meanOutput() float64 {
+ 	return s.outputSum / float64(s.outputCount)
+ }
+ 
+-// charge adds delta and returns the new virtual service.
++// rank is what Pick compares. The caller holds mu.
++func (s *flowState) rank() float64 { return s.virtualService + s.pendingService }
++
++// stayedQueued returns the rank and whether the Pick before pick left the flow queued.
++func (s *flowState) stayedQueued(pick uint64) (float64, bool) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.rank(), s.lastPick != 0 && s.lastPick+1 == pick
++}
++
++// charge adds delta to the virtual service and returns the new rank.
+ func (s *flowState) charge(delta float64, now time.Time) float64 {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 	s.virtualService += delta
+ 	s.lastSeen = now
+-	return s.virtualService
++	return s.rank()
+ }
+ 
+-// catchUp raises virtual service to at least minVS and returns it, and whether it was raised.
+-func (s *flowState) catchUp(minVS float64, now time.Time) (float64, bool) {
++// addPending adds the estimate of one request and returns the new rank.
++func (s *flowState) addPending(estimate float64, now time.Time) float64 {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	s.pendingService += estimate
++	s.pendingCount++
++	s.sinceJoin += estimate
+ 	s.lastSeen = now
+-	if s.virtualService >= minVS {
+-		return s.virtualService, false
++	return s.rank()
++}
++
++// settle replaces the estimate of one request with its actual service and returns the new rank. The
++// caller holds e.band.mu.
++//
++// When the estimate was too high the flow moves down by the difference. That is owed to it by the
++// flows it competed with when the request was picked, but not by a flow that joined later, which
++// started level with ranks that included the estimate. So while such a flow is queued, this flow does
++// not end below sinceJoin.
++func (s *flowState) settle(e pendingEstimate, actual float64, mayCredit bool, now time.Time) float64 {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	before := s.rank()
++	s.virtualService += actual
++	s.pendingService -= e.service
++	s.pendingCount--
++	if s.pendingCount == 0 {
++		s.pendingService = 0 // drops the rounding error
++	}
++	if e.pick >= e.band.lastJoin {
++		s.sinceJoin += actual - e.service
+ 	}
+-	s.virtualService = minVS
+-	return minVS, true
++	lowest := math.Inf(-1)
++	if !mayCredit {
++		lowest = e.band.virtualService
++	}
++	if e.pick < e.band.newestQueued {
++		lowest = max(lowest, s.sinceJoin)
++	}
++	if lowest = min(lowest, before); s.rank() < lowest {
++		s.virtualService = lowest - s.pendingService
++	}
++	s.sinceJoin = min(s.sinceJoin, s.rank())
++	s.lastSeen = now
++	return s.rank()
++}
++
++// catchUp records that the band's current Pick found the flow queued, and raises it to the band's
++// minimum if it joins. It returns the rank, the Pick at which the flow joined, and whether the rank
++// changed. The caller holds minVS.mu.
++func (s *flowState) catchUp(minVS *minVirtualService, now time.Time) (rank float64, joined uint64, moved bool) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	before := s.rank()
++	if s.lastPick == 0 || s.lastPick+1 != minVS.picks {
++		// The minimum can be below the one at which this flow last joined only because estimates
++		// charged before that were too high. The flow does not owe for them.
++		s.virtualService -= max(s.joinedAt-minVS.virtualService, 0)
++		s.virtualService = max(s.virtualService, minVS.virtualService-s.pendingService)
++		s.joined, s.joinedAt = minVS.picks, minVS.virtualService
++	}
++	if minVS.lastJoin == minVS.picks {
++		s.sinceJoin = minVS.virtualService
++	}
++	s.lastPick = minVS.picks
++	s.lastSeen = now
++	return s.rank(), s.joined, s.rank() != before
++}
++
++// leave records that the flow's last queued request was picked.
++func (s *flowState) leave() {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.lastPick = 0
+ }
+ 
+-func (s *flowState) lastTouch() time.Time {
++// idle reports whether the flow was untouched for longer than ttl. A flow with requests in flight is
++// not idle. A zero lastSeen is a freshly created entry Pick has not read yet.
++func (s *flowState) idle(now time.Time, ttl time.Duration) bool {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	return s.lastSeen
++	return s.pendingCount == 0 && !s.lastSeen.IsZero() && now.Sub(s.lastSeen) > ttl
+ }
+ 
+ func (p *weightedFairShare) stateFor(key flowcontrol.FlowKey) *flowState {
+@@ -493,8 +627,7 @@ func (p *weightedFairShare) prune(now time.Time) {
+ 			p.state.Delete(key)
+ 			return true
+ 		}
+-		// A zero timestamp is a freshly created entry Pick has not read yet.
+-		if touched := st.lastTouch(); touched.IsZero() || now.Sub(touched) <= p.idleTTL {
++		if !st.idle(now, p.idleTTL) {
+ 			return true
+ 		}
+ 		p.state.Delete(key)
+@@ -527,7 +660,7 @@ func newCollectors(name string) (vservice, weight *prometheus.GaugeVec) {
+ 	vservice = prometheus.NewGaugeVec(prometheus.GaugeOpts{
+ 		Subsystem:   eppmetrics.LLMDRouterEndpointPickerSubsystem,
+ 		Name:        "weighted_fair_share_virtual_service",
+-		Help:        metricsutil.HelpMsgWithStability("Virtual service per fairness flow: charged cost divided by weight.", compbasemetrics.ALPHA),
++		Help:        metricsutil.HelpMsgWithStability("Virtual service per fairness flow: charged cost divided by weight, plus the estimates of requests in flight when they are charged at dispatch.", compbasemetrics.ALPHA),
+ 		ConstLabels: labels,
+ 	}, []string{"flow_id", "priority"})
+ 	weight = prometheus.NewGaugeVec(prometheus.GaugeOpts{

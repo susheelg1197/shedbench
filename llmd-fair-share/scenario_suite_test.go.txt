@@ -1,0 +1,663 @@
+// Scenario suite for weighted-fair-share. One slot simulator drives the real Pick and ResponseBody
+// on testing/synctest's fake clock, through the public methods only, so the same file runs against
+// any version of the policy (see run_suite.sh, which uses go test -overlay).
+package weightedfairshare
+
+import (
+	"container/heap"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math"
+	"math/rand"
+	"os"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/llm-d/llm-d-router/pkg/epp/framework/interface/flowcontrol"
+	fwkfcmocks "github.com/llm-d/llm-d-router/pkg/epp/framework/interface/flowcontrol/mocks"
+	fwkrh "github.com/llm-d/llm-d-router/pkg/epp/framework/interface/requesthandling"
+	fwksched "github.com/llm-d/llm-d-router/pkg/epp/framework/interface/scheduling"
+)
+
+const perToken = 10 * time.Millisecond
+
+type outcome int
+
+const (
+	ok     outcome = iota
+	failed         // 503, no usage
+	lost           // the slot frees, but end of stream never reaches the policy
+)
+
+// reqSpec is what one request turns out to be. dur defaults to tokens*perToken.
+type reqSpec struct {
+	tokens int
+	dur    time.Duration
+	end    outcome
+}
+
+// simFlow offers work in one of three ways: always queued while inside a window (default), a closed
+// loop of conc clients, or one request every `every`.
+type simFlow struct {
+	id      string
+	prompt  int
+	spec    func(n int, r *rand.Rand) reqSpec // n counts this flow's dispatches
+	windows [][2]time.Duration                // nil is always
+	conc    int
+	every   time.Duration
+
+	queued  int
+	n       int
+	req     *fwksched.InferenceRequest
+	q       *fwkfcmocks.MockFlowQueueAccessor
+	item    *fwkfcmocks.MockQueueItemAccessor
+	waiting time.Duration // when the current wait started
+	skipped int           // picks of others during the current wait
+}
+
+func (f *simFlow) active(t time.Duration) bool {
+	if f.windows == nil {
+		return true
+	}
+	for _, w := range f.windows {
+		if t >= w[0] && t < w[1] {
+			return true
+		}
+	}
+	return false
+}
+
+type event struct {
+	at   time.Duration
+	seq  int
+	flow *simFlow // nil is a wake-up
+	req  *fwksched.InferenceRequest
+	spec reqSpec
+	add  bool // a request arrives instead of completing
+}
+type events []event
+
+func (h events) Len() int { return len(h) }
+func (h events) Less(i, j int) bool {
+	return h[i].at < h[j].at || (h[i].at == h[j].at && h[i].seq < h[j].seq)
+}
+func (h events) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *events) Push(x any)   { *h = append(*h, x.(event)) }
+func (h *events) Pop() any {
+	o := *h
+	e := o[len(o)-1]
+	*h = o[:len(o)-1]
+	return e
+}
+
+type span struct {
+	flow       string
+	start, end time.Duration
+}
+
+type sim struct {
+	params string
+	slots  int
+	seed   int64
+	end    time.Duration
+	from   time.Duration // metrics start here
+	flows  []*simFlow
+}
+
+type stats struct {
+	cost    map[string]float64       // cost of requests completed at or after from
+	run     map[string]int           // most picks in a row of a flow while another flow waited
+	gap     map[string]time.Duration // longest time a flow stayed queued without being picked
+	skipped map[string]int           // most picks of others during one wait of the flow
+	spans   []span
+	order   string // hash of the pick order
+}
+
+func (s sim) exec(t *testing.T) (out stats) {
+	t.Helper()
+	synctest.Test(t, func(t *testing.T) { out = s.loop(t) })
+	return out
+}
+
+func (s sim) loop(t *testing.T) stats {
+	pl, err := WeightedFairShareFairnessPolicyFactory("suite", json.NewDecoder(strings.NewReader(s.params)), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pl.(*weightedFairShare)
+	rng := rand.New(rand.NewSource(s.seed))
+	st := stats{cost: map[string]float64{}, run: map[string]int{}, gap: map[string]time.Duration{}, skipped: map[string]int{}}
+	start, h, seq, free := time.Now(), &events{}, 0, s.slots
+	push := func(e event) { seq++; e.seq = seq; heap.Push(h, e) }
+	hash := sha256.New()
+
+	for _, f := range s.flows {
+		f.item = &fwkfcmocks.MockQueueItemAccessor{}
+		f.q = &fwkfcmocks.MockFlowQueueAccessor{LenV: 1, FlowKeyV: flowcontrol.FlowKey{ID: f.id}, PeekV: f.item}
+		for _, w := range f.windows {
+			push(event{at: w[0]})
+			push(event{at: w[1]})
+		}
+		for range f.conc {
+			push(event{flow: f, add: true})
+		}
+		if f.every > 0 {
+			push(event{flow: f, add: true})
+		}
+	}
+	push(event{})
+
+	enqueue := func(f *simFlow, now time.Duration) {
+		if f.queued == 0 {
+			f.waiting, f.skipped = now, 0
+		}
+		f.queued++
+	}
+	head := func(f *simFlow) {
+		if f.req == nil {
+			f.req = &fwksched.InferenceRequest{FairnessID: f.id, RequestID: fmt.Sprintf("%s-%d", f.id, f.n), RequestSizeBytes: 4 * f.prompt}
+			f.item.EnqueueTimeV = time.Now()
+			f.item.OriginalRequestV = &fwkfcmocks.MockFlowControlRequest{FlowKeyV: f.q.FlowKeyV, InferenceRequestV: f.req}
+		}
+	}
+	waited := func(f *simFlow, now time.Duration) {
+		if now >= s.from {
+			st.gap[f.id] = max(st.gap[f.id], now-max(f.waiting, s.from))
+			st.skipped[f.id] = max(st.skipped[f.id], f.skipped)
+		}
+	}
+	runFlow, run := "", 0
+	band := &fwkfcmocks.MockPriorityBandAccessor{IterateQueuesFunc: func(cb func(flowcontrol.FlowQueueAccessor) bool) {
+		for _, f := range s.flows {
+			if f.queued > 0 && !cb(f.q) {
+				return
+			}
+		}
+	}}
+
+	for h.Len() > 0 && (*h)[0].at < s.end {
+		now := (*h)[0].at
+		if d := now - time.Since(start); d > 0 {
+			time.Sleep(d)
+		}
+		e := heap.Pop(h).(event)
+		switch {
+		case e.flow == nil:
+		case e.add:
+			if e.flow.active(now) {
+				enqueue(e.flow, now)
+			}
+			if e.flow.every > 0 {
+				push(event{at: now + e.flow.every, flow: e.flow, add: true})
+			}
+		default:
+			free++
+			resp := &fwkrh.Response{EndOfStream: true}
+			if e.spec.end == ok {
+				resp.Usage.PromptTokens, resp.Usage.CompletionTokens = e.flow.prompt, e.spec.tokens
+				if now >= s.from {
+					st.cost[e.flow.id] += float64(e.flow.prompt) + 2*float64(e.spec.tokens)
+				}
+			} else {
+				resp.Headers = map[string]string{":status": "503"}
+			}
+			if e.spec.end != lost {
+				p.ResponseBody(context.Background(), e.req, resp, nil)
+			}
+			if e.flow.conc > 0 { // the client sends its next request just after
+				push(event{at: now + time.Millisecond, flow: e.flow, add: true})
+			}
+		}
+		for {
+			waiters := 0
+			for _, f := range s.flows {
+				if f.conc == 0 && f.every == 0 { // always queued inside its windows
+					if on := f.active(now); on && f.queued == 0 {
+						enqueue(f, now)
+					} else if !on && f.queued > 0 {
+						waited(f, now)
+						f.queued, f.req = 0, nil
+					}
+				}
+				if f.queued > 0 {
+					head(f)
+					f.q.LenV = f.queued
+					if f.conc == 0 && f.every == 0 {
+						f.q.LenV = 2 // more is waiting behind the head
+					}
+					waiters++
+				}
+			}
+			if free == 0 || waiters == 0 {
+				break
+			}
+			got, err := p.Pick(context.Background(), band)
+			if err != nil || got == nil {
+				t.Fatalf("Pick = %v, %v", got, err)
+			}
+			id := got.FlowKey().ID
+			hash.Write([]byte(id))
+			if waiters == 1 {
+				runFlow, run = "", 0
+			} else if id == runFlow {
+				run++
+			} else {
+				runFlow, run = id, 1
+			}
+			if now >= s.from {
+				st.run[id] = max(st.run[id], run)
+			}
+			for _, f := range s.flows {
+				if f.id != id {
+					f.skipped++
+					continue
+				}
+				waited(f, now)
+				spec := f.spec(f.n, rng)
+				if spec.dur == 0 {
+					spec.dur = time.Duration(spec.tokens) * perToken
+				}
+				push(event{at: now + spec.dur, flow: f, req: f.req, spec: spec})
+				st.spans = append(st.spans, span{id, now, now + spec.dur})
+				f.n++
+				f.queued--
+				f.req, f.waiting, f.skipped = nil, now, 0
+				free--
+			}
+		}
+	}
+	for _, f := range s.flows {
+		if f.queued > 0 {
+			waited(f, s.end)
+		}
+	}
+	st.order = fmt.Sprintf("%x", hash.Sum(nil)[:6])
+	return st
+}
+
+func fixed(tokens int) func(int, *rand.Rand) reqSpec {
+	return func(int, *rand.Rand) reqSpec { return reqSpec{tokens: tokens} }
+}
+
+// first makes the flow's first k requests special.
+func first(k int, special reqSpec, then int) func(int, *rand.Rand) reqSpec {
+	return func(n int, _ *rand.Rand) reqSpec {
+		if n < k {
+			return special
+		}
+		return reqSpec{tokens: then}
+	}
+}
+
+func spiky(_ int, r *rand.Rand) reqSpec {
+	if r.Float64() < 0.1 {
+		return reqSpec{tokens: 4550}
+	}
+	return reqSpec{tokens: 50}
+}
+
+func uniform(mean int) func(int, *rand.Rand) reqSpec {
+	return func(_ int, r *rand.Rand) reqSpec { return reqSpec{tokens: mean/2 + r.Intn(mean+1)} }
+}
+
+func sec(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
+
+func every(period, on, end float64) (w [][2]time.Duration) {
+	for t := period; t < end; t += period {
+		w = append(w, [2]time.Duration{sec(t), sec(t + on)})
+	}
+	return w
+}
+
+// tricklesThen opens a window of 1 ms every second until `until`, then stays open.
+func tricklesThen(until, end float64) (w [][2]time.Duration) {
+	for t := 0.0; t < until; t++ {
+		w = append(w, [2]time.Duration{sec(t + .5), sec(t + .501)})
+	}
+	return append(w, [2]time.Duration{sec(until), sec(end)})
+}
+
+// check is one row: a value, and the range it must be in with the option on.
+type check struct {
+	name     string
+	val      func(stats) float64
+	min, max float64
+}
+
+type scenario struct {
+	name   string
+	params string // extra JSON fields
+	seeds  int
+	make   func() sim
+	checks []check
+}
+
+func share(id string, lo, hi float64) check {
+	return check{"share " + id, func(s stats) float64 {
+		total := 0.0
+		for _, c := range s.cost {
+			total += c
+		}
+		return s.cost[id] / total
+	}, lo, hi}
+}
+
+// ratio is one flow's cost over another's.
+func ratio(a, b string, lo, hi float64) check {
+	return check{"cost " + a + "/" + b, func(s stats) float64 { return s.cost[a] / s.cost[b] }, lo, hi}
+}
+func run(id string, hi float64) check {
+	return check{"run " + id, func(s stats) float64 { return float64(s.run[id]) }, 0, hi}
+}
+func gap(id string, hi float64) check {
+	return check{"gap s " + id, func(s stats) float64 { return s.gap[id].Seconds() }, 0, hi}
+}
+
+var inf = math.Inf(1)
+
+func scenarios() (all []scenario) {
+	add := func(s scenario) { all = append(all, s) }
+
+	// a. Always-queued equal flows, one with very uneven outputs; then the same with other tenants
+	// that send one short request now and then.
+	uneven := func(slots int, others int) func() sim {
+		return func() sim {
+			fl := []*simFlow{{id: "spiky", prompt: 100, spec: spiky}, {id: "steady", prompt: 100, spec: fixed(500)}}
+			for i := range others {
+				fl = append(fl, &simFlow{id: fmt.Sprintf("small%d", i), prompt: 100, spec: fixed(50), every: sec(1.7 + 0.1*float64(i))})
+			}
+			return sim{slots: slots, end: sec(60000 / float64(slots)), flows: fl}
+		}
+	}
+	for _, k := range []int{2, 8, 32} {
+		add(scenario{fmt.Sprintf("a uneven outputs, %d slots", k), "", 3, uneven(k, 0), []check{share("spiky", .49, .51)}})
+	}
+	for _, k := range []int{8, 32} {
+		add(scenario{fmt.Sprintf("a2 uneven outputs + 4 occasional tenants, %d slots", k), "", 3, uneven(k, 4), []check{ratio("spiky", "steady", .96, 1.04)}})
+	}
+
+	// a4. So many occasional tenants that a recent joiner is nearly always queued.
+	add(scenario{"a4 uneven outputs + 24 occasional tenants, 8 slots", "", 3, uneven(8, 24), []check{ratio("spiky", "steady", .878, 1.1)}})
+
+	// a3. The same beside a closed loop that keeps leaving and joining the queue.
+	add(scenario{"a3 uneven outputs + closed loop of 4, 8 slots", "", 3, func() sim {
+		s := uneven(8, 0)()
+		s.flows = append(s.flows, &simFlow{id: "loop", prompt: 100, conc: 4, spec: fixed(500)})
+		return s
+	}, []check{ratio("spiky", "steady", .9, 1.1)}})
+	add(scenario{"a3 uneven outputs + closed loop of 12, 32 slots", "", 3, func() sim {
+		s := uneven(32, 0)()
+		s.flows = append(s.flows, &simFlow{id: "loop", prompt: 100, conc: 12, spec: fixed(500)})
+		return s
+	}, []check{ratio("spiky", "steady", .9, 1.1)}})
+
+	// b. F fills k slots before anything has completed, with short real outputs. X joins before or
+	// after those requests end.
+	cold := func(k int, end outcome, join float64) func() sim {
+		return func() sim {
+			sp, stop := reqSpec{tokens: 5, end: end}, join+20
+			if end == lost {
+				sp.dur, stop = sec(0.05), 100
+			}
+			return sim{slots: k, end: sec(stop), from: sec(join), flows: []*simFlow{
+				{id: "F", prompt: 10, spec: first(k, sp, 5)},
+				{id: "X", prompt: 10, spec: fixed(5), windows: [][2]time.Duration{{sec(join), sec(1000)}}},
+			}}
+		}
+	}
+	for _, o := range []struct {
+		name string
+		end  outcome
+		join []float64
+	}{{"cold", ok, []float64{.02, 1}}, {"errors", failed, []float64{.02, 1}}, {"TTL", lost, []float64{40, 85}}} {
+		for i, j := range o.join {
+			for _, k := range []int{8, 64, 256} {
+				add(scenario{fmt.Sprintf("b %s, X joins %s, k=%d", o.name, []string{"before", "after"}[i], k), `"estimateTtlSeconds":60`, 1,
+					cold(k, o.end, j), []check{run("F", float64(k + 60)), run("X", float64(k + 60)), gap("X", 0.3)}})
+			}
+		}
+	}
+
+	// b3. Every request of F fails after 50 ms and costs nothing; X runs normally beside it. A flow
+	// that costs nothing always ranks low, so the limit is only "no worse than d07f6a2a".
+	add(scenario{"b3 F always fails fast, 32 slots", "", 1, func() sim {
+		return sim{slots: 32, end: sec(40), from: sec(10), flows: []*simFlow{
+			{id: "F", prompt: 10, spec: func(int, *rand.Rand) reqSpec { return reqSpec{dur: 50 * time.Millisecond, end: failed} }},
+			{id: "X", prompt: 10, spec: uniform(500)}}}
+	}, []check{run("F", 2300), gap("X", 4)}})
+
+	// b2. Both flows start together with nothing completed; F's outputs are far below the prior
+	// estimate, X's match it. F's refund is for work done while X was queued, so this is shown only.
+	add(scenario{"b2 F and X start together, k=64", "", 1, func() sim {
+		return sim{slots: 64, end: sec(60), flows: []*simFlow{{id: "F", prompt: 10, spec: fixed(5)}, {id: "X", prompt: 10, spec: uniform(500)}}}
+	}, []check{run("F", inf), gap("X", inf), share("F", .4, inf)}})
+
+	// c. F leaves with requests in flight and returns; the old requests settle after the return,
+	// far below or above their estimate.
+	for _, tok := range []int{5, 2000} {
+		for _, k := range []int{8, 64} {
+			lim := float64(k + 60)
+			hi := lim
+			if tok == 2000 {
+				hi = inf // an underestimate is a real debt; shown only
+			}
+			add(scenario{fmt.Sprintf("c F returns, its %d old requests end at %d tokens", k, tok), "", 1, func() sim {
+				return sim{slots: 2 * k, end: sec(60), from: sec(10), flows: []*simFlow{
+					{id: "F", prompt: 10, spec: first(k, reqSpec{tokens: tok, dur: sec(30)}, 5), windows: [][2]time.Duration{{0, sec(.01)}, {sec(10), sec(1000)}}},
+					{id: "X", prompt: 10, spec: fixed(5), windows: [][2]time.Duration{{sec(.02), sec(1000)}}},
+				}}
+			}, []check{run("F", lim), run("X", hi)}})
+		}
+	}
+	// c2. C sends a little and leaves, F's estimates turn out far too high, C returns.
+	add(scenario{"c2 C returns after F's estimates fell, k=64", "", 1, func() sim {
+		return sim{slots: 128, end: sec(30), from: sec(10), flows: []*simFlow{
+			{id: "F", prompt: 10, spec: first(64, reqSpec{tokens: 5, dur: sec(5)}, 5), windows: [][2]time.Duration{{0, sec(.01)}, {sec(5.5), sec(1000)}}},
+			{id: "C", prompt: 10, spec: fixed(5), windows: [][2]time.Duration{{sec(1), sec(1.01)}, {sec(10), sec(1000)}}},
+		}}
+	}, []check{run("F", 100), run("C", 100)}})
+
+	// c3. C is served once during F's cold start, leaves, and returns after F's estimates fell.
+	add(scenario{"c3 C served once in F's cold start, returns, k=256", "", 1, func() sim {
+		return sim{slots: 256, end: sec(20), from: sec(1), flows: []*simFlow{
+			{id: "F", prompt: 10, spec: func(n int, _ *rand.Rand) reqSpec {
+				if n < 200 {
+					return reqSpec{tokens: 5, dur: sec(0.5)}
+				}
+				return reqSpec{tokens: 5}
+			}}, // F always has 200 requests in flight when C comes, and free slots remain for C
+			{id: "C", prompt: 10, spec: fixed(5), windows: [][2]time.Duration{{sec(.02), sec(.06)}, {sec(1), sec(1000)}}},
+		}}
+	}, []check{run("F", 316), run("C", 316), gap("C", 0.3)}})
+
+	// d. L holds long requests, S sends short ones, both always queued; J joins with short ones.
+	long := func(w [][2]time.Duration, from, end float64) func() sim {
+		return func() sim {
+			return sim{slots: 32, end: sec(end), from: sec(from), flows: []*simFlow{
+				{id: "L", prompt: 100, spec: fixed(8000)}, {id: "S", prompt: 100, spec: fixed(50)},
+				{id: "J", prompt: 100, spec: fixed(50), windows: w},
+			}}
+		}
+	}
+	add(scenario{"d long and short, J joins once", "", 1, long([][2]time.Duration{{sec(600), sec(9999)}}, 600, 900),
+		[]check{run("J", 170), gap("S", 5)}})
+	add(scenario{"d long and short, J 20 s of every 60 s", "", 1, long(every(60, 20, 1200), 600, 1200),
+		[]check{run("J", 170), gap("S", 5), ratio("S", "L", .7, 1.6)}})
+
+	// e. A closed-loop flow against a backlogged one.
+	for _, c := range []struct {
+		conc int
+		lo   float64
+	}{{12, .33}, {16, .45}, {18, .48}, {20, .49}} {
+		add(scenario{fmt.Sprintf("e closed loop of %d vs backlogged, 32 slots", c.conc), "", 1, func() sim {
+			return sim{slots: 32, end: sec(1500), from: sec(50), flows: []*simFlow{
+				{id: "loop", prompt: 100, conc: c.conc, spec: uniform(500)}, {id: "queued", prompt: 100, spec: uniform(500)},
+			}}
+		}, []check{share("loop", c.lo, .51)}})
+	}
+
+	// f. T sends one request a second for 100 s, then floods.
+	add(scenario{"f T trickles, then floods, 32 slots", "", 1, func() sim {
+		return sim{slots: 32, end: sec(300), from: sec(100), flows: []*simFlow{
+			{id: "T", prompt: 100, windows: tricklesThen(100, 300), spec: fixed(50)}, {id: "B", prompt: 100, spec: uniform(500)},
+		}}
+	}, []check{run("T", 100), gap("B", 8), ratio("T", "B", .9, 1.1)}})
+
+	// g. Unequal weights.
+	w := `"flowWeights":{"A":7,"B":3,"X":4,"F":1,"J":4,"L":1,"S":1,"loop":1,"queued":2}`
+	add(scenario{"g weights 7:3, uneven outputs, 32 slots", w, 3, func() sim {
+		return sim{slots: 32, end: sec(1900), flows: []*simFlow{{id: "A", prompt: 100, spec: spiky}, {id: "B", prompt: 100, spec: fixed(500)}}}
+	}, []check{share("A", .69, .71)}})
+	for i, j := range []float64{.02, 1} {
+		add(scenario{fmt.Sprintf("g cold, X (weight 4) joins F (1) %s, k=64", []string{"before", "after"}[i]), w, 1,
+			cold(64, ok, j), []check{run("F", 124), run("X", 304), share("X", .75, .85)}})
+	}
+	add(scenario{"g long and short (1, 1), J (4) 20 s of every 60 s", w, 1, long(every(60, 20, 1200), 600, 1200),
+		[]check{run("J", 680), gap("S", 5), ratio("S", "L", .7, 1.6)}})
+	add(scenario{"g closed loop of 12 (1) vs backlogged (2), 32 slots", w, 1, func() sim {
+		return sim{slots: 32, end: sec(1500), from: sec(50), flows: []*simFlow{
+			{id: "loop", prompt: 100, conc: 12, spec: uniform(500)}, {id: "queued", prompt: 100, spec: uniform(500)},
+		}}
+	}, []check{share("loop", .31, .345)}})
+
+	// h. The burst workload of llm-d-router#5639: worst token gap in any 5 s window after warm-up.
+	add(scenario{"h burst of #5639, 256 slots", `"costPerInputToken":0,"costPerOutputToken":1`, 3, func() sim {
+		logn := func(mean float64) func(int, *rand.Rand) reqSpec {
+			return func(_ int, r *rand.Rand) reqSpec {
+				return reqSpec{tokens: int(math.Max(1, math.Exp(r.NormFloat64()*0.8+math.Log(mean)-0.32)))}
+			}
+		}
+		return sim{slots: 256, end: sec(200), flows: []*simFlow{
+			{id: "heavy", spec: logn(2000)}, {id: "light1", spec: logn(200)}, {id: "light2", spec: logn(200)},
+		}}
+	}, []check{{"worst gap tokens", burstGap, 0, 25000}}})
+	return all
+}
+
+func burstGap(s stats) float64 {
+	const window = 5 * time.Second
+	tok := make([]map[string]float64, 40)
+	for i := range tok {
+		tok[i] = map[string]float64{}
+	}
+	for _, sp := range s.spans {
+		for i := int(sp.start / window); i < len(tok) && time.Duration(i)*window < sp.end; i++ {
+			lo, hi := time.Duration(i)*window, time.Duration(i+1)*window
+			tok[i][sp.flow] += float64((min(hi, sp.end) - max(lo, sp.start)) / perToken)
+		}
+	}
+	worst := 0.0
+	for _, w := range tok[4:] {
+		worst = max(worst, math.Abs(w["heavy"]-(w["light1"]+w["light2"])/2))
+	}
+	return worst
+}
+
+func TestSuite(t *testing.T) {
+	var out strings.Builder
+	for _, sc := range scenarios() {
+		if f := os.Getenv("SUITE_ONLY"); f != "" && !strings.HasPrefix(sc.name, f) {
+			continue
+		}
+		for _, on := range []bool{true, false} {
+			vals := make([]float64, len(sc.checks))
+			order := ""
+			for seed := 1; seed <= sc.seeds; seed++ {
+				s := sc.make()
+				s.seed = int64(seed)
+				s.params = fmt.Sprintf(`{"chargeEstimateAtDispatch":%t`, on)
+				if sc.params != "" {
+					s.params += "," + sc.params
+				}
+				s.params += "}"
+				st := s.exec(t)
+				order = st.order
+				for i, c := range sc.checks { // mean of a share over seeds, worst of anything else
+					if v := c.val(st); c.min > 0 {
+						vals[i] += v / float64(sc.seeds)
+					} else {
+						vals[i] = max(vals[i], v)
+					}
+				}
+			}
+			for i, c := range sc.checks {
+				verdict := "-"
+				if on && !math.IsInf(c.max, 1) {
+					verdict = "pass"
+					if !(vals[i] >= c.min && vals[i] <= c.max) {
+						verdict = "FAIL"
+						t.Errorf("%s: %s = %.3f, want %.3g to %.3g", sc.name, c.name, vals[i], c.min, c.max)
+					}
+				}
+				fmt.Fprintf(&out, "%s\t%s\t%t\t%.3f\t%g\t%g\t%s\n", sc.name, c.name, on, vals[i], c.min, c.max, verdict)
+			}
+			if !on {
+				fmt.Fprintf(&out, "%s\torder\tfalse\t%s\t\t\t-\n", sc.name, order)
+			}
+		}
+	}
+	for seed := int64(1); seed <= 3; seed++ {
+		fmt.Fprintf(&out, "i random queues, seed %d\torder\tfalse\t%s\t\t\t-\n", seed, randomOrder(t, seed))
+	}
+	if f := os.Getenv("SUITE_OUT"); f != "" {
+		if err := os.WriteFile(f, []byte(out.String()), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		t.Log("\n" + out.String())
+	}
+}
+
+// randomOrder hashes the picks over random queue sets and random completions, with the option off.
+func randomOrder(t *testing.T, seed int64) string {
+	pl, err := WeightedFairShareFairnessPolicyFactory("suite", json.NewDecoder(strings.NewReader(`{"flowWeights":{"f0":1,"f1":2,"f2":5}}`)), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, rng, base, h := pl.(*weightedFairShare), rand.New(rand.NewSource(seed)), time.Now(), sha256.New()
+	type job struct {
+		req *fwksched.InferenceRequest
+		out int
+	}
+	var fl []job
+	for i := range 40000 {
+		if len(fl) > 0 && (len(fl) >= 64 || rng.Float64() < 0.5) {
+			k := rng.Intn(len(fl))
+			resp := &fwkrh.Response{EndOfStream: true}
+			resp.Usage.PromptTokens, resp.Usage.CompletionTokens = 50, fl[k].out
+			p.ResponseBody(context.Background(), fl[k].req, resp, nil)
+			fl = append(fl[:k], fl[k+1:]...)
+			continue
+		}
+		var qs []flowcontrol.FlowQueueAccessor
+		for f := range 5 {
+			if rng.Float64() < 0.7 {
+				key := flowcontrol.FlowKey{ID: fmt.Sprintf("f%d", f)}
+				qs = append(qs, &fwkfcmocks.MockFlowQueueAccessor{LenV: 1, FlowKeyV: key, PeekV: &fwkfcmocks.MockQueueItemAccessor{
+					EnqueueTimeV: base.Add(time.Duration(rng.Intn(1000)) * time.Millisecond),
+					OriginalRequestV: &fwkfcmocks.MockFlowControlRequest{FlowKeyV: key,
+						InferenceRequestV: &fwksched.InferenceRequest{FairnessID: key.ID, RequestID: fmt.Sprintf("r%d-%d", f, i)}},
+				}})
+			}
+		}
+		q, err := p.Pick(context.Background(), &fwkfcmocks.MockPriorityBandAccessor{IterateQueuesFunc: func(cb func(flowcontrol.FlowQueueAccessor) bool) {
+			for _, q := range qs {
+				if !cb(q) {
+					return
+				}
+			}
+		}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if q != nil {
+			h.Write([]byte(q.FlowKey().ID))
+			fl = append(fl, job{q.Peek().OriginalRequest().InferenceRequest(), rng.Intn(2000)})
+		}
+	}
+	return fmt.Sprintf("%x", h.Sum(nil)[:6])
+}
