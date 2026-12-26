@@ -8,3 +8,4 @@ The commit date on GitHub is the public date of an entry.
 |---|---|---|---|---|
 | 1 | Crash and undo behavior of workflow engines, test plan | in the file | `38fdb3513ab708c9326a8acfae1bc644a3e188f8a675376fc04b60e0c276ea78` | not run yet |
 | 1a | The documented promises it is judged against | none | `19802f749dcf17569d73031401f5167921def5587aa96d8b34900117477c734c` | - |
+| 2 | Memory reservation in vLLM's scheduler: more pool sizes and loads | 7 | `0a9ea1b0c53c12b1f33a9423958536f0f5be8efce7ed348fcfc8cb2d5f9a9d77` | not run yet |
