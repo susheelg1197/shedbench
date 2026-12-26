@@ -1,0 +1,32 @@
+--- workflows.orig.py	2026-12-26 16:15:03
++++ workflows.py	2026-12-26 16:15:03
+@@ -45,15 +45,24 @@
+             return f"Account {req.account_id} opened"
+         except (ActivityError, asyncio.CancelledError):
+             # On failure or cancellation, run the compensations in reverse order.
+-            for compensation in reversed(compensations):
++            # A separate, shielded task keeps them running if the Workflow is canceled meanwhile.
++            undo = asyncio.create_task(self.compensate(compensations, req))
++            while not undo.done():
+                 try:
+-                    await self.run_step(compensation, req)
+-                except ActivityError as err:
+-                    # Log the failure and keep compensating.
+-                    workflow.logger.error(f"Compensation failed: {err.cause}")
++                    await asyncio.shield(undo)
++                except asyncio.CancelledError:
++                    continue
+             # Re-raise so the Workflow Execution reports the original failure
+             raise
+ 
++    async def compensate(self, compensations, req: OpenAccountRequest) -> None:
++        for compensation in reversed(compensations):
++            try:
++                await self.run_step(compensation, req)
++            except ActivityError as err:
++                # Log the failure and keep compensating.
++                workflow.logger.error(f"Compensation failed: {err.cause}")
++
+     @staticmethod
+     async def run_step(step, req: OpenAccountRequest) -> None:
+         await workflow.execute_activity(
