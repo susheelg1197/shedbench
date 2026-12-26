@@ -1,0 +1,10 @@
+# Predictions written before the tests
+
+Each entry is added before the experiment it describes is run. Where the subject has to stay private for a while, for example because maintainers should hear about a fault first, only the SHA-256 of the prediction file is listed. The file itself is added later, together with the result, whether or not the prediction held.
+
+The commit date on GitHub is the public date of an entry.
+
+| No. | Subject | Predictions | SHA-256 | Result |
+|---|---|---|---|---|
+| 1 | Crash and undo behavior of workflow engines, test plan | in the file | `38fdb3513ab708c9326a8acfae1bc644a3e188f8a675376fc04b60e0c276ea78` | not run yet |
+| 1a | The documented promises it is judged against | none | `19802f749dcf17569d73031401f5167921def5587aa96d8b34900117477c734c` | - |
