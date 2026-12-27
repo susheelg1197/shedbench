@@ -9,7 +9,7 @@ It adds data on loose `max_tokens` to PR #66680.
 3. A watermark of 0.05 removes 93-100% of the recomputation at a cost of 0-4% of tokens per step (cell means), and does not depend on the cap.
 4. The exception is equal-length requests, the case the PR targets. There the watermark still recomputes 30% and the flag 0.
 
-No rule is shown to be faster on a GPU.
+This round has no GPU timing. Later runs on a T4 do: see RESULTS-GPU.md and RESULTS-GPU-TRACE.md. Records, one line per step for every run, and the scripts that rebuild the tables are in gpu/ (`make_tables.py` and `time_split.py` need numpy).
 
 ## Was data still wanted? Yes, checked Dec 26
 - #64460 is open and unassigned, with no maintainer answer. under-stand owns the fix, PR #66680 (open, review required). It has one unanswered review comment, on sliding-window models; that path is not used here.
