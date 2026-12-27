@@ -2,7 +2,7 @@
 import csv, datetime, json, os, random, sys
 from multiprocessing import Pool
 
-if sys.argv[1] != "trace":  # admission.py reads the source path from argv[2]; workers inherit this argv
+if sys.argv[1] not in ("trace", "cap"):  # admission.py reads the source path from argv[2]; workers inherit this argv
     sys.argv = [sys.argv[0], "trace", sys.argv[1], sys.argv[2]]
 import admission as A  # noqa: E402
 
