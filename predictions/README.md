@@ -10,4 +10,4 @@ The commit date on GitHub is the public date of an entry.
 | 1a | The documented promises it is judged against | none | `19802f749dcf17569d73031401f5167921def5587aa96d8b34900117477c734c` | - |
 | 2 | Memory reservation in vLLM's scheduler: more pool sizes and loads | 7 | `0a9ea1b0c53c12b1f33a9423958536f0f5be8efce7ed348fcfc8cb2d5f9a9d77` | [Results](../vllm-kv-admission/RESULTS-2.md): 4 held, 2 missed, and the one given 35% did not happen. [Prediction file](2-vllm-memory-reservation.md) |
 | 3 | The same memory settings in seconds, on a free GPU | 7, with [kill rules](3-vllm-memory-gpu.md) | `00aee30467c5a62daed87176f3580dc8d1eb3289441b3b3852a8f380a8f31b51` | not run yet |
-| 4 | The same memory settings on Azure's public traces | 7, with a [kill rule](4-vllm-memory-traces.md) | `e923843e6dc9d7d94092eb16b65bc1e3670fa1e469c6b942ea4323bb2688ba27` | not run yet |
+| 4 | The same memory settings on Azure's public traces | 7, with a [kill rule](4-vllm-memory-traces.md) | `e923843e6dc9d7d94092eb16b65bc1e3670fa1e469c6b942ea4323bb2688ba27` | [Results](../vllm-kv-admission/RESULTS-TRACE.md): 7 of 7 held |
