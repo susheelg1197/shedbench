@@ -1,0 +1,388 @@
+{
+ "admin": {
+  "address": {
+   "socket_address": {
+    "address": "127.0.0.1",
+    "port_value": 9901
+   }
+  }
+ },
+ "static_resources": {
+  "listeners": [
+   {
+    "name": "h_snP",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10000
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "h_snP",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            },
+            "ewma_controller_config": {}
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "h_snP"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "h_Kra",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10001
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "h_Kra",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            },
+            "ewma_controller_config": {}
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "h_Kra"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "h_z83",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10002
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "h_z83",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            },
+            "ewma_controller_config": {}
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "h_z83"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "h_O5m",
+    "address": {
+     "socket_address": {
+      "address": "127.0.0.1",
+      "port_value": 10003
+     }
+    },
+    "filter_chains": [
+     {
+      "filters": [
+       {
+        "name": "envoy.filters.network.http_connection_manager",
+        "typed_config": {
+         "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+         "stat_prefix": "h_O5m",
+         "http_filters": [
+          {
+           "name": "envoy.filters.http.adaptive_concurrency",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency",
+            "enabled": {
+             "default_value": true,
+             "runtime_key": "adaptive_concurrency.enabled"
+            },
+            "ewma_controller_config": {}
+           }
+          },
+          {
+           "name": "envoy.filters.http.router",
+           "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+           }
+          }
+         ],
+         "route_config": {
+          "virtual_hosts": [
+           {
+            "name": "v",
+            "domains": [
+             "*"
+            ],
+            "routes": [
+             {
+              "match": {
+               "prefix": "/"
+              },
+              "route": {
+               "cluster": "h_O5m"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "clusters": [
+   {
+    "name": "h_snP",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "h_snP",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11000
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "h_Kra",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "h_Kra",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11001
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "h_z83",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "h_z83",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11002
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "h_O5m",
+    "type": "STATIC",
+    "circuit_breakers": {
+     "thresholds": [
+      {
+       "max_connections": 10000,
+       "max_requests": 10000,
+       "max_pending_requests": 10000
+      }
+     ]
+    },
+    "load_assignment": {
+     "cluster_name": "h_O5m",
+     "endpoints": [
+      {
+       "lb_endpoints": [
+        {
+         "endpoint": {
+          "address": {
+           "socket_address": {
+            "address": "127.0.0.1",
+            "port_value": 11003
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -18,6 +18,8 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 - `first-run/`: the first run over all 19 interfaces with the documentation example.
 - `build.py` rebuilds all eight tables of the paper from `results/` (checked byte for byte). The two figures were drawn from `results/sweep_check.txt` and the probe groups.
 
+- `second-machine/`: the order test on two other machines. `ewma-real/`: Envoy's new probe-free controller in a real Envoy. Predictions are there now, results follow.
+
 ## Predictions
 `results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
 

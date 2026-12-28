@@ -1,0 +1,66 @@
+[
+ {
+  "Name": "h_KLH",
+  "Port": 10000,
+  "Trace": "MS_15600/KLH0K5XWXZ",
+  "Ordered": true,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    750,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "h_XkZ",
+  "Port": 10001,
+  "Trace": "MS_48385/XkZlXZsTX8",
+  "Ordered": true,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    750,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "h_FME",
+  "Port": 10002,
+  "Trace": "MS_15934/FME9Tstnuy",
+  "Ordered": true,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    750,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "h_z23",
+  "Port": 10003,
+  "Trace": "MS_15934/z23nSeWGhG",
+  "Ordered": true,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    750,
+    0.7
+   ]
+  ]
+ }
+]

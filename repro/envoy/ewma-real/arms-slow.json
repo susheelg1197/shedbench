@@ -1,0 +1,49 @@
+[
+ {
+  "Name": "l_ewma1",
+  "Port": 10000,
+  "Mean": 1000,
+  "Phases": [
+   [
+    600,
+    0.7
+   ],
+   [
+    900,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "l_ewma2",
+  "Port": 10001,
+  "Mean": 1000,
+  "Phases": [
+   [
+    600,
+    0.7
+   ],
+   [
+    900,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "l_ewmatrace",
+  "Port": 10002,
+  "Mean": 1000,
+  "Phases": [
+   [
+    600,
+    0.7
+   ],
+   [
+    900,
+    0.7
+   ]
+  ],
+  "Trace": "MS_51052/snPEbQbBcv",
+  "Ordered": true
+ }
+]

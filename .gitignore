@@ -19,3 +19,5 @@ repro/envoy/trace.json
 repro/envoy/trace_ordered.json
 repro/envoy/harness
 repro/envoy/tab_*.tex
+repro/envoy/ewma-real/harness
+repro/envoy/ewma-real/trace_ordered.json
