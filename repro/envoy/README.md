@@ -18,7 +18,7 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 - `first-run/`: the first run over all 19 interfaces with the documentation example.
 - `build.py` rebuilds all eight tables of the paper from `results/` (checked byte for byte). The two figures were drawn from `results/sweep_check.txt` and the probe groups.
 
-- `second-machine/`: the order test on two other machines. `ewma-real/`: Envoy's new probe-free controller in a real Envoy. Predictions are there now, results follow.
+- `second-machine/`: the order test on two other machines, x86 and ARM Linux: all six predictions held ([results](second-machine/RESULTS.md)); repeats of the paper's single runs are under way. `ewma-real/`: Envoy's new probe-free controller in a real Envoy. Predictions are there, results follow.
 
 ## Predictions
 `results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
@@ -27,4 +27,4 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 `./models.sh` runs all eleven scripts and compares them with the saved output (needs `trace.json`, about half a minute; 11 of 11 the same on December 28). One by one: `probe_cost.py` (traffic lost to a small probe), `formula.py` and `sweep_check.py` (biased baseline), `ali_drain.py` (probe length with calls already running), `notail.py` (interfaces B and C without the calls of 30 s), `window_sim.py`, `per_window.py`, `collapse.py`.
 
 ## Known limits
-One machine, one Envoy version, Poisson arrivals, response times rescaled to a mean of 80 ms. Interfaces B and C (MS_15600) contain calls of 30.0-30.1 s that look like timeouts.
+One machine except for the order test, one Envoy version, Poisson arrivals, response times rescaled to a mean of 80 ms. Interfaces B and C (MS_15600) contain calls of 30.0-30.1 s that look like timeouts.

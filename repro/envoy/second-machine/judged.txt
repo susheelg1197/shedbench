@@ -1,0 +1,32 @@
+
+x86: 24 of 24 cells, services 8, worst lag per group {'order0': 5, 'order1': 4, 'order2': 7, 'order3': 7, 'order4': 4}
+  snP: docs 14.31 (Mac 11.09)  recommended 0.12  off 0.00
+  KLH: docs  5.35 (Mac  5.70)  recommended 0.14  off 0.00
+  z83: docs  4.22 (Mac  2.74)  recommended 0.09  off 0.00
+  XkZ: docs  3.88 (Mac  4.51)  recommended 0.08  off 0.00
+  Kra: docs  3.82 (Mac  5.36)  recommended 0.08  off 0.00
+  FME: docs  3.63 (Mac  1.60)  recommended 0.12  off 0.00
+  z23: docs  2.34 (Mac  0.54)  recommended 0.10  off 0.00
+  O5m: docs  1.78 (Mac  1.34)  recommended 0.09  off 0.00
+  E1 held 0.0
+  E2 held 0.14
+  E3 held snP
+  E4 held 14.31
+  E5 held 4.92
+  E6 held 7
+
+arm: 24 of 24 cells, services 8, worst lag per group {'order0': 6, 'order1': 6, 'order2': 5, 'order3': 7, 'order4': 6}
+  snP: docs 11.95 (Mac 11.09)  recommended 0.13  off 0.00
+  KLH: docs  4.01 (Mac  5.70)  recommended 0.17  off 0.00
+  z23: docs  4.00 (Mac  0.54)  recommended 0.08  off 0.00
+  Kra: docs  3.71 (Mac  5.36)  recommended 0.06  off 0.00
+  XkZ: docs  3.31 (Mac  4.51)  recommended 0.08  off 0.00
+  FME: docs  2.94 (Mac  1.60)  recommended 0.08  off 0.00
+  z83: docs  2.36 (Mac  2.74)  recommended 0.09  off 0.00
+  O5m: docs  2.07 (Mac  1.34)  recommended 0.09  off 0.00
+  E1 held 0.0
+  E2 held 0.17
+  E3 held snP
+  E4 held 11.95
+  E5 held 4.29
+  E6 held 7
