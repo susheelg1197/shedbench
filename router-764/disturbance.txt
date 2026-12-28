@@ -1,0 +1,3 @@
+defaults: runs 45, max event-loop lag 794.4 ms
+   t<600 s: n 12050 extra delay ms median 3 p99 369 max 995
+   t>=600 s: n 11745 extra delay ms median 3 p99 429 max 985

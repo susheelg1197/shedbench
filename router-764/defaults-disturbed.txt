@@ -1,0 +1,95 @@
+no result bound_stall-f3f4513-0.json
+no result bound_stall-f3f4513-1.json
+no result bound_stall-f3f4513-2.json
+bound_healthy-f3f4513
+    {'seed': 0, 'back': 189, 'half': 189, 'firstfail': None, 'covered': 600, 'n': 396, 's503': 14, 'late': 2, 'failed': 14, 'onB': 80, 's503all': 14, 'run': 777, 'lag': 245.2}
+    {'seed': 1, 'back': 203, 'half': 203, 'firstfail': None, 'covered': 600, 'n': 389, 's503': 10, 'late': 0, 'failed': 10, 'onB': 69, 's503all': 10, 'run': 805, 'lag': 279.9}
+    {'seed': 2, 'back': 188, 'half': 188, 'firstfail': None, 'covered': 600, 'n': 367, 's503': 21, 'late': 0, 'failed': 21, 'onB': 62, 's503all': 21, 'run': 795, 'lag': 225.1}
+bound_healthy-head_1d5b186
+    {'seed': 0, 'back': 186, 'half': 186, 'firstfail': None, 'covered': 600, 'n': 400, 's503': 14, 'late': 0, 'failed': 14, 'onB': 69, 's503all': 14, 'run': 760, 'lag': 276.9}
+    {'seed': 1, 'back': 185, 'half': 185, 'firstfail': None, 'covered': 600, 'n': 395, 's503': 11, 'late': 1, 'failed': 11, 'onB': 74, 's503all': 11, 'run': 792, 'lag': 368.6}
+    {'seed': 2, 'back': 188, 'half': 188, 'firstfail': None, 'covered': 600, 'n': 365, 's503': 8, 'late': 0, 'failed': 8, 'onB': 63, 's503all': 8, 'run': 811, 'lag': 214.9}
+bound_healthy-main_1240305
+    {'seed': 0, 'back': 10, 'half': 10, 'firstfail': None, 'covered': 600, 'n': 397, 's503': 0, 'late': 0, 'failed': 0, 'onB': 107, 's503all': 0, 'run': 767, 'lag': 199.7}
+    {'seed': 1, 'back': 9, 'half': 9, 'firstfail': None, 'covered': 600, 'n': 396, 's503': 0, 'late': 0, 'failed': 0, 'onB': 108, 's503all': 0, 'run': 790, 'lag': 310.2}
+    {'seed': 2, 'back': 7, 'half': 7, 'firstfail': None, 'covered': 600, 'n': 357, 's503': 0, 'late': 0, 'failed': 0, 'onB': 92, 's503all': 0, 'run': 778, 'lag': 195.8}
+bound_stall-head_1d5b186
+    {'seed': 0, 'back': 334, 'half': 272, 'firstfail': 78, 'covered': 600, 'n': 393, 's503': 11, 'late': 10, 'failed': 12, 'onB': 32, 's503all': 11, 'run': 774, 'lag': 309.5}
+    {'seed': 1, 'back': 326, 'half': 262, 'firstfail': 65, 'covered': 600, 'n': 395, 's503': 14, 'late': 9, 'failed': 15, 'onB': 53, 's503all': 14, 'run': 792, 'lag': 206.6}
+    {'seed': 2, 'back': 338, 'half': 275, 'firstfail': 75, 'covered': 600, 'n': 364, 's503': 12, 'late': 0, 'failed': 13, 'onB': 28, 's503all': 12, 'run': 809, 'lag': 264.2}
+bound_stall-main_1240305
+    {'seed': 0, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 393, 's503': 0, 'late': 0, 'failed': 0, 'onB': 102, 's503all': 0, 'run': 787, 'lag': 182.0}
+    {'seed': 1, 'back': 6, 'half': 6, 'firstfail': None, 'covered': 600, 'n': 392, 's503': 0, 'late': 16, 'failed': 0, 'onB': 111, 's503all': 0, 'run': 781, 'lag': 263.1}
+    {'seed': 2, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 367, 's503': 0, 'late': 0, 'failed': 1, 'onB': 101, 's503all': 0, 'run': 795, 'lag': 245.2}
+broken_0.6-f3f4513
+    {'seed': 0, 'back': 477, 'half': 228, 'firstfail': 11, 'covered': 600, 'n': 388, 's503': 0, 'late': 0, 'failed': 3, 'onB': 29, 's503all': 0, 'run': 852, 'lag': 235.7}
+    {'seed': 1, 'back': 466, 'half': 224, 'firstfail': 11, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 3, 'onB': 30, 's503all': 0, 'run': 847, 'lag': 246.1}
+    {'seed': 2, 'back': 476, 'half': 226, 'firstfail': 11, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 3, 'onB': 30, 's503all': 0, 'run': 853, 'lag': 188.1}
+broken_0.6-head_1d5b186
+    {'seed': 0, 'back': 477, 'half': 228, 'firstfail': 11, 'covered': 600, 'n': 388, 's503': 0, 'late': 2, 'failed': 3, 'onB': 29, 's503all': 0, 'run': 852, 'lag': 230.5}
+    {'seed': 1, 'back': 466, 'half': 224, 'firstfail': 11, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 3, 'onB': 30, 's503all': 0, 'run': 847, 'lag': 259.2}
+    {'seed': 2, 'back': 476, 'half': 226, 'firstfail': 11, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 3, 'onB': 30, 's503all': 0, 'run': 853, 'lag': 220.6}
+broken_0.6-main_1240305
+    {'seed': 0, 'back': 2, 'half': 2, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 0, 'failed': 102, 'onB': 162, 's503all': 0, 'run': 852, 'lag': 256.4}
+    {'seed': 1, 'back': 1, 'half': 1, 'firstfail': None, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 103, 'onB': 155, 's503all': 0, 'run': 847, 'lag': 314.0}
+    {'seed': 2, 'back': 1, 'half': 1, 'firstfail': None, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 102, 'onB': 161, 's503all': 0, 'run': 853, 'lag': 267.7}
+broken_0.85-f3f4513
+    {'seed': 0, 'back': 468, 'half': 224, 'firstfail': 11, 'covered': 600, 'n': 564, 's503': 0, 'late': 501, 'failed': 3, 'onB': 58, 's503all': 0, 'run': 856, 'lag': 316.5}
+    {'seed': 1, 'back': 470, 'half': 227, 'firstfail': 11, 'covered': 600, 'n': 536, 's503': 0, 'late': 512, 'failed': 3, 'onB': 52, 's503all': 0, 'run': 854, 'lag': 283.0}
+    {'seed': 2, 'back': 471, 'half': 225, 'firstfail': 11, 'covered': 600, 'n': 578, 's503': 0, 'late': 508, 'failed': 3, 'onB': 61, 's503all': 0, 'run': 853, 'lag': 326.4}
+broken_0.85-head_1d5b186
+    {'seed': 0, 'back': 468, 'half': 224, 'firstfail': 11, 'covered': 600, 'n': 565, 's503': 0, 'late': 501, 'failed': 4, 'onB': 59, 's503all': 0, 'run': 856, 'lag': 421.0}
+    {'seed': 1, 'back': 470, 'half': 227, 'firstfail': 11, 'covered': 600, 'n': 537, 's503': 0, 'late': 512, 'failed': 4, 'onB': 52, 's503all': 0, 'run': 854, 'lag': 212.2}
+    {'seed': 2, 'back': 471, 'half': 225, 'firstfail': 11, 'covered': 600, 'n': 578, 's503': 0, 'late': 509, 'failed': 3, 'onB': 60, 's503all': 0, 'run': 853, 'lag': 339.3}
+broken_0.85-main_1240305
+    {'seed': 0, 'back': 0, 'half': 0, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 2, 'failed': 156, 'onB': 241, 's503all': 0, 'run': 856, 'lag': 301.3}
+    {'seed': 1, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 0, 'failed': 162, 'onB': 238, 's503all': 0, 'run': 854, 'lag': 271.8}
+    {'seed': 2, 'back': 3, 'half': 3, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 23, 'failed': 151, 'onB': 239, 's503all': 0, 'run': 853, 'lag': 267.8}
+healthy_0.6-f3f4513
+    {'seed': 0, 'back': 184, 'half': 184, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 1, 'failed': 0, 'onB': 71, 's503all': 0, 'run': 852, 'lag': 273.1}
+    {'seed': 1, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 0, 'onB': 70, 's503all': 0, 'run': 847, 'lag': 240.5}
+    {'seed': 2, 'back': 186, 'half': 186, 'firstfail': None, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 0, 'onB': 77, 's503all': 0, 'run': 853, 'lag': 229.2}
+healthy_0.6-head_1d5b186
+    {'seed': 0, 'back': 184, 'half': 184, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 1, 'failed': 0, 'onB': 71, 's503all': 0, 'run': 852, 'lag': 240.0}
+    {'seed': 1, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 0, 'onB': 71, 's503all': 0, 'run': 847, 'lag': 234.4}
+    {'seed': 2, 'back': 186, 'half': 186, 'firstfail': None, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 0, 'onB': 77, 's503all': 0, 'run': 853, 'lag': 375.9}
+healthy_0.6-main_1240305
+    {'seed': 0, 'back': 2, 'half': 2, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 0, 'failed': 0, 'onB': 102, 's503all': 0, 'run': 852, 'lag': 270.6}
+    {'seed': 1, 'back': 1, 'half': 1, 'firstfail': None, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 0, 'onB': 96, 's503all': 0, 'run': 847, 'lag': 336.9}
+    {'seed': 2, 'back': 1, 'half': 1, 'firstfail': None, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 0, 'onB': 101, 's503all': 0, 'run': 853, 'lag': 173.3}
+healthy_0.85-f3f4513
+    {'seed': 0, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 224, 'failed': 0, 'onB': 110, 's503all': 0, 'run': 856, 'lag': 188.2}
+    {'seed': 1, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 279, 'failed': 0, 'onB': 107, 's503all': 0, 'run': 854, 'lag': 313.4}
+    {'seed': 2, 'back': 185, 'half': 185, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 172, 'failed': 0, 'onB': 115, 's503all': 0, 'run': 853, 'lag': 181.7}
+healthy_0.85-head_1d5b186
+    {'seed': 0, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 205, 'failed': 0, 'onB': 112, 's503all': 0, 'run': 856, 'lag': 280.5}
+    {'seed': 1, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 278, 'failed': 0, 'onB': 107, 's503all': 0, 'run': 854, 'lag': 290.6}
+    {'seed': 2, 'back': 185, 'half': 185, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 175, 'failed': 0, 'onB': 115, 's503all': 0, 'run': 853, 'lag': 435.1}
+healthy_0.85-main_1240305
+    {'seed': 0, 'back': 0, 'half': 0, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 5, 'failed': 0, 'onB': 148, 's503all': 0, 'run': 856, 'lag': 213.8}
+    {'seed': 1, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 6, 'failed': 0, 'onB': 143, 's503all': 0, 'run': 854, 'lag': 271.9}
+    {'seed': 2, 'back': 3, 'half': 3, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 31, 'failed': 0, 'onB': 151, 's503all': 0, 'run': 853, 'lag': 266.1}
+stall_0.6-f3f4513
+    {'seed': 0, 'back': None, 'half': 852, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 0, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 852, 'lag': 613.2}
+    {'seed': 1, 'back': None, 'half': 847, 'firstfail': None, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 847, 'lag': 219.3}
+    {'seed': 2, 'back': None, 'half': 853, 'firstfail': None, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 853, 'lag': 248.7}
+stall_0.6-head_1d5b186
+    {'seed': 0, 'back': 304, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 388, 's503': 0, 'late': 1, 'failed': 0, 'onB': 53, 's503all': 0, 'run': 852, 'lag': 284.4}
+    {'seed': 1, 'back': 305, 'half': 244, 'firstfail': 61, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 0, 'onB': 46, 's503all': 0, 'run': 847, 'lag': 250.0}
+    {'seed': 2, 'back': 304, 'half': 244, 'firstfail': 61, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 0, 'onB': 54, 's503all': 0, 'run': 853, 'lag': 287.2}
+stall_0.6-main_1240305
+    {'seed': 0, 'back': 2, 'half': 2, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 0, 'failed': 0, 'onB': 96, 's503all': 0, 'run': 852, 'lag': 217.8}
+    {'seed': 1, 'back': 1, 'half': 1, 'firstfail': None, 'covered': 600, 'n': 368, 's503': 0, 'late': 0, 'failed': 0, 'onB': 90, 's503all': 0, 'run': 847, 'lag': 232.7}
+    {'seed': 2, 'back': 1, 'half': 1, 'firstfail': None, 'covered': 600, 'n': 390, 's503': 0, 'late': 0, 'failed': 0, 'onB': 95, 's503all': 0, 'run': 853, 'lag': 277.6}
+stall_0.85-f3f4513
+    {'seed': 0, 'back': None, 'half': 856, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 524, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 856, 'lag': 374.5}
+    {'seed': 1, 'back': None, 'half': 854, 'firstfail': None, 'covered': 600, 'n': 537, 's503': 0, 'late': 536, 'failed': 1, 'onB': 1, 's503all': 0, 'run': 854, 'lag': 345.6}
+    {'seed': 2, 'back': None, 'half': 853, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 539, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 853, 'lag': 204.2}
+stall_0.85-head_1d5b186
+    {'seed': 0, 'back': 304, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 564, 's503': 0, 'late': 447, 'failed': 0, 'onB': 82, 's503all': 0, 'run': 856, 'lag': 197.7}
+    {'seed': 1, 'back': 303, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 536, 's503': 0, 'late': 459, 'failed': 0, 'onB': 78, 's503all': 0, 'run': 854, 'lag': 364.1}
+    {'seed': 2, 'back': 303, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 579, 's503': 0, 'late': 441, 'failed': 1, 'onB': 86, 's503all': 0, 'run': 853, 'lag': 260.0}
+stall_0.85-main_1240305
+    {'seed': 0, 'back': 0, 'half': 0, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 8, 'failed': 0, 'onB': 141, 's503all': 0, 'run': 856, 'lag': 257.7}
+    {'seed': 1, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 9, 'failed': 0, 'onB': 137, 's503all': 0, 'run': 854, 'lag': 225.1}
+    {'seed': 2, 'back': 3, 'half': 3, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 32, 'failed': 0, 'onB': 144, 's503all': 0, 'run': 853, 'lag': 311.8}

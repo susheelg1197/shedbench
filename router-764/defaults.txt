@@ -1,0 +1,60 @@
+bound_healthy-f3f4513
+    {'seed': 0, 'back': 208, 'half': 208, 'firstfail': None, 'covered': 600, 'n': 393, 's503': 11, 'late': 0, 'failed': 11, 'onB': 70, 's503all': 11, 'run': 776, 'lag': 683.2}
+    {'seed': 1, 'back': 190, 'half': 190, 'firstfail': None, 'covered': 600, 'n': 384, 's503': 9, 'late': 2, 'failed': 9, 'onB': 77, 's503all': 9, 'run': 819, 'lag': 646.0}
+    {'seed': 2, 'back': 185, 'half': 185, 'firstfail': None, 'covered': 600, 'n': 364, 's503': 19, 'late': 0, 'failed': 19, 'onB': 67, 's503all': 19, 'run': 794, 'lag': 740.0}
+bound_healthy-head_1d5b186
+    {'seed': 0, 'back': 202, 'half': 202, 'firstfail': None, 'covered': 600, 'n': 393, 's503': 10, 'late': 4, 'failed': 10, 'onB': 63, 's503all': 10, 'run': 776, 'lag': 739.7}
+    {'seed': 1, 'back': 210, 'half': 210, 'firstfail': None, 'covered': 600, 'n': 379, 's503': 16, 'late': 6, 'failed': 16, 'onB': 68, 's503all': 16, 'run': 828, 'lag': 534.6}
+    {'seed': 2, 'back': 191, 'half': 191, 'firstfail': None, 'covered': 600, 'n': 364, 's503': 14, 'late': 2, 'failed': 14, 'onB': 49, 's503all': 14, 'run': 807, 'lag': 643.3}
+bound_healthy-main_1240305
+    {'seed': 0, 'back': 14, 'half': 14, 'firstfail': None, 'covered': 600, 'n': 397, 's503': 0, 'late': 8, 'failed': 0, 'onB': 111, 's503all': 0, 'run': 767, 'lag': 685.8}
+    {'seed': 1, 'back': 17, 'half': 17, 'firstfail': None, 'covered': 600, 'n': 388, 's503': 0, 'late': 2, 'failed': 0, 'onB': 99, 's503all': 0, 'run': 804, 'lag': 653.8}
+    {'seed': 2, 'back': 10, 'half': 10, 'firstfail': None, 'covered': 600, 'n': 365, 's503': 0, 'late': 7, 'failed': 0, 'onB': 105, 's503all': 0, 'run': 804, 'lag': 794.4}
+bound_stall-f3f4513
+    {'seed': 0, 'back': None, 'half': 1979, 'firstfail': 1800, 'covered': 600, 'n': 394, 's503': 35, 'late': 5, 'failed': 36, 'onB': 1, 's503all': 89, 'run': 2039, 'lag': 559.9}
+    {'seed': 1, 'back': 2064, 'half': 2003, 'firstfail': 1800, 'covered': 600, 'n': 396, 's503': 38, 'late': 47, 'failed': 39, 'onB': 1, 's503all': 112, 'run': 2040, 'lag': 673.8}
+    {'seed': 2, 'back': None, 'half': 1985, 'firstfail': 1801, 'covered': 600, 'n': 367, 's503': 57, 'late': 3, 'failed': 58, 'onB': 1, 's503all': 196, 'run': 2045, 'lag': 433.9}
+bound_stall-head_1d5b186
+    {'seed': 0, 'back': 326, 'half': 266, 'firstfail': 62, 'covered': 600, 'n': 395, 's503': 15, 'late': 5, 'failed': 16, 'onB': 33, 's503all': 15, 'run': 777, 'lag': 789.7}
+    {'seed': 1, 'back': 316, 'half': 253, 'firstfail': 61, 'covered': 600, 'n': 389, 's503': 12, 'late': 26, 'failed': 13, 'onB': 36, 's503all': 12, 'run': 805, 'lag': 631.3}
+    {'seed': 2, 'back': 319, 'half': 257, 'firstfail': 61, 'covered': 600, 'n': 367, 's503': 19, 'late': 0, 'failed': 20, 'onB': 32, 's503all': 19, 'run': 795, 'lag': 709.5}
+bound_stall-main_1240305
+    {'seed': 0, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 397, 's503': 0, 'late': 0, 'failed': 1, 'onB': 101, 's503all': 0, 'run': 748, 'lag': 448.1}
+    {'seed': 1, 'back': 14, 'half': 14, 'firstfail': None, 'covered': 600, 'n': 389, 's503': 0, 'late': 3, 'failed': 1, 'onB': 113, 's503all': 0, 'run': 801, 'lag': 389.2}
+    {'seed': 2, 'back': 10, 'half': 10, 'firstfail': None, 'covered': 600, 'n': 365, 's503': 0, 'late': 1, 'failed': 1, 'onB': 95, 's503all': 0, 'run': 819, 'lag': 427.0}
+broken_0.85-f3f4513
+    {'seed': 0, 'back': 468, 'half': 224, 'firstfail': 11, 'covered': 600, 'n': 564, 's503': 0, 'late': 502, 'failed': 3, 'onB': 58, 's503all': 0, 'run': 856, 'lag': 137.0}
+    {'seed': 1, 'back': 470, 'half': 227, 'firstfail': 11, 'covered': 600, 'n': 537, 's503': 0, 'late': 511, 'failed': 4, 'onB': 53, 's503all': 0, 'run': 854, 'lag': 106.2}
+    {'seed': 2, 'back': 471, 'half': 225, 'firstfail': 11, 'covered': 600, 'n': 578, 's503': 0, 'late': 510, 'failed': 3, 'onB': 61, 's503all': 0, 'run': 853, 'lag': 165.5}
+broken_0.85-head_1d5b186
+    {'seed': 0, 'back': 468, 'half': 224, 'firstfail': 11, 'covered': 600, 'n': 564, 's503': 0, 'late': 499, 'failed': 3, 'onB': 58, 's503all': 0, 'run': 856, 'lag': 206.3}
+    {'seed': 1, 'back': 470, 'half': 227, 'firstfail': 11, 'covered': 600, 'n': 537, 's503': 0, 'late': 513, 'failed': 4, 'onB': 52, 's503all': 0, 'run': 854, 'lag': 100.5}
+    {'seed': 2, 'back': 471, 'half': 225, 'firstfail': 11, 'covered': 600, 'n': 579, 's503': 0, 'late': 508, 'failed': 4, 'onB': 62, 's503all': 0, 'run': 853, 'lag': 208.3}
+broken_0.85-main_1240305
+    {'seed': 0, 'back': 0, 'half': 0, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 3, 'failed': 155, 'onB': 239, 's503all': 0, 'run': 856, 'lag': 80.0}
+    {'seed': 1, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 0, 'failed': 163, 'onB': 239, 's503all': 0, 'run': 854, 'lag': 135.8}
+    {'seed': 2, 'back': 3, 'half': 3, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 27, 'failed': 151, 'onB': 239, 's503all': 0, 'run': 853, 'lag': 148.4}
+healthy_0.85-f3f4513
+    {'seed': 0, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 210, 'failed': 0, 'onB': 111, 's503all': 0, 'run': 856, 'lag': 91.1}
+    {'seed': 1, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 279, 'failed': 0, 'onB': 107, 's503all': 0, 'run': 854, 'lag': 153.1}
+    {'seed': 2, 'back': 185, 'half': 185, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 169, 'failed': 0, 'onB': 115, 's503all': 0, 'run': 853, 'lag': 181.3}
+healthy_0.85-head_1d5b186
+    {'seed': 0, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 217, 'failed': 0, 'onB': 110, 's503all': 0, 'run': 856, 'lag': 99.6}
+    {'seed': 1, 'back': 183, 'half': 183, 'firstfail': None, 'covered': 600, 'n': 537, 's503': 0, 'late': 277, 'failed': 0, 'onB': 108, 's503all': 0, 'run': 854, 'lag': 195.5}
+    {'seed': 2, 'back': 185, 'half': 185, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 170, 'failed': 0, 'onB': 115, 's503all': 0, 'run': 853, 'lag': 191.7}
+healthy_0.85-main_1240305
+    {'seed': 0, 'back': 0, 'half': 0, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 7, 'failed': 0, 'onB': 147, 's503all': 0, 'run': 856, 'lag': 113.0}
+    {'seed': 1, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 537, 's503': 0, 'late': 6, 'failed': 0, 'onB': 145, 's503all': 0, 'run': 854, 'lag': 181.1}
+    {'seed': 2, 'back': 3, 'half': 3, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 31, 'failed': 0, 'onB': 151, 's503all': 0, 'run': 853, 'lag': 111.1}
+stall_0.85-f3f4513
+    {'seed': 0, 'back': None, 'half': 856, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 529, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 856, 'lag': 152.8}
+    {'seed': 1, 'back': None, 'half': 854, 'firstfail': None, 'covered': 600, 'n': 537, 's503': 0, 'late': 536, 'failed': 1, 'onB': 1, 's503all': 0, 'run': 854, 'lag': 183.8}
+    {'seed': 2, 'back': None, 'half': 853, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 533, 'failed': 0, 'onB': 0, 's503all': 0, 'run': 853, 'lag': 220.4}
+stall_0.85-head_1d5b186
+    {'seed': 0, 'back': 304, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 564, 's503': 0, 'late': 450, 'failed': 0, 'onB': 83, 's503all': 0, 'run': 856, 'lag': 102.5}
+    {'seed': 1, 'back': 303, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 536, 's503': 0, 'late': 458, 'failed': 0, 'onB': 79, 's503all': 0, 'run': 854, 'lag': 114.9}
+    {'seed': 2, 'back': 303, 'half': 243, 'firstfail': 61, 'covered': 600, 'n': 578, 's503': 0, 'late': 444, 'failed': 0, 'onB': 85, 's503all': 0, 'run': 853, 'lag': 107.0}
+stall_0.85-main_1240305
+    {'seed': 0, 'back': 0, 'half': 0, 'firstfail': None, 'covered': 600, 'n': 564, 's503': 0, 'late': 11, 'failed': 0, 'onB': 141, 's503all': 0, 'run': 856, 'lag': 103.4}
+    {'seed': 1, 'back': 4, 'half': 4, 'firstfail': None, 'covered': 600, 'n': 536, 's503': 0, 'late': 10, 'failed': 0, 'onB': 137, 's503all': 0, 'run': 854, 'lag': 160.8}
+    {'seed': 2, 'back': 3, 'half': 3, 'firstfail': None, 'covered': 600, 'n': 578, 's503': 0, 'late': 38, 'failed': 0, 'onB': 145, 's503all': 0, 'run': 853, 'lag': 122.5}
