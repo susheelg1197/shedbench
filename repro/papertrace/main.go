@@ -9,6 +9,8 @@
 //	J. The closed-loop simulation of papersim, with service times taken from each interface
 //	   (rescaled to a mean of 80 ms): drawn independently, or replayed in trace order.
 //
+// Two interfaces contain calls that look like timeouts; ../papertrace-notimeout repeats the test without them.
+//
 // go run ./repro/papertrace
 package main
 
