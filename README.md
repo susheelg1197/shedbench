@@ -186,3 +186,10 @@ Related work and positioning: [RELATED_WORK.md](RELATED_WORK.md). Old in-process
 ## Paper
 
 A preprint describing the main result is in [paper/paper.pdf](paper/paper.pdf) (journal layout: [paper/paper_elsevier.pdf](paper/paper_elsevier.pdf)). The scripts under `repro/` regenerate every number in it.
+
+Two tests made after the preprint, not in it:
+
+- [Two of the 19 trace services contain 111 calls that look like timeouts](repro/papertrace-notimeout). They cause both
+  cases in which the average also fails. Without them the average rejects nothing at 70% load.
+- [A real overload](repro/paperoverload), simulated. At tolerance 1 the average still protects the server. At 1.5 only the
+  cap on the limit does, a drift already reported for the Java original.
