@@ -1,0 +1,35 @@
+# The paper's single runs on x86 and ARM Linux. Predictions: repro/envoy/second-machine/PREDICTIONS-single-runs.md
+name: envoy-single
+on:
+  push:
+    branches: [envoy-single]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        group: [wrong0, wrong1, wrong2, wrong3, wrong4, wrong5, gw0, gw1, gw2, gw3, gw4, gw5]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - name: Take the trace built by the envoy-linux run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh run download 52399879291 -R ${{ github.repository }} -n trace -D repro/envoy && sha256sum repro/envoy/trace_ordered.json
+      - name: Run
+        working-directory: repro/envoy
+        run: |
+          CGO_ENABLED=0 go build -o harness main.go
+          cp configs/arms-${{ matrix.group }}.json configs/envoy-${{ matrix.group }}.json .
+          lscpu | grep -E "Model name|^CPU\(s\)"; uptime
+          ./run.sh ${{ matrix.group }}
+          cat results-${{ matrix.group }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}-${{ matrix.group }}", path: "repro/envoy/results-*.txt"}
