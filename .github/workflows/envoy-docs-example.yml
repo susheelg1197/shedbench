@@ -1,0 +1,34 @@
+# Envoy's documentation example with 50 and with 500 samples. Predictions: repro/envoy/second-machine/docs-example/PREDICTIONS.md
+name: envoy-docs-example
+on:
+  push:
+    branches: [envoy-docs-example]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        group: [docs0, docs1, docs2, docs3]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - name: Take the trace built by the envoy-linux run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh run download 52399879291 -R ${{ github.repository }} -n trace -D repro/envoy && sha256sum repro/envoy/trace_ordered.json
+      - name: Run
+        working-directory: repro/envoy
+        run: |
+          CGO_ENABLED=0 go build -o harness main.go
+          cp second-machine/docs-example/{arms,envoy}-${{ matrix.group }}.json .
+          lscpu | grep -E "Model name|^CPU\(s\)"
+          ./run.sh ${{ matrix.group }}
+          cat results-${{ matrix.group }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}-${{ matrix.group }}", path: "repro/envoy/results-*.txt"}
