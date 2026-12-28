@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use these tests, results or raw records, please cite this repository and name the commit you used."
+title: "shedbench: overload tests for load shedders, concurrency limiters and LLM server admission"
+type: software
+authors:
+  - family-names: Gounder
+    given-names: Susheel
+    orcid: "https://orcid.org/0009-0003-6562-7189"
+repository-code: "https://github.com/susheelg1197/shedbench"
+license: Apache-2.0
+keywords:
+  - load shedding
+  - concurrency limits
+  - overload control
+  - LLM serving
+  - vLLM
