@@ -1,0 +1,392 @@
+== overload by arrivals at 150%, 20 min; mean of 10 seeds (range of rejected)
+lognormal sigma 0.25, unloaded median 78 ms
+  fed the minimum, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  122
+    0-30 s          rejected  33.4% (32.8-33.7)  work  99.9%  median    91 ms  p99   182 ms  limit   80
+    30 s-2 min      rejected  33.6% (33.2-33.9)  work  99.9%  median    84 ms  p99   146 ms  limit   71
+    2-10 min        rejected  33.4% (33.1-33.5)  work  99.9%  median    86 ms  p99   148 ms  limit   73
+    10-20 min       rejected  33.4% (33.3-33.5)  work 100.0%  median    90 ms  p99   151 ms  limit   75
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    78 ms  p99   139 ms  limit  114
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  137
+  fed the mean, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  129
+    0-30 s          rejected  33.4% (32.8-33.6)  work  99.9%  median    94 ms  p99   184 ms  limit   81
+    30 s-2 min      rejected  33.5% (33.2-33.9)  work  99.9%  median    85 ms  p99   147 ms  limit   72
+    2-10 min        rejected  33.3% (33.1-33.5)  work 100.0%  median    89 ms  p99   151 ms  limit   75
+    10-20 min       rejected  33.4% (33.3-33.5)  work 100.0%  median    98 ms  p99   160 ms  limit   82
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    78 ms  p99   139 ms  limit  119
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  138
+  fed the minimum, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  33.3% (32.6-33.8)  work 100.0%  median   113 ms  p99   194 ms  limit   96
+    30 s-2 min      rejected  33.4% (33.1-33.7)  work 100.0%  median   113 ms  p99   176 ms  limit   94
+    2-10 min        rejected  33.3% (33.0-33.5)  work 100.0%  median   159 ms  p99   244 ms  limit  131
+    10-20 min       rejected  33.3% (33.3-33.4)  work 100.0%  median   243 ms  p99   306 ms  limit  198
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   143 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  200
+  fed the mean, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  33.2% (32.6-33.8)  work 100.0%  median   133 ms  p99   203 ms  limit  111
+    30 s-2 min      rejected  33.4% (33.1-33.7)  work 100.0%  median   141 ms  p99   204 ms  limit  116
+    2-10 min        rejected  33.3% (33.0-33.5)  work 100.0%  median   225 ms  p99   298 ms  limit  177
+    10-20 min       rejected  33.4% (33.3-33.4)  work 100.0%  median   245 ms  p99   308 ms  limit  200
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   143 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  200
+  fed the minimum, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  122
+    0-30 s          rejected  33.4% (32.8-33.7)  work  99.9%  median    91 ms  p99   182 ms  limit   80
+    30 s-2 min      rejected  33.6% (33.2-33.9)  work  99.9%  median    84 ms  p99   146 ms  limit   71
+    2-10 min        rejected  33.4% (33.1-33.5)  work  99.9%  median    86 ms  p99   148 ms  limit   73
+    10-20 min       rejected  33.4% (33.3-33.5)  work 100.0%  median    90 ms  p99   151 ms  limit   75
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    78 ms  p99   139 ms  limit  114
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  137
+  fed the mean, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  129
+    0-30 s          rejected  33.4% (32.8-33.6)  work  99.9%  median    94 ms  p99   184 ms  limit   81
+    30 s-2 min      rejected  33.5% (33.2-33.9)  work  99.9%  median    85 ms  p99   147 ms  limit   72
+    2-10 min        rejected  33.3% (33.1-33.5)  work 100.0%  median    89 ms  p99   151 ms  limit   75
+    10-20 min       rejected  33.4% (33.3-33.5)  work 100.0%  median    98 ms  p99   160 ms  limit   82
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    78 ms  p99   139 ms  limit  119
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  138
+  fed the minimum, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  33.3% (32.6-33.8)  work 100.0%  median   113 ms  p99   194 ms  limit   96
+    30 s-2 min      rejected  33.4% (33.1-33.7)  work 100.0%  median   113 ms  p99   176 ms  limit   94
+    2-10 min        rejected  33.3% (33.0-33.5)  work 100.0%  median   159 ms  p99   244 ms  limit  131
+    10-20 min       rejected  33.3% (33.2-33.4)  work 100.0%  median   324 ms  p99   510 ms  limit  270
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.2%  median    78 ms  p99   175 ms  limit  402
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  402
+  fed the mean, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  33.2% (32.6-33.8)  work 100.0%  median   133 ms  p99   203 ms  limit  111
+    30 s-2 min      rejected  33.4% (33.1-33.7)  work 100.0%  median   141 ms  p99   204 ms  limit  116
+    2-10 min        rejected  33.3% (33.0-33.4)  work 100.0%  median   234 ms  p99   367 ms  limit  193
+    10-20 min       rejected  33.3% (33.2-33.4)  work 100.0%  median   567 ms  p99   867 ms  limit  466
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.5%  median    78 ms  p99   502 ms  limit  692
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  692
+lognormal sigma 0.50, unloaded median 71 ms
+  fed the minimum, tolerance 1.0, cap 200
+    before          rejected   3.6% (0.0-17.7)  work  67.5%  median    71 ms  p99   226 ms  limit   79
+    0-30 s          rejected  45.6% (33.0-78.1)  work  81.7%  median    74 ms  p99   232 ms  limit   56
+    30 s-2 min      rejected  50.7% (33.8-77.9)  work  74.1%  median    71 ms  p99   227 ms  limit   49
+    2-10 min        rejected  48.5% (33.4-66.9)  work  77.2%  median    72 ms  p99   227 ms  limit   51
+    10-20 min       rejected  52.0% (34.7-64.1)  work  72.0%  median    71 ms  p99   226 ms  limit   48
+    after 0-2 min   rejected  21.8% (0.5-51.4)  work  54.8%  median    71 ms  p99   227 ms  limit   41
+    after 2-5 min   rejected  14.9% (0.5-41.5)  work  59.6%  median    71 ms  p99   226 ms  limit   47
+  fed the mean, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  125
+    0-30 s          rejected  33.4% (32.9-33.8)  work  99.9%  median    89 ms  p99   252 ms  limit   81
+    30 s-2 min      rejected  33.5% (33.2-33.9)  work  99.9%  median    78 ms  p99   233 ms  limit   72
+    2-10 min        rejected  33.3% (33.1-33.5)  work 100.0%  median    82 ms  p99   238 ms  limit   75
+    10-20 min       rejected  33.4% (33.3-33.5)  work 100.0%  median    91 ms  p99   247 ms  limit   82
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    71 ms  p99   226 ms  limit  119
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   227 ms  limit  138
+  fed the minimum, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  33.4% (32.9-33.9)  work 100.0%  median    93 ms  p99   257 ms  limit   84
+    30 s-2 min      rejected  33.5% (33.2-33.7)  work 100.0%  median    86 ms  p99   242 ms  limit   78
+    2-10 min        rejected  33.3% (33.1-33.5)  work 100.0%  median   107 ms  p99   263 ms  limit   94
+    10-20 min       rejected  33.3% (33.2-33.5)  work 100.0%  median   183 ms  p99   349 ms  limit  152
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   230 ms  limit  199
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   227 ms  limit  199
+  fed the mean, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  33.3% (32.9-33.8)  work 100.0%  median   127 ms  p99   284 ms  limit  111
+    30 s-2 min      rejected  33.3% (33.1-33.8)  work 100.0%  median   134 ms  p99   290 ms  limit  116
+    2-10 min        rejected  33.2% (33.0-33.4)  work 100.0%  median   216 ms  p99   375 ms  limit  176
+    10-20 min       rejected  33.4% (33.2-33.5)  work 100.0%  median   239 ms  p99   395 ms  limit  200
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   229 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   227 ms  limit  200
+  fed the minimum, tolerance 1.0, cap 1000
+    before          rejected   3.6% (0.0-17.7)  work  67.5%  median    71 ms  p99   226 ms  limit   79
+    0-30 s          rejected  45.6% (33.0-78.1)  work  81.7%  median    74 ms  p99   232 ms  limit   56
+    30 s-2 min      rejected  50.7% (33.8-77.9)  work  74.1%  median    71 ms  p99   227 ms  limit   49
+    2-10 min        rejected  48.5% (33.4-66.9)  work  77.2%  median    72 ms  p99   227 ms  limit   51
+    10-20 min       rejected  52.0% (34.7-64.1)  work  72.0%  median    71 ms  p99   226 ms  limit   48
+    after 0-2 min   rejected  21.8% (0.5-51.4)  work  54.8%  median    71 ms  p99   227 ms  limit   41
+    after 2-5 min   rejected  14.9% (0.5-41.5)  work  59.6%  median    71 ms  p99   226 ms  limit   47
+  fed the mean, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  125
+    0-30 s          rejected  33.4% (32.9-33.8)  work  99.9%  median    89 ms  p99   252 ms  limit   81
+    30 s-2 min      rejected  33.5% (33.2-33.9)  work  99.9%  median    78 ms  p99   233 ms  limit   72
+    2-10 min        rejected  33.3% (33.1-33.5)  work 100.0%  median    82 ms  p99   238 ms  limit   75
+    10-20 min       rejected  33.4% (33.3-33.5)  work 100.0%  median    91 ms  p99   247 ms  limit   82
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    71 ms  p99   226 ms  limit  119
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   227 ms  limit  138
+  fed the minimum, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  33.4% (32.9-33.9)  work 100.0%  median    93 ms  p99   257 ms  limit   84
+    30 s-2 min      rejected  33.5% (33.2-33.7)  work 100.0%  median    86 ms  p99   242 ms  limit   78
+    2-10 min        rejected  33.3% (33.1-33.5)  work 100.0%  median   107 ms  p99   263 ms  limit   94
+    10-20 min       rejected  33.3% (33.2-33.5)  work 100.0%  median   183 ms  p99   351 ms  limit  153
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   231 ms  limit  211
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   227 ms  limit  211
+  fed the mean, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  33.3% (32.9-33.8)  work 100.0%  median   127 ms  p99   284 ms  limit  111
+    30 s-2 min      rejected  33.3% (33.1-33.8)  work 100.0%  median   134 ms  p99   290 ms  limit  116
+    2-10 min        rejected  33.2% (33.0-33.4)  work 100.0%  median   232 ms  p99   419 ms  limit  191
+    10-20 min       rejected  33.3% (33.2-33.5)  work 100.0%  median   550 ms  p99   874 ms  limit  452
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.5%  median    72 ms  p99   474 ms  limit  670
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   227 ms  limit  670
+lognormal sigma 1.00, unloaded median 49 ms
+  fed the minimum, tolerance 1.0, cap 200
+    before          rejected  55.2% (50.5-57.7)  work  31.4%  median    49 ms  p99   499 ms  limit   21
+    0-30 s          rejected  79.2% (78.5-80.0)  work  31.2%  median    48 ms  p99   500 ms  limit   20
+    30 s-2 min      rejected  79.0% (77.2-79.3)  work  31.6%  median    49 ms  p99   497 ms  limit   20
+    2-10 min        rejected  79.2% (78.9-79.4)  work  31.3%  median    49 ms  p99   498 ms  limit   20
+    10-20 min       rejected  79.2% (78.9-79.4)  work  31.3%  median    49 ms  p99   497 ms  limit   20
+    after 0-2 min   rejected  56.5% (55.0-57.2)  work  30.4%  median    49 ms  p99   496 ms  limit   20
+    after 2-5 min   rejected  56.6% (55.9-57.3)  work  30.5%  median    49 ms  p99   500 ms  limit   20
+  fed the mean, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  106
+    0-30 s          rejected  33.5% (32.6-34.7)  work  99.9%  median    65 ms  p99   520 ms  limit   78
+    30 s-2 min      rejected  33.7% (33.2-34.3)  work  99.8%  median    55 ms  p99   505 ms  limit   71
+    2-10 min        rejected  33.4% (33.1-33.8)  work 100.0%  median    59 ms  p99   508 ms  limit   74
+    10-20 min       rejected  33.4% (33.3-33.6)  work 100.0%  median    68 ms  p99   516 ms  limit   81
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    48 ms  p99   495 ms  limit  117
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   499 ms  limit  137
+  fed the minimum, tolerance 1.5, cap 200
+    before          rejected   4.4% (0.0-31.9)  work  67.0%  median    48 ms  p99   498 ms  limit   73
+    0-30 s          rejected  46.1% (32.5-59.1)  work  80.8%  median    50 ms  p99   502 ms  limit   54
+    30 s-2 min      rejected  40.1% (34.3-55.8)  work  90.2%  median    49 ms  p99   501 ms  limit   60
+    2-10 min        rejected  52.4% (35.5-69.3)  work  71.4%  median    49 ms  p99   498 ms  limit   47
+    10-20 min       rejected  51.1% (41.5-65.5)  work  73.4%  median    49 ms  p99   497 ms  limit   48
+    after 0-2 min   rejected  17.0% (0.0-42.6)  work  58.2%  median    48 ms  p99   496 ms  limit   49
+    after 2-5 min   rejected  23.0% (0.0-53.7)  work  54.0%  median    49 ms  p99   498 ms  limit   48
+  fed the mean, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  131
+    0-30 s          rejected  33.1% (31.9-34.1)  work 100.0%  median   106 ms  p99   553 ms  limit  111
+    30 s-2 min      rejected  33.4% (32.7-34.0)  work 100.0%  median   110 ms  p99   559 ms  limit  114
+    2-10 min        rejected  33.4% (33.1-33.6)  work 100.0%  median   193 ms  p99   636 ms  limit  173
+    10-20 min       rejected  33.4% (33.2-33.6)  work 100.0%  median   219 ms  p99   665 ms  limit  200
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   496 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.1%  median    49 ms  p99   499 ms  limit  200
+  fed the minimum, tolerance 1.0, cap 1000
+    before          rejected  55.2% (50.5-57.7)  work  31.4%  median    49 ms  p99   499 ms  limit   21
+    0-30 s          rejected  79.2% (78.5-80.0)  work  31.2%  median    48 ms  p99   500 ms  limit   20
+    30 s-2 min      rejected  79.0% (77.2-79.3)  work  31.6%  median    49 ms  p99   497 ms  limit   20
+    2-10 min        rejected  79.2% (78.9-79.4)  work  31.3%  median    49 ms  p99   498 ms  limit   20
+    10-20 min       rejected  79.2% (78.9-79.4)  work  31.3%  median    49 ms  p99   497 ms  limit   20
+    after 0-2 min   rejected  56.5% (55.0-57.2)  work  30.4%  median    49 ms  p99   496 ms  limit   20
+    after 2-5 min   rejected  56.6% (55.9-57.3)  work  30.5%  median    49 ms  p99   500 ms  limit   20
+  fed the mean, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  106
+    0-30 s          rejected  33.5% (32.6-34.7)  work  99.9%  median    65 ms  p99   520 ms  limit   78
+    30 s-2 min      rejected  33.7% (33.2-34.3)  work  99.8%  median    55 ms  p99   505 ms  limit   71
+    2-10 min        rejected  33.4% (33.1-33.8)  work 100.0%  median    59 ms  p99   508 ms  limit   74
+    10-20 min       rejected  33.4% (33.3-33.6)  work 100.0%  median    68 ms  p99   516 ms  limit   81
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  69.9%  median    48 ms  p99   495 ms  limit  117
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   499 ms  limit  137
+  fed the minimum, tolerance 1.5, cap 1000
+    before          rejected   4.4% (0.0-31.9)  work  67.0%  median    48 ms  p99   498 ms  limit   73
+    0-30 s          rejected  46.1% (32.5-59.1)  work  80.8%  median    50 ms  p99   502 ms  limit   54
+    30 s-2 min      rejected  40.1% (34.3-55.8)  work  90.2%  median    49 ms  p99   501 ms  limit   60
+    2-10 min        rejected  52.4% (35.5-69.3)  work  71.4%  median    49 ms  p99   498 ms  limit   47
+    10-20 min       rejected  51.1% (41.5-65.5)  work  73.4%  median    49 ms  p99   497 ms  limit   48
+    after 0-2 min   rejected  17.0% (0.0-42.6)  work  58.2%  median    48 ms  p99   496 ms  limit   49
+    after 2-5 min   rejected  23.0% (0.0-53.7)  work  54.0%  median    49 ms  p99   498 ms  limit   48
+  fed the mean, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  131
+    0-30 s          rejected  33.1% (31.9-34.1)  work 100.0%  median   106 ms  p99   553 ms  limit  111
+    30 s-2 min      rejected  33.4% (32.7-34.0)  work 100.0%  median   110 ms  p99   559 ms  limit  114
+    2-10 min        rejected  33.4% (33.1-33.6)  work 100.0%  median   208 ms  p99   654 ms  limit  184
+    10-20 min       rejected  33.3% (33.2-33.5)  work 100.0%  median   490 ms  p99   975 ms  limit  407
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.4%  median    50 ms  p99   611 ms  limit  589
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.1%  median    49 ms  p99   499 ms  limit  589
+== overload by losing half the workers, 20 min; mean of 10 seeds (range of rejected)
+lognormal sigma 0.25, unloaded median 78 ms
+  fed the minimum, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  122
+    0-30 s          rejected  28.7% (27.8-29.6)  work  99.9%  median   113 ms  p99   329 ms  limit   58
+    30 s-2 min      rejected  28.8% (28.3-29.5)  work  99.9%  median    93 ms  p99   155 ms  limit   40
+    2-10 min        rejected  28.6% (28.3-28.9)  work 100.0%  median    98 ms  p99   161 ms  limit   42
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   107 ms  p99   170 ms  limit   46
+    after 0-2 min   rejected   0.4% (0.2-0.6)  work  69.7%  median    78 ms  p99   139 ms  limit   94
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  135
+  fed the mean, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  129
+    0-30 s          rejected  28.7% (28.1-29.5)  work 100.0%  median   117 ms  p99   332 ms  limit   60
+    30 s-2 min      rejected  28.7% (28.3-29.2)  work  99.9%  median    94 ms  p99   157 ms  limit   41
+    2-10 min        rejected  28.6% (28.4-28.8)  work 100.0%  median   103 ms  p99   167 ms  limit   44
+    10-20 min       rejected  28.5% (28.3-28.8)  work 100.0%  median   120 ms  p99   184 ms  limit   51
+    after 0-2 min   rejected   0.1% (0.0-0.1)  work  69.9%  median    78 ms  p99   139 ms  limit   99
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  136
+  fed the minimum, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  28.7% (28.0-29.4)  work 100.0%  median   134 ms  p99   353 ms  limit   66
+    30 s-2 min      rejected  28.7% (28.2-29.1)  work 100.0%  median   124 ms  p99   187 ms  limit   52
+    2-10 min        rejected  28.6% (28.3-28.8)  work 100.0%  median   181 ms  p99   278 ms  limit   76
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   387 ms  p99   538 ms  limit  158
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   143 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  200
+  fed the mean, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  28.6% (27.9-29.3)  work 100.0%  median   155 ms  p99   353 ms  limit   73
+    30 s-2 min      rejected  28.6% (28.2-29.1)  work 100.0%  median   152 ms  p99   216 ms  limit   64
+    2-10 min        rejected  28.5% (28.3-28.8)  work 100.0%  median   257 ms  p99   407 ms  limit  108
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   486 ms  p99   554 ms  limit  195
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   143 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  200
+  fed the minimum, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  122
+    0-30 s          rejected  28.7% (27.8-29.6)  work  99.9%  median   113 ms  p99   329 ms  limit   58
+    30 s-2 min      rejected  28.8% (28.3-29.5)  work  99.9%  median    93 ms  p99   155 ms  limit   40
+    2-10 min        rejected  28.6% (28.3-28.9)  work 100.0%  median    98 ms  p99   161 ms  limit   42
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   107 ms  p99   170 ms  limit   46
+    after 0-2 min   rejected   0.4% (0.2-0.6)  work  69.7%  median    78 ms  p99   139 ms  limit   94
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  135
+  fed the mean, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  129
+    0-30 s          rejected  28.7% (28.1-29.5)  work 100.0%  median   117 ms  p99   332 ms  limit   60
+    30 s-2 min      rejected  28.7% (28.3-29.2)  work  99.9%  median    94 ms  p99   157 ms  limit   41
+    2-10 min        rejected  28.6% (28.4-28.8)  work 100.0%  median   103 ms  p99   167 ms  limit   44
+    10-20 min       rejected  28.5% (28.3-28.8)  work 100.0%  median   120 ms  p99   184 ms  limit   51
+    after 0-2 min   rejected   0.1% (0.0-0.1)  work  69.9%  median    78 ms  p99   139 ms  limit   99
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  136
+  fed the minimum, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  28.7% (28.0-29.4)  work 100.0%  median   134 ms  p99   353 ms  limit   66
+    30 s-2 min      rejected  28.7% (28.2-29.1)  work 100.0%  median   124 ms  p99   187 ms  limit   52
+    2-10 min        rejected  28.6% (28.3-28.8)  work 100.0%  median   181 ms  p99   278 ms  limit   76
+    10-20 min       rejected  28.4% (28.3-28.6)  work 100.0%  median   387 ms  p99   616 ms  limit  162
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   146 ms  limit  247
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  247
+  fed the mean, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    78 ms  p99   139 ms  limit  132
+    0-30 s          rejected  28.6% (27.9-29.3)  work 100.0%  median   155 ms  p99   353 ms  limit   73
+    30 s-2 min      rejected  28.6% (28.2-29.1)  work 100.0%  median   152 ms  p99   216 ms  limit   64
+    2-10 min        rejected  28.5% (28.3-28.8)  work 100.0%  median   257 ms  p99   407 ms  limit  108
+    10-20 min       rejected  28.4% (28.3-28.6)  work 100.0%  median   643 ms  p99  1043 ms  limit  269
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.3%  median    78 ms  p99   179 ms  limit  422
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    78 ms  p99   139 ms  limit  422
+lognormal sigma 0.50, unloaded median 71 ms
+  fed the minimum, tolerance 1.0, cap 200
+    before          rejected   3.6% (0.0-17.7)  work  67.5%  median    71 ms  p99   226 ms  limit   79
+    0-30 s          rejected  33.0% (28.9-53.7)  work  93.8%  median    86 ms  p99   265 ms  limit   39
+    30 s-2 min      rejected  33.8% (28.4-55.6)  work  92.8%  median    74 ms  p99   229 ms  limit   33
+    2-10 min        rejected  31.9% (29.0-39.7)  work  95.4%  median    75 ms  p99   230 ms  limit   34
+    10-20 min       rejected  30.0% (28.9-34.2)  work  98.0%  median    77 ms  p99   233 ms  limit   36
+    after 0-2 min   rejected   6.7% (1.7-22.3)  work  65.3%  median    71 ms  p99   224 ms  limit   63
+    after 2-5 min   rejected   6.0% (0.0-21.5)  work  65.8%  median    71 ms  p99   225 ms  limit   76
+  fed the mean, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  125
+    0-30 s          rejected  28.7% (28.2-29.4)  work 100.0%  median   117 ms  p99   357 ms  limit   59
+    30 s-2 min      rejected  28.9% (28.3-29.4)  work  99.9%  median    87 ms  p99   243 ms  limit   40
+    2-10 min        rejected  28.6% (28.3-28.9)  work 100.0%  median    96 ms  p99   252 ms  limit   44
+    10-20 min       rejected  28.6% (28.3-28.8)  work 100.0%  median   113 ms  p99   269 ms  limit   51
+    after 0-2 min   rejected   0.1% (0.0-0.1)  work  69.9%  median    71 ms  p99   226 ms  limit   99
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   225 ms  limit  136
+  fed the minimum, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  28.7% (28.2-29.5)  work 100.0%  median   123 ms  p99   384 ms  limit   62
+    30 s-2 min      rejected  28.7% (28.2-29.2)  work 100.0%  median    97 ms  p99   253 ms  limit   45
+    2-10 min        rejected  28.6% (28.3-29.0)  work 100.0%  median   128 ms  p99   286 ms  limit   56
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   238 ms  p99   425 ms  limit  100
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  143
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   225 ms  limit  145
+  fed the mean, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  28.7% (27.9-29.5)  work 100.0%  median   155 ms  p99   386 ms  limit   73
+    30 s-2 min      rejected  28.7% (28.3-29.5)  work 100.0%  median   146 ms  p99   302 ms  limit   64
+    2-10 min        rejected  28.5% (28.3-28.8)  work 100.0%  median   257 ms  p99   456 ms  limit  107
+    10-20 min       rejected  28.5% (28.3-28.8)  work 100.0%  median   478 ms  p99   637 ms  limit  194
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.1%  median    71 ms  p99   229 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   225 ms  limit  200
+  fed the minimum, tolerance 1.0, cap 1000
+    before          rejected   3.6% (0.0-17.7)  work  67.5%  median    71 ms  p99   226 ms  limit   79
+    0-30 s          rejected  33.0% (28.9-53.7)  work  93.8%  median    86 ms  p99   265 ms  limit   39
+    30 s-2 min      rejected  33.8% (28.4-55.6)  work  92.8%  median    74 ms  p99   229 ms  limit   33
+    2-10 min        rejected  31.9% (29.0-39.7)  work  95.4%  median    75 ms  p99   230 ms  limit   34
+    10-20 min       rejected  30.0% (28.9-34.2)  work  98.0%  median    77 ms  p99   233 ms  limit   36
+    after 0-2 min   rejected   6.7% (1.7-22.3)  work  65.3%  median    71 ms  p99   224 ms  limit   63
+    after 2-5 min   rejected   6.0% (0.0-21.5)  work  65.8%  median    71 ms  p99   225 ms  limit   76
+  fed the mean, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  125
+    0-30 s          rejected  28.7% (28.2-29.4)  work 100.0%  median   117 ms  p99   357 ms  limit   59
+    30 s-2 min      rejected  28.9% (28.3-29.4)  work  99.9%  median    87 ms  p99   243 ms  limit   40
+    2-10 min        rejected  28.6% (28.3-28.9)  work 100.0%  median    96 ms  p99   252 ms  limit   44
+    10-20 min       rejected  28.6% (28.3-28.8)  work 100.0%  median   113 ms  p99   269 ms  limit   51
+    after 0-2 min   rejected   0.1% (0.0-0.1)  work  69.9%  median    71 ms  p99   226 ms  limit   99
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   225 ms  limit  136
+  fed the minimum, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  28.7% (28.2-29.5)  work 100.0%  median   123 ms  p99   384 ms  limit   62
+    30 s-2 min      rejected  28.7% (28.2-29.2)  work 100.0%  median    97 ms  p99   253 ms  limit   45
+    2-10 min        rejected  28.6% (28.3-29.0)  work 100.0%  median   128 ms  p99   286 ms  limit   56
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   238 ms  p99   425 ms  limit  100
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  143
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   225 ms  limit  145
+  fed the mean, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   226 ms  limit  132
+    0-30 s          rejected  28.7% (27.9-29.5)  work 100.0%  median   155 ms  p99   386 ms  limit   73
+    30 s-2 min      rejected  28.7% (28.3-29.5)  work 100.0%  median   146 ms  p99   302 ms  limit   64
+    2-10 min        rejected  28.5% (28.3-28.8)  work 100.0%  median   257 ms  p99   456 ms  limit  107
+    10-20 min       rejected  28.5% (28.3-28.7)  work 100.0%  median   629 ms  p99  1033 ms  limit  262
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.3%  median    71 ms  p99   267 ms  limit  405
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    71 ms  p99   225 ms  limit  405
+lognormal sigma 1.00, unloaded median 49 ms
+  fed the minimum, tolerance 1.0, cap 200
+    before          rejected  55.2% (50.5-57.7)  work  31.4%  median    49 ms  p99   499 ms  limit   21
+    0-30 s          rejected  56.3% (51.7-57.5)  work  61.5%  median    48 ms  p99   510 ms  limit   20
+    30 s-2 min      rejected  55.7% (52.4-57.8)  work  62.2%  median    49 ms  p99   496 ms  limit   21
+    2-10 min        rejected  56.1% (53.6-56.9)  work  61.5%  median    49 ms  p99   496 ms  limit   20
+    10-20 min       rejected  56.3% (54.9-56.9)  work  61.2%  median    49 ms  p99   497 ms  limit   20
+    after 0-2 min   rejected  56.1% (54.0-57.1)  work  30.7%  median    48 ms  p99   498 ms  limit   20
+    after 2-5 min   rejected  56.6% (55.6-57.2)  work  30.4%  median    49 ms  p99   497 ms  limit   20
+  fed the mean, tolerance 1.0, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  106
+    0-30 s          rejected  28.5% (27.3-29.9)  work  99.8%  median    96 ms  p99   547 ms  limit   54
+    30 s-2 min      rejected  28.9% (27.9-30.1)  work  99.7%  median    64 ms  p99   511 ms  limit   40
+    2-10 min        rejected  28.7% (28.3-29.0)  work  99.9%  median    73 ms  p99   523 ms  limit   44
+    10-20 min       rejected  28.5% (28.1-29.0)  work 100.0%  median    90 ms  p99   538 ms  limit   50
+    after 0-2 min   rejected   0.1% (0.0-0.3)  work  69.9%  median    49 ms  p99   496 ms  limit   98
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   494 ms  limit  135
+  fed the minimum, tolerance 1.5, cap 200
+    before          rejected   4.4% (0.0-31.9)  work  67.0%  median    48 ms  p99   498 ms  limit   73
+    0-30 s          rejected  31.0% (26.6-34.0)  work  96.7%  median    62 ms  p99   513 ms  limit   38
+    30 s-2 min      rejected  32.6% (28.7-38.0)  work  94.6%  median    52 ms  p99   500 ms  limit   33
+    2-10 min        rejected  30.8% (29.6-33.2)  work  97.0%  median    53 ms  p99   503 ms  limit   34
+    10-20 min       rejected  30.6% (29.5-32.2)  work  97.1%  median    52 ms  p99   501 ms  limit   34
+    after 0-2 min   rejected   7.2% (2.2-37.6)  work  64.7%  median    48 ms  p99   491 ms  limit   59
+    after 2-5 min   rejected   3.3% (0.0-8.0)  work  67.8%  median    49 ms  p99   495 ms  limit   63
+  fed the mean, tolerance 1.5, cap 200
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  131
+    0-30 s          rejected  28.7% (27.7-30.3)  work 100.0%  median   140 ms  p99   610 ms  limit   73
+    30 s-2 min      rejected  28.8% (28.0-29.5)  work 100.0%  median   124 ms  p99   569 ms  limit   63
+    2-10 min        rejected  28.6% (28.2-29.1)  work 100.0%  median   233 ms  p99   683 ms  limit  103
+    10-20 min       rejected  28.5% (28.3-28.8)  work 100.0%  median   453 ms  p99   895 ms  limit  190
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   496 ms  limit  200
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   494 ms  limit  200
+  fed the minimum, tolerance 1.0, cap 1000
+    before          rejected  55.2% (50.5-57.7)  work  31.4%  median    49 ms  p99   499 ms  limit   21
+    0-30 s          rejected  56.3% (51.7-57.5)  work  61.5%  median    48 ms  p99   510 ms  limit   20
+    30 s-2 min      rejected  55.7% (52.4-57.8)  work  62.2%  median    49 ms  p99   496 ms  limit   21
+    2-10 min        rejected  56.1% (53.6-56.9)  work  61.5%  median    49 ms  p99   496 ms  limit   20
+    10-20 min       rejected  56.3% (54.9-56.9)  work  61.2%  median    49 ms  p99   497 ms  limit   20
+    after 0-2 min   rejected  56.1% (54.0-57.1)  work  30.7%  median    48 ms  p99   498 ms  limit   20
+    after 2-5 min   rejected  56.6% (55.6-57.2)  work  30.4%  median    49 ms  p99   497 ms  limit   20
+  fed the mean, tolerance 1.0, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  106
+    0-30 s          rejected  28.5% (27.3-29.9)  work  99.8%  median    96 ms  p99   547 ms  limit   54
+    30 s-2 min      rejected  28.9% (27.9-30.1)  work  99.7%  median    64 ms  p99   511 ms  limit   40
+    2-10 min        rejected  28.7% (28.3-29.0)  work  99.9%  median    73 ms  p99   523 ms  limit   44
+    10-20 min       rejected  28.5% (28.1-29.0)  work 100.0%  median    90 ms  p99   538 ms  limit   50
+    after 0-2 min   rejected   0.1% (0.0-0.3)  work  69.9%  median    49 ms  p99   496 ms  limit   98
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   494 ms  limit  135
+  fed the minimum, tolerance 1.5, cap 1000
+    before          rejected   4.4% (0.0-31.9)  work  67.0%  median    48 ms  p99   498 ms  limit   73
+    0-30 s          rejected  31.0% (26.6-34.0)  work  96.7%  median    62 ms  p99   513 ms  limit   38
+    30 s-2 min      rejected  32.6% (28.7-38.0)  work  94.6%  median    52 ms  p99   500 ms  limit   33
+    2-10 min        rejected  30.8% (29.6-33.2)  work  97.0%  median    53 ms  p99   503 ms  limit   34
+    10-20 min       rejected  30.6% (29.5-32.2)  work  97.1%  median    52 ms  p99   501 ms  limit   34
+    after 0-2 min   rejected   7.2% (2.2-37.6)  work  64.7%  median    48 ms  p99   491 ms  limit   59
+    after 2-5 min   rejected   3.3% (0.0-8.0)  work  67.8%  median    49 ms  p99   495 ms  limit   63
+  fed the mean, tolerance 1.5, cap 1000
+    before          rejected   0.0% (0.0-0.0)  work  70.1%  median    48 ms  p99   498 ms  limit  131
+    0-30 s          rejected  28.7% (27.7-30.3)  work 100.0%  median   140 ms  p99   610 ms  limit   73
+    30 s-2 min      rejected  28.8% (28.0-29.5)  work 100.0%  median   124 ms  p99   569 ms  limit   63
+    2-10 min        rejected  28.6% (28.2-29.1)  work 100.0%  median   233 ms  p99   683 ms  limit  103
+    10-20 min       rejected  28.5% (28.2-28.8)  work 100.0%  median   559 ms  p99  1073 ms  limit  234
+    after 0-2 min   rejected   0.0% (0.0-0.0)  work  70.2%  median    49 ms  p99   499 ms  limit  346
+    after 2-5 min   rejected   0.0% (0.0-0.0)  work  70.0%  median    49 ms  p99   494 ms  limit  346

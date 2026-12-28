@@ -1,6 +1,6 @@
 # Does the window mean still protect the server when the overload is real?
 
-`../papersim` shows that a Gradient2 limiter fed the window mean avoids false rejections. This checks the other side: 30 minutes at 70% load, 60 minutes of overload, 30 minutes at 70% again. Same simulator, same library code, 10 seeds. A simulation, not a real server.
+`../papersim` shows that a Gradient2 limiter fed the window mean avoids false rejections. This checks the other side: 30 minutes at 70% load, 60 minutes of overload, 30 minutes at 70% again. Same simulator, same library code, 10 seeds. A simulation. [A shorter version on a real server](../paperoverload-server) gave matching results.
 
 **At tolerance 1, yes.** Arrivals at 150% of capacity, lognormal service times:
 
