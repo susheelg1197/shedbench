@@ -1,0 +1,35 @@
+# The cloud settings for 500 slots, and a cold start of the new controller. Predictions: repro/envoy/second-machine/cloud/PREDICTIONS.md
+name: envoy-cloud
+on:
+  push:
+    branches: [envoy-cloud]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        group: [ali0, ali1, ali2, ali3, ali4, start]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - name: Take the trace built by the envoy-linux run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh run download 52399879291 -R ${{ github.repository }} -n trace -D repro/envoy && sha256sum repro/envoy/trace_ordered.json
+      - name: Run
+        working-directory: repro/envoy
+        run: |
+          G=${{ matrix.group }}
+          if [ $G = start ]; then cp trace_ordered.json ewma-real/; cd ewma-real; else cp configs/{arms,envoy}-$G.json .; fi
+          CGO_ENABLED=0 go build -o harness main.go
+          lscpu | grep -E "Model name|^CPU\(s\)"
+          ./run.sh $G
+          cat results-$G.txt; mkdir -p ${{ github.workspace }}/out; cp results-$G.txt ${{ github.workspace }}/out/; [ $G != start ] || cp scrape-start.raw ${{ github.workspace }}/out/
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}-${{ matrix.group }}", path: "out/*"}
