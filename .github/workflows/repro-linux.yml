@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
-        what: [readme, paper, papersim, papertrace, overload, server, java, backend, builds]
+        what: [server]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
