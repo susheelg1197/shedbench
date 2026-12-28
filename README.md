@@ -106,7 +106,10 @@ rejects traffic a healthy service could serve. With a hard latency floor, or lit
 effect. End to end, with the real `DefaultLimiter` at its defaults and 64 workers at 70% load, the
 reproducer still rejects 98 of 560 requests per second after 30 s (lognormal, sigma 0.5).
 
-The library's maintainer merged an opt-in fix ([#274](https://github.com/platinummonkey/go-concurrency-limits/pull/274)). Not yet checked: how the Java original wires Gradient2.
+The library's maintainer merged an opt-in fix ([#274](https://github.com/platinummonkey/go-concurrency-limits/pull/274)). The Java
+original does not have this problem: its limiters pass every single latency to the limit
+([AbstractLimiter](https://github.com/Netflix/concurrency-limits/blob/78a74b9878d38c4c048b0304ce12a162ab7b7222/concurrency-limits-core/src/main/java/com/netflix/concurrency/limits/limiter/AbstractLimiter.java)), and its
+[WindowedLimit](https://github.com/Netflix/concurrency-limits/blob/78a74b9878d38c4c048b0304ce12a162ab7b7222/concurrency-limits-core/src/main/java/com/netflix/concurrency/limits/limit/WindowedLimit.java) passes the window's average by default.
 
 ### 1b. Context from the larger-service runs (not defects)
 
