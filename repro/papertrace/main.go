@@ -335,12 +335,16 @@ func run(src source, useMean bool, load, tol float64) (mean, lo, hi, lim float64
 }
 
 func main() {
-	fs := load("repro/papertrace/data/alibaba2022_rt.csv")
+	path, title := "repro/papertrace/data/alibaba2022_rt.csv", "Alibaba 2022 trace, 30 minutes"
+	if p := os.Getenv("TRACE_CSV"); p != "" { // another trace in the same format, see azure/
+		path, title = p, "Trace "+p
+	}
+	fs := load(path)
 	total := 0
 	for _, f := range fs {
 		total += len(f.calls)
 	}
-	fmt.Printf("I. Alibaba 2022 trace, 30 minutes, %d RPC interfaces, %d calls. Window statistics, n=560 (1 ms readings spread over their bin)\n", len(fs), total)
+	fmt.Printf("I. %s, %d RPC interfaces, %d calls. Window statistics, n=560 (1 ms readings spread over their bin)\n", title, len(fs), total)
 	fmt.Printf("%-22s %7s %6s %8s %5s %5s %5s %6s %7s | %9s %10s | %9s %10s %6s\n", "interface", "calls", "zeros", "mean ms", "CV", "p0.1", "p50", "p99",
 		"med min", "CVmin iid", "CVmean iid", "CVmin ord", "CVmean ord", "blocks")
 	for _, f := range fs {

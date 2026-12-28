@@ -20,6 +20,9 @@ q = lambda v, p: sorted(x[2] for x in v)[int(p * len(v))]
 s1 = {k: v for k, v in rows.items() if len(v) >= 5000}
 s2 = {k: v for k, v in s1.items() if share(v)[0] > 0 and share(v)[1] <= .3}
 s3 = {k: v for k, v in s2.items() if q(v, .001) >= 10}
+with open("all_passing.csv", "w") as f:  # every function that passes, in papertrace's format: timestamp_ms,service,interface,rt_ms
+    for k in sorted(s3):
+        for x in sorted(s3[k]): print(f"{x[0]*1000:.3f},{k.replace('/', ',')},{x[2]:.3f}", file=f)
 take = sorted(s3)[:8]
 with open("selection.txt", "w") as f:
     print("calls", sum(map(len, rows.values())), "functions", len(rows), "| after rule 1:", len(s1), "| after rule 2:", len(s2), "| after rule 3:", len(s3), "| taken:", len(take), file=f)
