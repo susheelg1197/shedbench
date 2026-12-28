@@ -1,0 +1,44 @@
+# Measured build (vLLM main 2b62252d with #66680 at 9766401f)
+main-chat-above-default-s0.json.gz 1943 steps all equal
+main-chat-above-default-s1.json.gz 1889 steps all equal
+main-chat-above-wm0.02-s0.json.gz 1973 steps all equal
+main-chat-above-wm0.02-s1.json.gz 2039 steps all equal
+main-chat-above-wm0.05-s0.json.gz 1991 steps all equal
+main-chat-above-wm0.05-s1.json.gz 2095 steps all equal
+main-chat-below-default-s0.json.gz 3090 steps all equal
+main-chat-below-default-s1.json.gz 2522 steps all equal
+main-chat-below-wm0.05-s0.json.gz 3083 steps all equal
+main-chat-below-wm0.05-s1.json.gz 2569 steps all equal
+main-chat-near-default-s0.json.gz 2606 steps all equal
+main-chat-near-default-s1.json.gz 1871 steps all equal
+main-chat-near-wm0.02-s0.json.gz 2588 steps all equal
+main-chat-near-wm0.02-s1.json.gz 2112 steps all equal
+main-chat-near-wm0.05-s0.json.gz 2605 steps all equal
+main-chat-near-wm0.05-s1.json.gz 2094 steps all equal
+16 of 16 runs equal
+
+# Release 0.36.0
+vllm from vllm-0.36.0/vllm
+main-chat-above-default-s0.json.gz 1943 steps all equal
+main-chat-above-default-s1.json.gz 1889 steps all equal
+main-chat-above-wm0.02-s0.json.gz 1973 steps all equal
+main-chat-above-wm0.02-s1.json.gz 2039 steps all equal
+main-chat-above-wm0.05-s0.json.gz 1991 steps all equal
+main-chat-above-wm0.05-s1.json.gz 2095 steps all equal
+main-chat-below-default-s0.json.gz 3090 steps all equal
+main-chat-below-default-s1.json.gz 2522 steps all equal
+main-chat-below-wm0.05-s0.json.gz 3083 steps all equal
+main-chat-below-wm0.05-s1.json.gz 2569 steps all equal
+main-chat-near-default-s0.json.gz 2606 steps all equal
+main-chat-near-default-s1.json.gz 1871 steps all equal
+main-chat-near-wm0.02-s0.json.gz 2588 steps all equal
+main-chat-near-wm0.02-s1.json.gz 2112 steps all equal
+main-chat-near-wm0.05-s0.json.gz 2605 steps all equal
+main-chat-near-wm0.05-s1.json.gz 2094 steps all equal
+16 of 16 runs equal
+
+# Control: traces replayed with the WRONG setting (must differ)
+vllm from vllm-0.36.0/vllm
+main-chat-above-default-s1.json.gz 2095 steps DIFFERS from step 263
+main-chat-above-wm0.02-s0.json.gz 1943 steps DIFFERS from step 655
+0 of 2 runs equal
