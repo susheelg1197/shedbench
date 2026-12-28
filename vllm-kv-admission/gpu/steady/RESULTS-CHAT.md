@@ -1,5 +1,5 @@
 # Steady arrivals on the GPU: chat half (December 28, 2026)
-33 runs on a free Tesla T4, predictions in PREDICTIONS.md published before the runs. The long-answer half is still running and is not judged here.
+33 runs on a free Tesla T4, predictions in PREDICTIONS.md published before the runs. The long-answer half is not finished and is not judged here.
 
 | Load | Setting | Tokens/s | Change in each run | 95% interval | Mean first token | Longest pause |
 |---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@
 
 ## Limits
 - One small model, one old card, one pool size, three runs per setting.
-- Two of the three request sets overlap in the trace: 82 of 267 requests at 1.4 and 16 of 201 at 1.0. We noticed this after the runs. Five extra runs with separate sets (extra/PLAN.md) are under way.
+- Two of the three request sets overlap in the trace: 82 of 267 requests at 1.4 and 16 of 201 at 1.0. We noticed this after the runs. Five extra runs with separate sets (extra/PLAN.md) are planned and not run yet.
 - `results/chat.jsonl` is the notebook's own results file. The 11 rows of seed 2 (marked `source`) were read from the notebook page because the download failed; they carry 9 significant digits.
 
 Rebuild the table: `python article_table.py results/chat.jsonl chat`
