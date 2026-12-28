@@ -24,3 +24,5 @@ Intervals use the three request sets as units, because repetitions of one set ar
 **What this cannot show.** The size on a GPU, and harm: on this CPU an extra step costs little, so traffic that is rarely stopped, such as code completion, would look harmless here whatever happens on a GPU. The replay counts 0 to 13 more steps in five queues of 512 code-like requests at 2%.
 
 **Consequences.** M1 or M2 fails: no default is proposed to vLLM on this evidence. M4 fails: nothing is judged before the cause is known. All hold: the proposal may name 2%, with these as CPU numbers, and still says that a GPU test with caching on and a GPU test of code-like traffic are open.
+
+**Added 2026-12-28 14:44, while the jobs run and before any result was read, after an independent review.** The default's time in a job is the mean of its two runs. If only M3 fails, the proposal names both values with their numbers and does not call 2% enough. A run that differs from the replay is reported as M4 failed. No probability was changed.

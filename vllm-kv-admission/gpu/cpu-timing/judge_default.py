@@ -1,5 +1,5 @@
 """Judge the test of a 2% default (DEFAULT-PLAN.md). usage: python judge_default.py ROWS.jsonl"""
-import json, statistics as st, sys
+import collections, json, statistics as st, sys
 S = ("default", "wm0.02", "default-again", "wm0.05")
 CASES = {w: [f"{w}-{d}" for d in range(3)] for w in ("chat", "long")}
 T95 = 4.303     # two-sided 95%, 2 degrees of freedom: the three request sets are the units, not the repetitions
@@ -13,8 +13,12 @@ def main(path):
         assert r["caching"], k
         C[k] = r
     want = [(c, str(n), s) for w in CASES for c in CASES[w] for n in range(4) for s in S]
+    if set(C) - set(want): raise SystemExit(f"rows that were not planned: {sorted(set(C) - set(want))}")
+    if len({(k[0], k[1], r["machine"]["name"]) for k, r in C.items()}) != len({k[:2] for k in C}): raise SystemExit("a job ran on two machines")
+    print("jobs per processor and set:", dict(sorted(collections.Counter((r["machine"]["name"], k[0]) for k, r in C.items() if k[2] == "default").items())))
     missing = [k for k in want if k not in C]
     wrong = [k for k in want if k in C and not (C[k]["replay_ok"] and C[k]["lengths_ok"] and C[k]["ledger_ok"])]
+    if any(not r["replay_ok"] for r in C.values()): print("M4 FAILED: a run differs from the replay")
     print(f"{len(want)} runs planned, {len(want) - len(missing)} there. Missing: {missing or 'none'}. Differ from the replay, or wrong lengths: {wrong or 'none'}")
     if missing or wrong:
         print("NOT JUDGED"); return None
