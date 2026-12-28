@@ -12,4 +12,4 @@ Same scheduler (vLLM PR #66680 at 9766401f19), rules, length mixes and 5 seeds a
 | Q7 watermark 0.05 leaves over 10% recomputation in a half-pool cell | 35% | Did not happen: 8.9% at most |
 
 New: even when the server is not overloaded (load 0.7), reserving the full max_tokens at 4x the typical length costs 17-44% of tokens per step. At that load the default recomputes about 1% or less, so there is almost nothing to save.
-Still open: seconds instead of steps (needs a GPU), real traces, prefix caching in this round.
+Open when this round was written: seconds instead of steps (since done: [RESULTS-GPU](RESULTS-GPU.md)), real traces (since done: [RESULTS-TRACE](RESULTS-TRACE.md)), prefix caching in this round.

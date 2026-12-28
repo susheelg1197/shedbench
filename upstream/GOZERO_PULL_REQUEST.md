@@ -82,7 +82,7 @@ Full program: see the reproducer linked above (60 lines, no dependencies beyond 
 
 ---
 
-# Draft issue to file first (NOT filed yet)
+# Text prepared before filing (the fix was then merged as #5938 on December 15, 2026)
 
 **Title:** rest: TimeoutHandler sends 200 when a handler sets another status and then calls Flush
 

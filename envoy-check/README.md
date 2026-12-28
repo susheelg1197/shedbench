@@ -30,7 +30,7 @@ Models: [defaultconfig](defaultconfig/main.go), [docsconfig](docsconfig/main.go)
 
 ## Prior reports
 Read: #14997, #18152, #47986, #47989, #49679 (long threads only in part). None of the text read describes the
-completion bias. Open work nearby: an absolute buffer (#49679) and a probe-free EWMA controller (#47989).
+completion bias. Open work nearby: an absolute buffer (#49679) and a probe-free EWMA controller (#47989, merged December 28, 2026).
 
 ## gRPC
 Code and issue searches found no latency-based adaptive concurrency limiter in the grpc organisation. Not a target.
