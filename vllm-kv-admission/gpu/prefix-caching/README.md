@@ -1,0 +1,22 @@
+# The same requests with prefix caching on
+
+All our GPU runs had prefix caching off. vLLM turns it on by default, so this replays the same requests both ways through vLLM's real scheduler (9766401f19) on a CPU. **Seconds are modelled**, with constants fitted to the GPU runs with caching off. They leave out the cost of looking up blocks. No GPU run with caching on has been made yet.
+
+**Result.** Stops hardly change, but a stopped request finds part of its blocks again, so there is less to save.
+
+| Modelled tokens/s against the default, mean of 3 | Caching off | Caching on |
+|---|---|---|
+| Burst, long answers: watermark 5% | +3.9% | +1.7% |
+| Burst, chat: watermark 5% | +6.1% | +1.4% |
+| Steady, long answers, 1.4 times capacity: watermark 5% | +5.5% | +2.9% |
+| Steady, chat, 1.4 times capacity: watermark 5% | +9.6% | +2.2% |
+| Burst, chat: full reservation, exact limit | +4.1% | -0.6% |
+| Steady, chat, 1.4 times capacity: full reservation, exact limit | +7.5% | +0.3% |
+
+The default's repeated work in the bursts falls from 35.0 to 21.0% (long) and from 17.0 to 6.0% (chat). On the GPU, with caching off, steady chat gained 15.1%, more than the 9.6% modelled here, so the model may be too low for that case.
+
+**Predictions** ([file](PREDICTIONS.md), written before each part): P1, P3, P4, P5, Q1, Q2 and Q3 held. P2 missed: on chat the default repeats 35% as much work as with caching off, not at least half.
+
+All tables: [bursts](table.md), [steady](steady_table.md). Run, from `vllm-kv-admission` after `run.sh`: `work/venv/bin/python gpu/prefix-caching/caching.py work/src OUT.json`. For steady traffic: `CACHING=1 STEADY=$PWD/gpu/steady work/venv/bin/python gpu/prefix-caching/steady_caching.py work/src $PWD OUT.json chat:above:default:0 ...`
+
+Limits: every prompt is different, so shared prompts are not covered; one pool of 32,768 tokens; synchronous scheduling.
