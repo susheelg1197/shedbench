@@ -187,6 +187,10 @@ Related work and positioning: [RELATED_WORK.md](RELATED_WORK.md). Old in-process
 
 A preprint describing the main result is in [paper/paper.pdf](paper/paper.pdf) (journal layout: [paper/paper_elsevier.pdf](paper/paper_elsevier.pdf)). The scripts under `repro/` regenerate every number in it.
 
+Checked on December 28, 2026 from a fresh copy on Linux, x86 and ARM: `repro/paper`, `repro/papersim`, `repro/paperoverload` and
+`repro/java-overload` print exactly the saved output. The real-server test in `repro/paperserver` needs `setup.sh` first; it was run for
+90 seconds there, not for the full 40 minutes.
+
 Two tests made after the preprint, not in it:
 
 - [Two of the 19 trace services contain 111 calls that look like timeouts](repro/papertrace-notimeout). They cause both
