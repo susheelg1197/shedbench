@@ -36,4 +36,5 @@ Every outside test found by searching GitHub on Dec 28, 2026 (issues, pull reque
 - People report gains more often than losses, so the 2 to 5% rows probably look better than the truth.
 - Most rows are one or two runs. Three of the eight rows at 2 to 5% are gains of 1 to 5%.
 - Models, cards and loads all differ; do not average the rows.
+- 2% was not tried on the #5760 load. Our [replay with modelled time](gpu/long-prompts/RESULTS.md) lost 3.6% at 10% and nothing at 2%.
 - We may have missed tests outside GitHub. Corrections are welcome as an issue here.
