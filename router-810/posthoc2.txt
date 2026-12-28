@@ -1,0 +1,28 @@
+
+2 routers, 0.5 s requests; no gauge: refused 9.9, unused 6.9
+  rfc    refused  exact minus 0.1 s late -2.3 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.3 (19 of 20 seeds lower)
+  rfc    unused   exact minus 0.1 s late +4.1 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.2 (5 of 20 seeds lower)
+  netmin refused  exact minus 0.1 s late -4.8 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.3 (19 of 20 seeds lower)
+  netmin unused   exact minus 0.1 s late -0.7 (18 of 20 seeds lower); 0.1 s late minus no gauge +0.2 (2 of 20 seeds lower)
+  exact count, netmin minus rfc: refused -2.5 (20 of 20 seeds lower) ; unused -4.7 (20 of 20 seeds lower)
+
+4 routers, 0.5 s requests; no gauge: refused 7.8, unused 4.2
+  rfc    refused  exact minus 0.1 s late -0.6 (18 of 20 seeds lower); 0.1 s late minus no gauge -0.0 (12 of 20 seeds lower)
+  rfc    unused   exact minus 0.1 s late +3.8 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.0 (7 of 20 seeds lower)
+  netmin refused  exact minus 0.1 s late -1.5 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.0 (13 of 20 seeds lower)
+  netmin unused   exact minus 0.1 s late +1.6 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.1 (5 of 20 seeds lower)
+  exact count, netmin minus rfc: refused -1.0 (20 of 20 seeds lower) ; unused -2.2 (20 of 20 seeds lower)
+
+2 routers, 4.0 s requests; no gauge: refused 6.5, unused 0.1
+  rfc    refused  exact minus 0.1 s late -2.0 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.4 (19 of 20 seeds lower)
+  rfc    unused   exact minus 0.1 s late +1.0 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.3 (0 of 20 seeds lower)
+  netmin refused  exact minus 0.1 s late -2.7 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.5 (20 of 20 seeds lower)
+  netmin unused   exact minus 0.1 s late +0.3 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.1 (0 of 20 seeds lower)
+  exact count, netmin minus rfc: refused -0.7 (17 of 20 seeds lower) ; unused -0.9 (20 of 20 seeds lower)
+
+4 routers, 4.0 s requests; no gauge: refused 6.8, unused 0.1
+  rfc    refused  exact minus 0.1 s late -1.1 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.3 (17 of 20 seeds lower)
+  rfc    unused   exact minus 0.1 s late +0.8 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.2 (0 of 20 seeds lower)
+  netmin refused  exact minus 0.1 s late -1.1 (20 of 20 seeds lower); 0.1 s late minus no gauge -0.3 (19 of 20 seeds lower)
+  netmin unused   exact minus 0.1 s late +0.4 (0 of 20 seeds lower); 0.1 s late minus no gauge +0.1 (0 of 20 seeds lower)
+  exact count, netmin minus rfc: refused +0.0 (9 of 20 seeds lower) ; unused -0.5 (20 of 20 seeds lower)
