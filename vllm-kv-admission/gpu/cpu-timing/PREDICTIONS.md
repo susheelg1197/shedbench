@@ -27,3 +27,13 @@ Written 2026-12-28 12:50, after starting a small trial on made-up requests and b
 - K1, K6 and K7 hold: the article may say that the replay was checked in a real engine with caching on and that the same method predicted timed seconds on a CPU server. The 1 to 5% for the T4 stays "modelled".
 - K3 fails: report it; the T4 result stands for the T4 only.
 - A run counts only if all answer lengths and token counts agree. Slow or broken machines are named, not hidden. A pair is dropped only for a crash or a wrong count, never for its time.
+
+**Note, 2026-12-28 13:11.** The same small trial on GitHub's x86 machine (AMD EPYC 7763) had not finished its first run after 15 minutes and was stopped; no numbers came from it.
+
+**Changed 2026-12-28 13:13, while the first 12 jobs were running and before any of their results was seen, after an independent review of the design.**
+- *Two more repetitions* (12 more jobs). In repetitions 0 and 1 the runs with caching on always came just before those with caching off, so a machine that slows down over time would tilt the comparison. Repetitions 2 and 3 start the same cycle at the other two places. Over the four, every setting runs once in every place. The verdicts use all four.
+- *judge.py*: K1 and K2 now count every planned run, so a run with a wrong count cannot drop out unseen. Missing runs are listed, and a verdict that lacks runs says "not judged". The time model is fitted with weights from the fitted, not the measured, step time; the old weights made it read low on noisy steps. A repeated run stops the judge. test_judge.py checks these on made-up runs.
+- *If a replay count differs*, K4 to K7 are not used until the cause is known.
+- *K6 is weaker than it looks.* For the 5% watermark the work with caching on and off is the same in five of the six sets, so half of its runs test repeatability only. The default's runs are reported apart, beside the simple guess "as slow as with caching off". K7 is reported beside the guesses "no gain" and "the same gain as with caching off".
+- *Wording.* The model is refitted for each job on its caching-off runs, step by step. The T4 model was fitted to whole-run totals. So if K6 and K7 hold, the article says "a three-cost model fitted on the same machine", not "the same method".
+- The probabilities were not changed.
