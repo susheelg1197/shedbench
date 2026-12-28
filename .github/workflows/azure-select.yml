@@ -18,4 +18,4 @@ jobs:
           find /tmp/a -type f | xargs ls -l; F=$(find /tmp/a -type f -size +1M | head -1); head -2 "$F"
           python3 select_azure.py "$F"; cp trace_azure.json ../trace.json; cp trace_azure.json ../trace_ordered.json
       - uses: actions/upload-artifact@v4
-        with: {name: trace-azure, retention-days: 30, path: "repro/envoy/second-trace/trace_azure.json\nrepro/envoy/second-trace/selection.txt"}
+        with: {name: trace-azure, retention-days: 30, path: "repro/envoy/second-trace/trace_azure.json\nrepro/envoy/second-trace/selection.txt\nrepro/envoy/second-trace/all_passing.csv"}
