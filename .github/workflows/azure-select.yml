@@ -1,0 +1,21 @@
+# Selects functions from Microsoft's public trace with the rule of repro/envoy/second-trace/select_azure.py
+name: azure-select
+on:
+  push:
+    branches: [azure-select]
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and select
+        working-directory: repro/envoy/second-trace
+        run: |
+          curl -sSfL -o /tmp/a.rar https://github.com/Azure/AzurePublicDataset/raw/master/data/AzureFunctionsInvocationTraceForTwoWeeksJan2021.rar
+          sha256sum /tmp/a.rar; mkdir /tmp/a; (command -v 7z && 7z x -o/tmp/a /tmp/a.rar >/dev/null) || { sudo apt-get update -qq; sudo apt-get install -y -qq unrar; unrar x -idq /tmp/a.rar /tmp/a/; }
+          find /tmp/a -type f | xargs ls -l; F=$(find /tmp/a -type f -size +1M | head -1); head -2 "$F"
+          python3 select_azure.py "$F"; cp trace_azure.json ../trace.json; cp trace_azure.json ../trace_ordered.json
+      - uses: actions/upload-artifact@v4
+        with: {name: trace-azure, retention-days: 30, path: "repro/envoy/second-trace/trace_azure.json\nrepro/envoy/second-trace/selection.txt"}
