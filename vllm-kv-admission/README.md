@@ -106,7 +106,7 @@ One deterministic run, added after the grid to be fair to the PR. Full table in 
 - Latency between tokens, and real waiting time in seconds.
 
 ## Reproduction
-`bash run.sh` in a fresh folder cloned, installed and reran everything on this Mac in about 7 minutes; tables.md, fixed.md and gate.log came out identical. On Linux only the set-up, the check and try_your_load.py were run. It needs git, uv and about 1 GB.
+`bash run.sh` in a fresh folder cloned, installed and reran everything on this Mac in about 7 minutes; tables.md, fixed.md and gate.log came out identical. On December 28, 2026, it also ran from a fresh copy on GitHub's 4-core Ubuntu 24.04 machines, x86 and ARM, in 19 and 9 minutes: tables.md and fixed.md came out identical and the check passed. The prefix-caching study (`gpu/prefix-caching/caching.py`) printed its published table on both. It needs git, uv and about 1 GB.
 
 ## Other limits
 - One pool size, one prompt mix, one load level (0.9) for steady arrivals. Synthetic lengths.
