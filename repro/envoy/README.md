@@ -18,7 +18,7 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 - `first-run/`: the first run over all 19 interfaces with the documentation example.
 - `build.py` rebuilds all eight tables of the paper from `results/` (checked byte for byte). The two figures were drawn from `results/sweep_check.txt` and the probe groups.
 
-- `second-machine/`: the order test on two other machines, x86 and ARM Linux: all six predictions held ([results](second-machine/RESULTS.md)); the documentation's example with only `request_count` raised to 500 refused 0.1% on average instead of 4.6 and 5.0% ([results](second-machine/docs-example/RESULTS.md)); repeats of the paper's single runs are under way. `ewma-real/`: Envoy's new probe-free controller in a real Envoy. Predictions are there, results follow.
+- `second-machine/`: the order test on two other machines, x86 and ARM Linux: all six predictions held ([results](second-machine/RESULTS.md)); the documentation's example with only `request_count` raised to 500 refused 0.1% on average instead of 4.6 and 5.0% ([results](second-machine/docs-example/RESULTS.md)); the cloud guide's settings for 500 workers gave the same losses ([results](second-machine/cloud/RESULTS.md)); repeats of the paper's other single runs are under way. `ewma-real/`: Envoy's new probe-free controller in a real Envoy. Predictions are there, results follow.
 
 ## Predictions
 `results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
