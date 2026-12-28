@@ -14,3 +14,8 @@ envoy-check/**/harness.bak
 envoy-check/realcc/deps/
 envoy-check/**/*.o
 envoy-check/**/*.raw
+repro/envoy/models-work/
+repro/envoy/trace.json
+repro/envoy/trace_ordered.json
+repro/envoy/harness
+repro/envoy/tab_*.tex

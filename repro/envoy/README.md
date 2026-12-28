@@ -22,7 +22,7 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 `results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
 
 ## Models
-`probe_cost.py` (traffic lost to a small probe), `formula.py` and `sweep_check.py` (biased baseline), `ali_drain.py` (probe length with calls already running), `notail.py` (interfaces B and C without the calls of 30 s), `window_sim.py`, `per_window.py`, `collapse.py`.
+`./models.sh` runs all eleven scripts and compares them with the saved output (needs `trace.json`, about half a minute; 11 of 11 the same on December 28). One by one: `probe_cost.py` (traffic lost to a small probe), `formula.py` and `sweep_check.py` (biased baseline), `ali_drain.py` (probe length with calls already running), `notail.py` (interfaces B and C without the calls of 30 s), `window_sim.py`, `per_window.py`, `collapse.py`.
 
 ## Known limits
 One machine, one Envoy version, Poisson arrivals, response times rescaled to a mean of 80 ms. Interfaces B and C (MS_15600) contain calls of 30.0-30.1 s that look like timeouts.

@@ -1,0 +1,49 @@
+# The order test of repro/envoy on x86 and ARM Linux. Predictions: repro/envoy/second-machine/PREDICTIONS.md
+name: envoy-linux
+on:
+  push:
+    branches: [envoy-linux]
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the calls of the 19 interfaces and build the input
+        working-directory: repro/papertrace
+        run: |
+          mkdir -p data
+          base=https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2022MicroservicesTraces/CallGraph
+          one() { curl -sSL --fail --retry 5 "$base/CallGraph_$1.tar.gz" | tar -xzO | awk -F, 'NR==FNR{k[$1","$2]=1;next} $5=="rpc" && (($9","$8) in k) && !seen[$0]++ {print $1","$9","$8","$11}' interfaces.txt - > data/p$1; }
+          for i in 0 1 2 3 4 5 6 7 8 9; do one $i & done; wait
+          cat data/p? > data/alibaba2022_rt.csv; wc -l data/alibaba2022_rt.csv
+          cd ../envoy && python3 make_trace.py && sha256sum trace.json trace_ordered.json && ./models.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: trace, path: repro/envoy/trace*.json, retention-days: 1}
+  order:
+    needs: trace
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        group: [order0, order1, order2, order3, order4]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/download-artifact@v4
+        with: {name: trace, path: repro/envoy}
+      - name: Run
+        working-directory: repro/envoy
+        run: |
+          CGO_ENABLED=0 go build -o harness main.go
+          cp configs/arms-${{ matrix.group }}.json configs/envoy-${{ matrix.group }}.json .
+          lscpu | grep -E "Model name|^CPU\(s\)"; uptime
+          ./run.sh ${{ matrix.group }}
+          cat results-${{ matrix.group }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}-${{ matrix.group }}", path: "repro/envoy/results-*.txt"}
