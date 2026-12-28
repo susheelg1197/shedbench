@@ -9,7 +9,7 @@ vLLM starts a request before it knows how long the answer will be. If memory run
 | Steady arrivals, chat, 0.85 of capacity ([results](gpu/steady/RESULTS-CHAT.md)) | 5%: no measurable change | no measurable change | not run |
 | Steady arrivals, chat, 1.4 times capacity | 2%: +15.4% (95% interval 3.2 to 27.7%) | +13.5% (-1.2 to 28.2%) | not run |
 
-**These runs had prefix caching off, and vLLM turns it on by default.** Replayed on a CPU with caching on, with modelled seconds, the 5% watermark gains 1.4 to 2.9% where it gained 3.9 to 9.6% with caching off, and full reservation no longer beats the default on chat ([details](gpu/prefix-caching/README.md)).
+**These runs had prefix caching off, and vLLM turns it on by default.** Replayed on a CPU with caching on, with modelled seconds, the 5% watermark gains 1.4 to 2.9% where it gained 3.9 to 9.6% with caching off (1.5 to 4.9% if the time model is [matched to the GPU](gpu/prefix-caching/SENSITIVITY.md)), and full reservation no longer beats the default on chat ([details](gpu/prefix-caching/README.md)).
 
 Counting scheduler steps instead of seconds gives a different, wrong order. More CPU rounds: [RESULTS-2](RESULTS-2.md), [request limits](RESULTS-CAP.md), [public traces](RESULTS-TRACE.md). Steady arrivals with long answers are not finished yet. The scheduler of release 0.36.0 makes the same decisions as the version timed here in all 16 steady chat runs replayed ([check](gpu/steady/release-0.36.0/README.md)).
 

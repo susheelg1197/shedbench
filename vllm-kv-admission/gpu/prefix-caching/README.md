@@ -21,4 +21,6 @@ With 2,048 tokens per step instead of 8,192 the gains move by at most 0.4 points
 
 In bursts of 256 requests on pools of 16,384 to 65,536 tokens the 5% watermark gains 1.2 to 3.2% with caching on ([table](POOL-SIZES.md)).
 
+The time model runs low against the GPU. Matched to it, the gains with caching on are 1.5 to 4.9% ([check](SENSITIVITY.md)).
+
 Limits: every prompt is different, so shared prompts are not covered; synchronous scheduling.
