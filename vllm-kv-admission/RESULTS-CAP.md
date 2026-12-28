@@ -10,3 +10,5 @@ Full tables: cap_table.md. Time model: steps + r x computed tokens, r assumed (0
 | C5 watermark's worst regret is lower at all three r | 75% | Held: 1.5 / 0.5 / 0.1% against 35.6 / 31.9 / 12.6% |
 
 Even the best fixed limit chosen with hindsight was up to 3.9 / 12.8 / 11.1% behind the best rule.
+
+**Correction, December 28, 2026.** Tuning window 5 shares 505 of 512 requests with test window 0, so tuning and test data were not fully separate. Tuning without it, and scoring without any overlapping window, picks the same limits and gives the same worst cases to within 0.1 points (overlap_check.py).

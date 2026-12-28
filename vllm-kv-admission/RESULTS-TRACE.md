@@ -15,3 +15,5 @@ Against our own advice: on the code trace there is almost nothing to save, so a 
 With real lengths the penalty of an exact-cap reservation (10-12%) is much smaller than with the heavy synthetic mix (27-33%). The paper must say this.
 Limits: steps, not seconds; one pool size; arrival times rescaled to load 1.1; traces from 2023, with short answers by today's standards.
 Data: Azure Public Dataset (AzureLLMInferenceDataset2023, from the Splitwise paper, ISCA 2024). The files are not copied here; trace_round.py expects them in traces/.
+
+**Correction, December 28, 2026.** The windows are not all independent: window starts were drawn without a check for overlap. Conversation windows 1 and 2 share 320 of 512 requests, code windows 0 and 3 share 488. Leaving out either one of a pair changes no mean in trace_table.md by more than 1.2 percentage points.
