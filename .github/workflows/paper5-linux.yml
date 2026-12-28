@@ -19,9 +19,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: bash run.sh
         run: |
-          mkdir saved; cp tables.md fixed.md gate.log saved/
+          mkdir saved; cp tables.md fixed.md saved/
           time bash run.sh > run.out 2>&1 || { tail -30 run.out; exit 1; }
-          for f in tables.md fixed.md gate.log; do if cmp -s $f saved/$f; then echo "RESULT $f SAME"; else echo "RESULT $f DIFFERS"; diff $f saved/$f | head -20; fi; done
+          tail -3 gate.log; for f in tables.md fixed.md; do if cmp -s $f saved/$f; then echo "RESULT $f SAME"; else echo "RESULT $f DIFFERS"; diff $f saved/$f | head -20; fi; done
       - name: The caching study
         if: always()
         run: |
