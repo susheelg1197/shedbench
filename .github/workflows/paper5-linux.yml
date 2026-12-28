@@ -1,0 +1,32 @@
+# The one-command run of vllm-kv-admission from a fresh copy, compared with the saved tables.
+name: paper5-linux
+on:
+  push:
+    branches: [paper5-linux]
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults: {run: {working-directory: vllm-kv-admission}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: bash run.sh
+        run: |
+          mkdir saved; cp tables.md fixed.md gate.log saved/
+          time bash run.sh > run.out 2>&1 || { tail -30 run.out; exit 1; }
+          for f in tables.md fixed.md gate.log; do if cmp -s $f saved/$f; then echo "RESULT $f SAME"; else echo "RESULT $f DIFFERS"; diff $f saved/$f | head -20; fi; done
+      - name: The caching study
+        if: always()
+        run: |
+          time work/venv/bin/python gpu/prefix-caching/caching.py work/src caching.json > caching.out 2>caching.err || tail -20 caching.err
+          tail -30 caching.out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.os }}", path: "vllm-kv-admission/*.json\nvllm-kv-admission/*.out"}
