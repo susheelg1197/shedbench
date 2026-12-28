@@ -1,0 +1,45 @@
+# Envoy's probe-free controller in a real Envoy. Predictions: repro/envoy/ewma-real/PREDICTIONS.md
+name: ewma-real
+on:
+  push:
+    branches: [ewma-real]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Take the trace built by the envoy-linux run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          for i in $(seq 1 170); do gh run download 52399879291 -R ${{ github.repository }} -n trace -D t && break; sleep 60; done
+          sha256sum t/trace_ordered.json
+      - uses: actions/upload-artifact@v4
+        with: {name: ordered, path: t/trace_ordered.json, retention-days: 1}
+  run:
+    needs: trace
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        group: [healthy0, healthy1, step, over, slow]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/download-artifact@v4
+        with: {name: ordered, path: repro/envoy/ewma-real}
+      - name: Run
+        working-directory: repro/envoy/ewma-real
+        run: |
+          CGO_ENABLED=0 go build -o harness main.go
+          lscpu | grep -E "Model name|^CPU\(s\)"; uptime
+          ./run.sh ${{ matrix.group }}
+          cat results-${{ matrix.group }}.txt; wc -l scrape-${{ matrix.group }}.raw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.os }}-${{ matrix.group }}", path: "repro/envoy/ewma-real/results-*.txt\nrepro/envoy/ewma-real/scrape-*.raw"}
