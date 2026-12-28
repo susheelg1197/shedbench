@@ -193,6 +193,7 @@ Checked on December 28, 2026 from a fresh copy on Linux, x86 and ARM: `repro/pap
 
 Two tests made after the preprint, not in it:
 
+- [A second company's trace](repro/papertrace/azure/RESULTS.md): the spread of the window minimum sorted 9 of 10 functions correctly on data it had not seen, but dropping the fastest 0.1% of readings, which ended every rejection on the first trace, did not help the two worst functions here.
 - [Two of the 19 trace services contain 111 calls that look like timeouts](repro/papertrace-notimeout). They cause both
   cases in which the average also fails. Without them the average rejects nothing at 70% load.
 - A real overload, [simulated for an hour](repro/paperoverload) and [run on a real server for twenty

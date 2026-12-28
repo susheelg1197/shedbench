@@ -1,0 +1,176 @@
+I. Trace azure.csv, 10 RPC interfaces, 317430 calls. Window statistics, n=560 (1 ms readings spread over their bin)
+interface                calls  zeros  mean ms    CV  p0.1   p50    p99 med min | CVmin iid CVmean iid | CVmin ord CVmean ord blocks
+734272c01926/556ccf8758c8    5421      0 163880.6  0.80   319 111274 508793     324 |     0.770      0.034 |     0.988      0.632      9
+734272c01926/9b61fd55aa09    9890      0   6231.9  1.24    24  1391  34859      24 |     0.176      0.053 |     0.169      0.217     17
+c8c43e1a911f/653cdbc309bc    5172      0  10824.0  1.72    72  4122  76757     130 |     1.078      0.071 |     1.071      0.107      9
+b1034a4b3896/7b0f28ac70d3    5305      0    804.0  2.20    46   421   6679      46 |     0.149      0.092 |     0.141      0.203      9
+5fb02cfeb979/8e5f533dbf10   53263      0    126.0  3.03    61    93    390      61 |     0.031      0.128 |     0.100      0.274     95
+734272c01926/313c03f53a0d   11746      0    326.5  3.08   114   168   5115     114 |     0.018      0.130 |     0.037      0.297     20
+938e7f49544b/6b2db9577368    5295      0    307.2  4.53    13    59   3844      13 |     0.049      0.193 |     0.063      0.369      9
+70b9cea7ca26/30aa434528bc   71759      0   2420.6  5.32    18   688  24021      18 |     0.419      0.229 |     0.236      1.260    128
+f7bfe5bc8d2a/34f4775366e5    6723      0    113.8  5.35    46    78    349      46 |     0.024      0.229 |     0.139      0.190     12
+7958f89676bf/cc5bb2108cc7  142856      0    775.8  6.22   358   383   2137     358 |     0.004      0.262 |     0.020      1.472    255
+
+J. Closed loop, service times from each interface (rescaled to mean 80 ms): 64 workers, Poisson arrivals,
+   4 h, first 30 min discarded, 10 seeds. Cells: rejected % (min-max over seeds) / mean limit
+   readings below the 0.1st percentile (dropped in the trim runs) and records that repeat the timestamp and reading of an earlier one
+   734272c01926/556ccf8758c8 calls   5421  below p0.1   5  same timestamp and reading     0
+   734272c01926/9b61fd55aa09 calls   9890  below p0.1   8  same timestamp and reading     0
+   c8c43e1a911f/653cdbc309bc calls   5172  below p0.1   5  same timestamp and reading     3
+   b1034a4b3896/7b0f28ac70d3 calls   5305  below p0.1   0  same timestamp and reading     5
+   5fb02cfeb979/8e5f533dbf10 calls  53263  below p0.1  48  same timestamp and reading    36
+   734272c01926/313c03f53a0d calls  11746  below p0.1  11  same timestamp and reading    10
+   938e7f49544b/6b2db9577368 calls   5295  below p0.1   3  same timestamp and reading     0
+   70b9cea7ca26/30aa434528bc calls  71759  below p0.1  71  same timestamp and reading     0
+   f7bfe5bc8d2a/34f4775366e5 calls   6723  below p0.1   0  same timestamp and reading     4
+   7958f89676bf/cc5bb2108cc7 calls 142856  below p0.1 130  same timestamp and reading   156
+734272c01926/556ccf8758c8 (CV 0.80)
+   iid 70% t1.0 min          56.3% (56.2-56.4) /   20
+   iid 70% t1.0 mean          0.0% ( 0.0- 0.0) /  141
+   iid 70% t1.5 min          54.3% (54.0-54.6) /   21
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  157
+   iid 50% t1.0 min          40.5% (40.5-40.6) /   20
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /  113
+   iid 90% t1.0 min          65.6% (65.5-65.6) /   20
+   iid 90% t1.0 mean          0.0% ( 0.0- 0.0) /  147
+   raw 70% t1.0 min          56.3% (56.2-56.3) /   20
+   no-zero 70% t1.0 min      56.3% (56.2-56.4) /   20
+   trim<p0.1 70% t1.0 min    55.4% (55.1-55.5) /   21
+   trim<p0.1 90% t1.0 min    64.8% (64.6-64.9) /   21
+   ordered 70% t1.0 min      49.4% (49.1-49.6) /   25
+   ordered 70% t1.0 mean     54.2% (54.2-54.3) /   22
+734272c01926/9b61fd55aa09 (CV 1.24)
+   iid 70% t1.0 min           0.2% ( 0.2- 0.3) /   68
+   iid 70% t1.0 mean          0.0% ( 0.0- 0.0) /  124
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  164
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  164
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /   63
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /   96
+   iid 90% t1.0 min           3.0% ( 2.7- 3.3) /   69
+   iid 90% t1.0 mean          0.0% ( 0.0- 0.0) /  125
+   raw 70% t1.0 min           0.2% ( 0.2- 0.3) /   68
+   no-zero 70% t1.0 min       0.2% ( 0.2- 0.3) /   68
+   trim<p0.1 70% t1.0 min     0.0% ( 0.0- 0.0) /  101
+   trim<p0.1 90% t1.0 min     0.0% ( 0.0- 0.1) /  157
+   ordered 70% t1.0 min      10.9% (10.8-11.0) /   59
+   ordered 70% t1.0 mean      8.9% ( 8.6- 9.1) /   62
+c8c43e1a911f/653cdbc309bc (CV 1.72)
+   iid 70% t1.0 min          56.6% (56.5-56.6) /   20
+   iid 70% t1.0 mean          0.0% ( 0.0- 0.0) /  118
+   iid 70% t1.5 min          56.6% (56.5-56.6) /   20
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  160
+   iid 50% t1.0 min          40.9% (40.8-41.1) /   20
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /   93
+   iid 90% t1.0 min          65.8% (65.8-65.9) /   20
+   iid 90% t1.0 mean          0.1% ( 0.1- 0.1) /  111
+   raw 70% t1.0 min          56.6% (56.5-56.6) /   20
+   no-zero 70% t1.0 min      56.6% (56.5-56.6) /   20
+   trim<p0.1 70% t1.0 min    56.9% (56.8-57.0) /   20
+   trim<p0.1 90% t1.0 min    66.1% (66.0-66.2) /   20
+   ordered 70% t1.0 min      56.9% (56.8-56.9) /   20
+   ordered 70% t1.0 mean      0.0% ( 0.0- 0.0) /   96
+b1034a4b3896/7b0f28ac70d3 (CV 2.20)
+   iid 70% t1.0 min           0.2% ( 0.2- 0.3) /   67
+   iid 70% t1.0 mean          0.0% ( 0.0- 0.0) /  109
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  159
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  159
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /   62
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /   85
+   iid 90% t1.0 min           2.7% ( 2.6- 2.7) /   69
+   iid 90% t1.0 mean          0.4% ( 0.4- 0.4) /   98
+   raw 70% t1.0 min           0.3% ( 0.2- 0.3) /   67
+   no-zero 70% t1.0 min       0.2% ( 0.2- 0.3) /   67
+   trim<p0.1 70% t1.0 min     0.2% ( 0.2- 0.3) /   67
+   trim<p0.1 90% t1.0 min     2.7% ( 2.6- 2.7) /   69
+   ordered 70% t1.0 min       0.3% ( 0.3- 0.3) /   72
+   ordered 70% t1.0 mean      0.5% ( 0.5- 0.5) /   67
+5fb02cfeb979/8e5f533dbf10 (CV 3.03)
+   iid 70% t1.0 min           0.0% ( 0.0- 0.0) /  153
+   iid 70% t1.0 mean          0.0% ( 0.0- 0.0) /   95
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  155
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  155
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /  119
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /   89
+   iid 90% t1.0 min           0.0% ( 0.0- 0.0) /  161
+   iid 90% t1.0 mean          0.2% ( 0.1- 0.2) /   96
+   raw 70% t1.0 min           0.0% ( 0.0- 0.0) /  153
+   no-zero 70% t1.0 min       0.0% ( 0.0- 0.0) /  153
+   trim<p0.1 70% t1.0 min     0.0% ( 0.0- 0.0) /  156
+   trim<p0.1 90% t1.0 min     0.0% ( 0.0- 0.0) /  163
+   ordered 70% t1.0 min       0.3% ( 0.3- 0.3) /  105
+   ordered 70% t1.0 mean      2.5% ( 2.5- 2.6) /   61
+734272c01926/313c03f53a0d (CV 3.08)
+   iid 70% t1.0 min           0.0% ( 0.0- 0.0) /  156
+   iid 70% t1.0 mean          0.0% ( 0.0- 0.0) /   94
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  158
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  157
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /  119
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /   79
+   iid 90% t1.0 min           0.1% ( 0.1- 0.1) /  147
+   iid 90% t1.0 mean          0.6% ( 0.5- 0.6) /   89
+   raw 70% t1.0 min           0.0% ( 0.0- 0.0) /  155
+   no-zero 70% t1.0 min       0.0% ( 0.0- 0.0) /  156
+   trim<p0.1 70% t1.0 min     0.0% ( 0.0- 0.0) /  156
+   trim<p0.1 90% t1.0 min     0.1% ( 0.1- 0.1) /  148
+   ordered 70% t1.0 min       2.9% ( 2.8- 2.9) /   88
+   ordered 70% t1.0 mean     17.5% (17.2-17.7) /   43
+938e7f49544b/6b2db9577368 (CV 4.53)
+   iid 70% t1.0 min           0.0% ( 0.0- 0.0) /  146
+   iid 70% t1.0 mean          0.2% ( 0.1- 0.3) /   72
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  171
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  162
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /  116
+   iid 50% t1.0 mean          0.0% ( 0.0- 0.0) /   65
+   iid 90% t1.0 min           0.5% ( 0.4- 0.5) /  139
+   iid 90% t1.0 mean          2.5% ( 2.2- 2.7) /   74
+   raw 70% t1.0 min           0.0% ( 0.0- 0.0) /  148
+   no-zero 70% t1.0 min       0.0% ( 0.0- 0.0) /  146
+   trim<p0.1 70% t1.0 min     0.0% ( 0.0- 0.0) /  154
+   trim<p0.1 90% t1.0 min     0.5% ( 0.4- 0.5) /  139
+   ordered 70% t1.0 min       0.3% ( 0.2- 0.3) /  131
+   ordered 70% t1.0 mean     47.1% (44.9-48.6) /   25
+70b9cea7ca26/30aa434528bc (CV 5.32)
+   iid 70% t1.0 min          51.9% (50.8-53.5) /   22
+   iid 70% t1.0 mean          2.8% ( 2.4- 3.2) /   57
+   iid 70% t1.5 min          17.6% (14.7-19.2) /   50
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  157
+   iid 50% t1.0 min          35.7% (34.2-36.8) /   22
+   iid 50% t1.0 mean          1.5% ( 1.1- 2.1) /   48
+   iid 90% t1.0 min          62.2% (61.5-63.2) /   22
+   iid 90% t1.0 mean          8.0% ( 7.1- 9.3) /   62
+   raw 70% t1.0 min          52.1% (51.1-53.5) /   22
+   no-zero 70% t1.0 min      51.9% (50.8-53.5) /   22
+   trim<p0.1 70% t1.0 min     0.5% ( 0.4- 0.7) /   70
+   trim<p0.1 90% t1.0 min     1.9% ( 1.4- 2.4) /   79
+   ordered 70% t1.0 min      59.6% (59.6-59.7) /   20
+   ordered 70% t1.0 mean     53.6% (53.5-53.6) /   24
+f7bfe5bc8d2a/34f4775366e5 (CV 5.35)
+   iid 70% t1.0 min           0.0% ( 0.0- 0.0) /  155
+   iid 70% t1.0 mean          2.3% ( 2.2- 2.4) /   58
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  156
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  155
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /  120
+   iid 50% t1.0 mean          0.3% ( 0.2- 0.4) /   54
+   iid 90% t1.0 min           0.2% ( 0.1- 0.2) /  140
+   iid 90% t1.0 mean          7.5% ( 7.0- 8.3) /   62
+   raw 70% t1.0 min           0.0% ( 0.0- 0.0) /  156
+   no-zero 70% t1.0 min       0.0% ( 0.0- 0.0) /  155
+   trim<p0.1 70% t1.0 min     0.0% ( 0.0- 0.0) /  155
+   trim<p0.1 90% t1.0 min     0.2% ( 0.1- 0.2) /  140
+   ordered 70% t1.0 min       0.5% ( 0.5- 0.5) /   70
+   ordered 70% t1.0 mean      0.3% ( 0.3- 0.3) /   72
+7958f89676bf/cc5bb2108cc7 (CV 6.22)
+   iid 70% t1.0 min           0.0% ( 0.0- 0.0) /  154
+   iid 70% t1.0 mean          7.4% ( 7.0- 7.8) /   50
+   iid 70% t1.5 min           0.0% ( 0.0- 0.0) /  156
+   iid 70% t1.5 mean          0.0% ( 0.0- 0.0) /  151
+   iid 50% t1.0 min           0.0% ( 0.0- 0.0) /  120
+   iid 50% t1.0 mean          1.7% ( 1.4- 2.0) /   46
+   iid 90% t1.0 min           0.6% ( 0.5- 0.7) /  127
+   iid 90% t1.0 mean         16.6% (15.8-17.3) /   53
+   raw 70% t1.0 min           0.0% ( 0.0- 0.0) /  155
+   no-zero 70% t1.0 min       0.0% ( 0.0- 0.0) /  154
+   trim<p0.1 70% t1.0 min     0.0% ( 0.0- 0.0) /  156
+   trim<p0.1 90% t1.0 min     0.6% ( 0.5- 0.6) /  128
+   ordered 70% t1.0 min      10.4% (10.4-10.5) /   83
+   ordered 70% t1.0 mean     27.4% (27.2-27.7) /   43
