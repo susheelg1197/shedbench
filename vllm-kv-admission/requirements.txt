@@ -20,3 +20,4 @@ llguidance==1.11.0
 xgrammar==0.2.9
 einops==0.8.2
 compressed-tensors==0.21.0
+triton @ https://github.com/triton-lang/triton-cpu/releases/download/v3.8.0/triton-3.8.0+cpu-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl ; platform_machine == "x86_64" and platform_system == "Linux"
