@@ -30,4 +30,15 @@ for c, n in sorted({k[:2] for k in C}):
     if all(x.values()):
         s = {k: f"{v['seconds']:.0f}" for k, v in x.items()}
         t += f"| {c}, {n} | {x['default']['machine']['name']} | {s['default']} / {s['default-again']} | {s['wm0.02']} | {s['wm0.05']} | {x['default']['stops']}, {x['wm0.02']['stops']}, {x['wm0.05']['stops']} |\n"
+G = lambda w, s: [100 * (C[c, n, s]["ttft_mean"] / C[c, n, "default"]["ttft_mean"] - 1) for c, n in {k[:2] for k in C} if c.startswith(w)]
+t += """
+## Looked at afterwards: the mean first token
+No prediction was made for this. Only the mean was recorded in the bursts; the median can behave differently.
+
+| | Default again | 2% | 5% |
+|---|---|---|---|
+"""
+for w in ("chat", "long"):
+    t += f"| {w} | " + " | ".join(f"{sum(g)/len(g):+.1f}% ({min(g):+.1f} to {max(g):+.1f})" for g in (G(w, s) for s in ("default-again", "wm0.02", "wm0.05"))) + " |\n"
+t += "\nBelow zero means sooner. Change of the mean first token against the default in the same job, 12 jobs each.\n"
 open("RESULTS-DEFAULT.md", "w").write(t); print(t)

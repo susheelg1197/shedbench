@@ -48,3 +48,13 @@ M1 HELD | M2 HELD | M3 HELD | M4 HELD
 | long-2, 1 | Neoverse-N2 | 363 / 367 | 344 | 333 | 82, 25, 6 |
 | long-2, 2 | Neoverse-N2 | 351 / 352 | 335 | 326 | 82, 25, 6 |
 | long-2, 3 | Neoverse-N2 | 372 / 370 | 346 | 342 | 82, 25, 6 |
+
+## Looked at afterwards: the mean first token
+No prediction was made for this. Only the mean was recorded in the bursts; the median can behave differently.
+
+| | Default again | 2% | 5% |
+|---|---|---|---|
+| chat | -0.5% (-4.1 to +2.4) | -3.6% (-6.4 to +0.3) | -3.8% (-7.0 to -1.8) |
+| long | +0.4% (-1.0 to +1.5) | -5.5% (-7.3 to -3.6) | -6.1% (-8.0 to -4.7) |
+
+Below zero means sooner. Change of the mean first token against the default in the same job, 12 jobs each.
