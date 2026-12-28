@@ -4,6 +4,8 @@ Every setting gets its own process and engine; all four run one after another on
 import gc, hashlib, json, os, platform, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = [("default", False), ("wm0.05", True), ("wm0.05", False), ("default", True)]
+if os.environ.get("TEST") == "default":     # DEFAULT-PLAN.md: caching on, the default twice to show the noise
+    SETTINGS = [("default", True), ("wm0.02", True), ("default-again", True), ("wm0.05", True)]
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 PATCH = [
     ("    gc.collect()\n    assert meter.pool", "    gc.collect()\n    assert (not CACHING) or llm.reset_prefix_cache(), 'the prefix cache was not emptied'\n    assert meter.pool"),
@@ -36,19 +38,21 @@ def one(case, setting, caching, out, order):
     B = {"__name__": "bench", "__file__": os.path.join(HERE, "bench.py"), "CACHING": caching}
     exec(compile(text, "bench.py", "exec"), B)
     timed = case.startswith("steady-")
-    c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, "cases.json")))[case]
+    mark = float(setting[2:]) if setting.startswith("wm") else 0.0
+    cases = "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json"
+    c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
     blocks = c.get("blocks", 1024)
     import torch, vllm
     from vllm import LLM
     t = time.time()
     llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
               max_num_batched_tokens=8192, max_num_seqs=256, enable_prefix_caching=caching, disable_log_stats=False,
-              async_scheduling=False, seed=0, **({"watermark": 0.05} if setting == "wm0.05" else {}))
+              async_scheduling=False, seed=0, **({"watermark": mark} if mark else {}))
     sched = llm.llm_engine.engine_core.engine_core.scheduler
     got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
                caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
                asynchronous=bool(sched.scheduler_config.async_scheduling))
-    want = dict(watermark=0.05 if setting == "wm0.05" else 0.0, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=False)
+    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=False)
     assert got == want, (got, want)
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
@@ -58,7 +62,7 @@ def one(case, setting, caching, out, order):
     else:
         reqs, warm, window, grace = [(0.0, p, o) for p, o in c["requests"]], 0, 0, 1e9
     r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", warm, window, grace)
-    exp = c["expected"].get(f"{setting}|{'on' if caching else 'off'}")
+    exp = c["expected"].get(f"{setting.removesuffix('-again')}|{'on' if caching else 'off'}")
     row = dict(case=case, setting=setting, caching=caching, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
                steps=len(meter.rec.steps), scheduled=meter.scheduled, expected=exp, replay_ok=None if exp is None else [len(meter.rec.lost), len(meter.rec.steps), meter.scheduled] == exp,
                lengths_ok=r["lengths_ok"], ledger_ok=r["ledger_ok"], completed=r["completed"], ttft_mean=r["ttft_mean"], engine_start_s=round(start, 1),

@@ -74,7 +74,7 @@ if __name__ == "__main__":
         out = p.map(run, jobs, chunksize=1)
     json.dump(out, open(OUT, "w"), indent=0)
     G = {(r["work"], r["seed"], r["setting"], r["caching"]): r for r in out}
-    print("| Workload | Caching | Default tokens/s | 5% watermark, gain in each set | Mean | Repeated work, default |\n|---|---|---|---|---|---|")
+    print("| Workload | Caching | Default tokens/s | 5% watermark, gain in each set | Mean | Dropped at stops, default (part is found again with caching on) |\n|---|---|---|---|---|---|")
     for w in ("chat", "long"):
         for on in (False, True):
             g = [100 * (G[w, d, "wm0.05", on]["tok_per_s"] / G[w, d, "default", on]["tok_per_s"] - 1) for d in range(3)]
