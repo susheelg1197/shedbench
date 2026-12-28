@@ -9,9 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        os: [ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +29,7 @@ jobs:
           VLLM_CPU_KVCACHE_SPACE: "2"
         run: |
           cd vllm-kv-admission/gpu/cpu-timing
-          python run_cpu.py trial out.jsonl
+          python run_cpu.py steady-chat-0 out.jsonl
       - if: always()
         uses: actions/upload-artifact@v4
         with:

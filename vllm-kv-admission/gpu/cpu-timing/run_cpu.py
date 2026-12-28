@@ -1,5 +1,5 @@
 """Timed bursts on vLLM's CPU backend, prefix caching off and on, default and 5% watermark.
-usage: python run_cpu.py CASE OUT.jsonl [first]     CASE: long-0 .. chat-2, or trial. `first` rotates the order of the four settings.
+usage: python run_cpu.py CASE OUT.jsonl [first]     CASE: long-0 .. chat-2, steady-chat-0 .. steady-long-2, or trial. `first` rotates the order of the four settings.
 Every setting gets its own process and engine; all four run one after another on the same machine."""
 import gc, hashlib, json, os, platform, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +16,16 @@ def trial():
     return dict(requests=[(300, 200 + 10 * k) for k in range(24)], expected={}, blocks=256)
 
 
+def steady_case(case, steady):
+    """The T4's overload (1.4 times capacity, same requests, same arrival pattern), with every time multiplied by stretch.json's factor."""
+    _, work, seed = case.split("-")
+    k = json.load(open(os.path.join(HERE, "stretch.json")))[work]
+    warm, window, grace = steady.WARM[work], steady.WINDOW, steady.GRACE
+    conv = json.load(open(os.path.join(HERE, "chat_windows.json")))
+    reqs = steady.arrivals(work, "above", int(seed), conv, horizon=warm + window + grace)
+    return [(t * k, p, o) for t, p, o in reqs], warm * k, window * k, grace * k
+
+
 def one(case, setting, caching, out, order):
     os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"
     text = open(os.path.join(HERE, "bench.py")).read()
@@ -25,7 +35,8 @@ def one(case, setting, caching, out, order):
     sys.path.insert(0, HERE)
     B = {"__name__": "bench", "__file__": os.path.join(HERE, "bench.py"), "CACHING": caching}
     exec(compile(text, "bench.py", "exec"), B)
-    c = trial() if case == "trial" else json.load(open(os.path.join(HERE, "cases.json")))[case]
+    timed = case.startswith("steady-")
+    c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, "cases.json")))[case]
     blocks = c.get("blocks", 1024)
     import torch, vllm
     from vllm import LLM
@@ -42,13 +53,17 @@ def one(case, setting, caching, out, order):
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
     B["one_run"](llm, sched, meter, eos, [(0.0, 256, 32)] * 8, "probe", 0, 0, 1e9)      # warm-up, not measured
-    reqs = [(0.0, p, o) for p, o in c["requests"]]
-    r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", 0, 0, 1e9)
+    if timed:
+        reqs, warm, window, grace = steady_case(case, B["steady"])
+    else:
+        reqs, warm, window, grace = [(0.0, p, o) for p, o in c["requests"]], 0, 0, 1e9
+    r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", warm, window, grace)
     exp = c["expected"].get(f"{setting}|{'on' if caching else 'off'}")
     row = dict(case=case, setting=setting, caching=caching, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
                steps=len(meter.rec.steps), scheduled=meter.scheduled, expected=exp, replay_ok=None if exp is None else [len(meter.rec.lost), len(meter.rec.steps), meter.scheduled] == exp,
                lengths_ok=r["lengths_ok"], ledger_ok=r["ledger_ok"], completed=r["completed"], ttft_mean=r["ttft_mean"], engine_start_s=round(start, 1),
-               vllm=vllm.__version__, torch=torch.__version__, machine=machine(), job=os.environ.get("GITHUB_RUN_ID"), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               vllm=vllm.__version__, torch=torch.__version__, machine=machine(), job=os.environ.get("GITHUB_RUN_ID"), rep=os.environ.get("REP"), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               window={k: v for k, v in r.items() if isinstance(v, (int, float, type(None)))} if timed else None,
                # start, one-token parts, other tokens of every step: enough to fit the cost of a step again
                step_log=[[round(s[0], 4), s[1], s[2]] for s in meter.rec.steps] + [[round(r["end"], 4), 0, 0]])
     with open(out, "a") as f:
@@ -61,7 +76,7 @@ def machine():
         cpu = subprocess.run(["lscpu"], capture_output=True, text=True).stdout
         name = [x.split(":", 1)[1].strip() for x in cpu.splitlines() if x.startswith("Model name")]
         flags = [f for f in ("avx2", "avx512f", "avx512_bf16", "amx_bf16", "bf16", "sve2") if f in cpu.split()]
-        return dict(name=name, flags=flags, cpus=os.cpu_count(), arch=platform.machine())
+        return dict(name=", ".join(name), flags=flags, cpus=os.cpu_count(), arch=platform.machine())
     except OSError:
         return platform.platform()
 
