@@ -1,0 +1,36 @@
+# Every published command from a fresh copy, on x86 and ARM Linux, compared with the saved output.
+name: repro-linux
+on:
+  push:
+    branches: [repro-linux]
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        what: [readme, paper, papersim, papertrace, overload, server, java, backend, builds]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - name: Run
+        env: {WHAT: "${{ matrix.what }}"}
+        run: |
+          set -o pipefail
+          same() { if diff -q "$1" "$2" >/dev/null; then echo "RESULT $WHAT $2: SAME"; else echo "RESULT $WHAT $2: DIFFERS in $(diff "$1" "$2" | grep -c '^>') of $(wc -l < "$2") lines"; diff "$1" "$2" | head -30; fi; }
+          case $WHAT in
+          readme) go run ./repro/gradient2 && go run ./repro/sweep && go build -o shedbench . && python3 matrix.py --repeats 1 --parallel 2 --scenarios brownout --extra=-enforce-deadline --out results/try && python3 analyze.py results/try && python3 limits.py results/try brownout gcl-aimd,gcl-aimd-fastwin,aimd-ref && echo "RESULT readme: ran";;
+          paper) go run ./repro/paper > o.txt; same o.txt repro/paper/output.txt;;
+          papersim) go run ./repro/papersim > o.txt; same o.txt repro/papersim/output.txt;;
+          papertrace) cp repro/papertrace/interfaces.txt i.txt; time bash repro/papertrace/fetch.sh; same repro/papertrace/interfaces.txt i.txt; go run ./repro/papertrace > o.txt; same o.txt repro/papertrace/output.txt; go run ./repro/papertrace-notimeout > n.txt; same n.txt repro/papertrace-notimeout/output.txt;;
+          overload) go run ./repro/paperoverload > o.txt; same o.txt repro/paperoverload/output.txt;;
+          server) sh repro/paperserver/setup.sh && cd repro/paperserver && go build -o paperserver . && ./paperserver run -feed min -dist ln1.0 -tol 1.0 -seed 1 -dur 90s -warm 30s && ./paperserver run -feed mean -dist ln1.0 -tol 1.0 -seed 1 -dur 90s -warm 30s && cd ../paperoverload-server && go build -o overloadserver . && echo "RESULT server: ran";;
+          java) sh repro/java-overload/run.sh > o.txt; same o.txt repro/java-overload/output.txt;;
+          backend) sh backend-signal/run.sh | sed 's/^/RESULT backend /';;
+          builds) for m in $(find . -name go.mod); do d=$(dirname $m); case $d in */paperserver|*/paperoverload-server) continue;; esac; (cd $d && go vet ./... >/tmp/v 2>&1) && echo "RESULT builds $d ok" || { echo "RESULT builds $d FAILED"; tail -5 /tmp/v; }; done;;
+          esac
