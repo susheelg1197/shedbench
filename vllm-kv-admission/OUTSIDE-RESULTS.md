@@ -1,5 +1,5 @@
 # What others measured with vLLM's `--watermark`
-Every outside test found by searching GitHub on Dec 28, 2026 (issues, pull requests and comments of all projects). None is ours. Change is output tokens per second against `--watermark 0`; where a source gives run time, time saved is turned into throughput. "Stops" are preemptions without the watermark.
+The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull requests and comments of all projects). None is ours. Change is output tokens per second against `--watermark 0`; where a source gives run time, time saved is turned into throughput. "Stops" are preemptions without the watermark.
 
 | Source | Setup | Watermark | Change | Stops at 0 |
 |---|---|---|---|---|
@@ -13,28 +13,36 @@ Every outside test found by searching GitHub on Dec 28, 2026 (issues, pull reque
 | same | several turns, enough memory | 3% | -0.4% | 0 |
 | [TorchTitan #5216](https://github.com/pytorch/torchtitan/pull/5216) (felipemello1) | H100, one seed | 3% | +11% | 346 per 1,000 steps |
 | [vime #508](https://github.com/vllm-project/vime/issues/508) (ryankert01) | RTX 6000 Ada, Qwen3.5-4B, one run | 5% | +20.1% | 5,531 |
+| same | vLLM alone, without vime | 5% | +20.0% | not given |
 | same | with draft tokens (MTP) | 5% | +1.2% | 2,589 |
 | same | MTP, two GPUs | 5% | +7.2% | 1,797 |
 | same | Qwen3-4B | 5% | +1.3% | 3,319 |
 | [llm-d router #5760](https://github.com/llm-d/llm-d-router/issues/5760) (ZeXi0308) | two RTX 4090s, Qwen2.5-7B, caching on, prompts of 6,000 to 24,000 tokens, three runs | 10% | -5.3 to -3.8% | 1 to 4 |
 | same | answers of 1,024 to 4,096 tokens, two runs | 10% | -2.2, +1.1% | 15, 3 |
+| [HyperQwen #544](https://github.com/syv-ai/HyperQwen/pull/544) (mhenrichsen) | RTX 3090, Qwen4-35B-A3B, caching off, one start per value, 96 streams, 440-token prompts | 3% | +5.4% | 55 |
+| same | 444-token prompts, 120 s | 3% | +3.0% | 87 |
+| same | 844-token prompts | 3% | +4.2% | 68 |
+| same | the three loads above | 6% | +3.6, +1.8, +3.7% | |
+| same | three loads that fit in the cache | 3% | 0.0, -0.2, 0.0% | none reported |
 | [vLLM #69418](https://github.com/vllm-project/vllm/issues/69418) (123123213weqw) | RTX 4090 D, Qwen3.5-4B, short bursts, caching off | 20% | -13.4% | 10 |
 | same | 96-token control load | 20% | -25.8% | not given |
 
 ## What the rows say together
-- **2 to 5%, with many stops: faster in all eight rows**, by 1 to 20%. With no stops it changed nothing measurable (two rows).
+- **2 to 5%, with many stops: faster in all twelve rows**, by 1 to 20% (one row gives no stop count). With no stops it changed nothing measurable (three rows).
+- **6%:** still faster than none, but slower than 3% on the same three loads. HyperQwen now ships 3% by default in its mode for many streams. The price was a first token 0.6 to 0.8 s later.
 - **10%: mixed.** Faster in two sources with many stops, slower in four of five runs with few stops.
 - **20%: slower** in both rows.
-- Before all of this was collected, felipemello1 had already found the same shape in a CPU model of vLLM's scheduler: 1 to 3% best, 10% worse than none in 8 of 10 loads (in #5951, and with a table in [#5239](https://github.com/pytorch/torchtitan/pull/5239)).
+- Before all of this was collected, felipemello1 had already found the same shape in a CPU model of vLLM's scheduler: 1 to 3% best, 5% within 1% of the best in 2 of 10 loads, 10% worse than none in 8 of 10 (in #5951, and with a table in [#5239](https://github.com/pytorch/torchtitan/pull/5239)).
 
 ## Not throughput, or no number
 - [vLLM #74863](https://github.com/vllm-project/vllm/issues/74863) (jwojciechows): 5 and 10% "changed preemptions and hits very little" on a hybrid model, two-turn chats.
 - [Tanguille/cluster #5322](https://github.com/Tanguille/cluster/pull/5322): a running installation, Qwen 27B, 5%: stops went from 117 in 17 hours to 5 in 7 days. Not a controlled test; other settings and traffic may have changed.
-- Settings in published recipes, no comparison given: vLLM's own recipes set 5% for [MiniMax-M3.1-Flash](https://github.com/vllm-project/vllm/blob/main/recipes/models/MiniMaxAI/MiniMax-M3.1-Flash.yaml) and 2% in some variants of [Kimi-K3.1-Pro](https://github.com/vllm-project/vllm/blob/main/recipes/models/moonshotai/Kimi-K3.1-Pro.yaml); NVIDIA Dynamo sets 5% for [Mistral Large 4](https://github.com/ai-dynamo/dynamo/blob/main/recipes/mistral-large-4/vllm/disagg-gb300-agentic/deploy.yaml).
+- Settings in published recipes, no comparison given: vLLM's own recipes set 5% in some variants of [MiniMax-M3.1-Flash](https://github.com/vllm-project/vllm/blob/main/recipes/models/MiniMaxAI/MiniMax-M3.1-Flash.yaml) and 2% in some variants of [Kimi-K3.1-Pro](https://github.com/vllm-project/vllm/blob/main/recipes/models/moonshotai/Kimi-K3.1-Pro.yaml); NVIDIA Dynamo sets 5% for [Mistral Large 4](https://github.com/ai-dynamo/dynamo/blob/main/recipes/mistral-large-4/vllm/disagg-gb300-agentic/deploy.yaml).
 
 ## Limits
 - People report gains more often than losses, so the 2 to 5% rows probably look better than the truth.
-- Most rows are one or two runs. Three of the eight rows at 2 to 5% are gains of 1 to 5%.
+- Most rows are one or two runs. Five of the twelve rows at 2 to 5% are gains of 1 to 5%.
+- The vime rows compare the time of whole training steps, which end with the last answer, so they are only roughly throughput.
 - Models, cards and loads all differ; do not average the rows.
-- 2% was not tried on the #5760 load. Our [replay with modelled time](gpu/long-prompts/RESULTS.md) lost 3.6% at 10% and nothing at 2%.
+- 2% was not tried on the #5760 load. Our [replay with modelled time](gpu/long-prompts/RESULTS.md) lost 3.6% at 10%; at 2% it showed no measurable change (within about 1%).
 - We may have missed tests outside GitHub. Corrections are welcome as an issue here.

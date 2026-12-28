@@ -2,6 +2,13 @@
 
 vLLM starts a request before it knows how long the answer will be. If memory runs out, it stops some requests and computes their tokens again. We compare its default with a small `--watermark` and with reserving each request's full `max_tokens` ([vllm#66680](https://github.com/vllm-project/vllm/pull/66680)).
 
+**Short answer.** Look at `vllm:num_preemptions_total` and `vllm:num_requests_waiting` while the server is busy.
+- **No preemptions, or only a few:** leave the default. A large margin can cost throughput.
+- **Many preemptions and a queue, mixed answer lengths:** try `--watermark 0.02`, then `0.05` if preemptions continue. Time it with your own requests, and check the median first token, which can get worse.
+- **Clients send large `max_tokens`:** do not reserve by them.
+
+With prefix caching on, which is vLLM's default, we have timed this only on a CPU server, not yet on a GPU. Other people's measurements, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
+
 | Test, one Tesla T4, 1.5B model | Watermark | Full, exact limit | Full, loose limit |
 |---|---|---|---|
 | Burst, long answers ([results](RESULTS-GPU.md)) | 5%: +5.5% tokens/s | -8.5% | -25.6% |
@@ -99,7 +106,7 @@ One deterministic run, added after the grid to be fair to the PR. Full table in 
 - Sync scheduler, full attention, no speculation, no connector.
 - Bursts include the final drain, which lowers tokens per step for every rule.
 - Watermark 0.02 and 0.05 were fixed before the run, but chosen knowing #44594 and our earlier simulation, which it agrees with.
-- Not every load gains. An independent test on two RTX 4090s with long prompts and 1 to 15 preemptions per run ([llm-d router #5760](https://github.com/llm-d/llm-d-router/issues/5760)) measured -5.3 to +1.1% output tok/s with a watermark of 0.1. We did not test long prompts with few preemptions, and 0.02 was not tried there. All outside tests we found, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
+- Not every load gains. An independent test on two RTX 4090s with long prompts and 1 to 15 preemptions per run ([llm-d router #5760](https://github.com/llm-d/llm-d-router/issues/5760)) measured -5.3 to +1.1% output tok/s with a watermark of 0.1. 0.02 was not tried there. We replayed that load without a GPU, with modelled time ([results](gpu/long-prompts/RESULTS.md)): 0.1 lost 3.6% and 0.02 showed no measurable change. All outside tests we found, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
 
 
 Run: `bash run.sh` (needs git and uv, about 1 GB of disk and 7 minutes on an M4). Written with an AI assistant, which also ran the tests.
