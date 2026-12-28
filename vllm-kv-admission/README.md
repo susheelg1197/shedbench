@@ -9,6 +9,13 @@ vLLM starts a request before it knows how long the answer will be. If memory run
 
 With prefix caching on, which is vLLM's default, we have timed this only on a CPU server, not yet on a GPU. Other people's measurements, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
 
+**Try it on your own load, without a GPU.** Put your requests in a CSV file (`arrival_s,prompt_tokens,output_tokens`) and give the cache size that vLLM logs at start-up:
+```
+bash run.sh      # once: fetches vLLM's scheduler, about 1 GB and 7 minutes
+work/venv/bin/python try_your_load.py example_load.csv --cache-tokens 32768
+```
+It runs vLLM's real scheduler with 0, 2, 5 and 10% held back and prints stops, repeated work and modelled speed, also under two other cost assumptions. Stops and steps match all 24 earlier runs it was compared with. Speed is a rough model: for 5% in timed GPU bursts it gave +6.1% on chat (measured +6.4%) and +7.3% on long answers (measured +5.5%).
+
 | Test, one Tesla T4, 1.5B model | Watermark | Full, exact limit | Full, loose limit |
 |---|---|---|---|
 | Burst, long answers ([results](RESULTS-GPU.md)) | 5%: +5.5% tokens/s | -8.5% | -25.6% |
