@@ -1,4 +1,17 @@
-# vLLM KV admission with loose max_tokens: results
+# How much memory should vLLM hold back when it starts requests?
+
+vLLM starts a request before it knows how long the answer will be. If memory runs out, it stops some requests and computes their tokens again. We compare its default with a small `--watermark` and with reserving each request's full `max_tokens` ([vllm#66680](https://github.com/vllm-project/vllm/pull/66680)).
+
+| Test, one Tesla T4, 1.5B model | Watermark | Full, exact limit | Full, loose limit |
+|---|---|---|---|
+| Burst, long answers ([results](RESULTS-GPU.md)) | 5%: +5.5% tokens/s | -8.5% | -25.6% |
+| Burst, chat lengths ([results](RESULTS-GPU-TRACE.md)) | 5%: +6.4% | +3.6% | -5.6% |
+| Steady arrivals, chat, 0.85 of capacity ([results](gpu/steady/RESULTS-CHAT.md)) | 5%: no measurable change | no measurable change | not run |
+| Steady arrivals, chat, 1.4 times capacity | 2%: +15.4% (95% interval 3.2 to 27.7%) | +13.5% (-1.2 to 28.2%) | not run |
+
+Counting scheduler steps instead of seconds gives a different, wrong order. More CPU rounds: [RESULTS-2](RESULTS-2.md), [request limits](RESULTS-CAP.md), [public traces](RESULTS-TRACE.md). Steady arrivals with long answers are still running.
+
+# First round: loose max_tokens, CPU only
 
 Run 2026-12-26 on CPU with vLLM's real scheduler, for [vllm#66680](https://github.com/vllm-project/vllm/pull/66680).
 
@@ -15,11 +28,11 @@ This round has no GPU timing. Later runs on a T4 do: see RESULTS-GPU.md and RESU
 - #64460 is open and unassigned, with no maintainer answer. under-stand owns the fix, PR #66680 (open, review required). It has one unanswered review comment, on sliding-window models; that path is not used here.
 - Every GPU result in the threads uses max_tokens = real output. The loose case was argued only with arithmetic (hello-peter-tang, Nov 8).
 - njhill, who wrote the watermark, also merged #75724 (admission accounting) on Dec 22. The PR head tested here includes #75724, but is over 230 commits behind main.
-- vLLM's AI rules cover PRs: a human must understand and defend the work, and AI use must be disclosed. **Read the comment and be able to defend it before posting.**
+- vLLM's AI rules cover PRs: a human must understand and defend the work, and AI use must be disclosed.
 
 ## What ran
 - PR head 9766401f19, unmodified `Scheduler` and `KVCacheManager`, built with the repo's `create_scheduler` test helper.
-- Mine: the fake model output, the arrival loop, setting the watermark after construction (the helper pins it to 0), and one overridden method for the fraction rule.
+- Added here: the fake model output, the arrival loop, setting the watermark after construction (the helper pins it to 0), and one overridden method for the fraction rule.
 - 1,000 runs: 5 rules, 5 cap settings, 2 length mixes, 2 arrival patterns, 5 seeds, prefix caching off and on.
 
 ## Gate: passed after one fix

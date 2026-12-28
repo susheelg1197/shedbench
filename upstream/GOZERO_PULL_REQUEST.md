@@ -1,4 +1,4 @@
-# Draft pull request for zeromicro/go-zero (NOT opened yet)
+# Pull request for zeromicro/go-zero (merged as [#5938](https://github.com/zeromicro/go-zero/pull/5938))
 
 Patch: [gozero-timeout-flush-status.patch](gozero-timeout-flush-status.patch)
 Reproducer: [../repro/gozero/flushstatus/main.go](../repro/gozero/flushstatus/main.go)

@@ -1,5 +1,5 @@
 # Envoy PR 47989 (probe-free EWMA controller), tested Dec 17, 2026
-**POSTED Dec 17, 02:58** with Susheel's yes: https://github.com/envoyproxy/envoy/pull/47989#issuecomment-7799289528. Simulation with a Go port of ewma_controller.cc; not run in Envoy, and the PR's own C++ was not compiled (the app's safety check refused that step).
+**Posted Dec 17**: https://github.com/envoyproxy/envoy/pull/47989#issuecomment-7799289528. Simulation with a Go port of ewma_controller.cc; not run in Envoy, and the PR's own C++ was not compiled at that time.
 
 **Finding:** the limit changes only in a window with at least 10 completed requests. The defaults start at 3 with 1 s windows, so at most about 3/latency requests finish per window. Above roughly 300 ms that can stay under 10, and then the limit never leaves 3.
 

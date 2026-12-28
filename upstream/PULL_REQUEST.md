@@ -1,6 +1,6 @@
 # Pull request for platinummonkey/go-concurrency-limits
 
-Opened Dec 12, 2026: https://github.com/platinummonkey/go-concurrency-limits/pull/274 (awaiting maintainer). Patch: [default-limiter-average-rtt.patch](default-limiter-average-rtt.patch), against `master` at
+Opened Dec 12, 2026: https://github.com/platinummonkey/go-concurrency-limits/pull/274 (merged, released in v1.0.3). Patch: [default-limiter-average-rtt.patch](default-limiter-average-rtt.patch), against `master` at
 `8ed1638` (v1.0.2 + 6). `go test ./...` passes.
 
 **Title:** limiter: add NewDefaultLimiterWithAverageRTT so Gradient2Limit can receive the window average
