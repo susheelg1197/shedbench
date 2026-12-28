@@ -19,4 +19,6 @@ The default's repeated work in the bursts falls from 35.0 to 21.0% (long) and fr
 
 With 2,048 tokens per step instead of 8,192 the gains move by at most 0.4 points ([table](TOKENS-PER-STEP.md)). All tables: [bursts](table.md), [steady](steady_table.md). Run, from `vllm-kv-admission` after `run.sh`: `work/venv/bin/python gpu/prefix-caching/caching.py work/src OUT.json`. For steady traffic: `CACHING=1 STEADY=$PWD/gpu/steady work/venv/bin/python gpu/prefix-caching/steady_caching.py work/src $PWD OUT.json chat:above:default:0 ...`
 
-Limits: every prompt is different, so shared prompts are not covered; one pool of 32,768 tokens; synchronous scheduling.
+In bursts of 256 requests on pools of 16,384 to 65,536 tokens the 5% watermark gains 1.2 to 3.2% with caching on ([table](POOL-SIZES.md)).
+
+Limits: every prompt is different, so shared prompts are not covered; synchronous scheduling.

