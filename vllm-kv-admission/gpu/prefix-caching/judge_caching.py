@@ -33,6 +33,10 @@ if ("chat", "wm0.05") in G:
         print("CONSEQUENCE: recommend a watermark only with caching off; drop the proposal for vLLM's default")
     if mean(g) > 8:
         print("CONSEQUENCE: measured figures replace the modelled ones in the key points")
+    if min(g) <= 0 and 1 <= mean(g) <= 8:
+        print("CONSEQUENCE: not settled; print all three runs, advise to time it, do not post the proposal")
+    if min(g) > 0 and mean(g) < 1:
+        print("CONSEQUENCE: too small to matter in this case; do not post the proposal")
 if ("long", "wm0.05") in G:
     say("C3", "long: the mean gain of 5% is 1 to 6%", 1 <= mean(G["long", "wm0.05"]) <= 6, f"{mean(G['long', 'wm0.05']):+.1f}")
 if len(G) == 6:

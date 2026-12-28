@@ -16,3 +16,8 @@ Written 2026-12-28 06:43, before any GPU run with caching on. Known: every resul
 - C2 fails high (above 8%): the modelled figures leave the article's key points and the measured ones replace them.
 - C4 fails: the advice "keep prefix caching on" is removed.
 - A run counts only if answer lengths, stop counts and token counts agree, as before. If fewer than 18 runs finish, the missing ones are named and nothing is judged for that workload.
+
+**Added 2026-12-28 10:24, still before any GPU run with caching on.** Two outcomes for chat had no fixed consequence:
+- C1 fails, but the mean gain is 1 to 8%: three runs do not settle it. The article prints all three numbers and says "try it and time it". The proposal to change vLLM's default is not posted.
+- C1 holds, but the mean gain is below 1%: the article says the gain is too small to matter in this case. The proposal is not posted.
+- If C1 fails and the mean is above 8%, the measured figures are used, with all three numbers.
