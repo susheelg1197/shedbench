@@ -1,0 +1,37 @@
+"""The whole next_session.ipynb on the stand-in engine: cut after the caching runs, resumed on a new machine, then run again.
+usage: SPD=TEMP_DIR python test_next_session.py PATH/TO/steady   (needs the network for the pinned files; no GPU)"""
+import json,os,sys,types,shutil,pathlib,tempfile,hashlib,contextlib,io,collections
+HERE=pathlib.Path(sys.argv[1]); top=pathlib.Path(tempfile.mkdtemp(dir=os.environ["SPD"])); (top/"bin").mkdir()
+sys.path.insert(0,str(HERE)); import selftest
+fk=top/"fake_engine.py"; s=(HERE/"fake_engine.py").read_text(); a="    def get_metrics(self):"; assert s.count(a)==1
+c="enable_caching=False"; assert s.count(c)==1
+fk.write_text(s.replace(c,"enable_caching=kw.get('enable_prefix_caching',False)").replace(a,"    def reset_prefix_cache(self): return True\n"+a))
+fake=top/"python"; fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fk}" "$@"\n'); fake.chmod(0o755)
+smi=top/"bin/nvidia-smi"; smi.write_text(selftest.FAKE_SMI); smi.chmod(0o755)
+shutil.disk_usage=lambda p: types.SimpleNamespace(free=50e9)
+os.environ.update(PATH=f"{top}/bin:"+os.environ["PATH"],FAKE_GPU="Tesla T4",PYTHONDONTWRITEBYTECODE="1")
+cells=["".join(c["source"]) for c in json.load(open(HERE/"next-session/next_session.ipynb"))["cells"] if c["cell_type"]=="code"]
+fsha=hashlib.sha256(fk.read_bytes()).hexdigest()
+def session(base,card,upto=None):
+    base.mkdir(exist_ok=True); os.environ.update(ADMISSION_BASE=str(base),FAKE_CARD=card); g={"__name__":"__main__"}; err=None
+    for m in ("analyze","steady"): sys.modules.pop(m,None)
+    keep=list(sys.path); out=io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            for c in cells:
+                t=c.split("\n",1)[0]
+                if upto and upto in t: break
+                if any(x in t for x in ("Install vLLM","Apply the PR","Download the model")):
+                    g["S"]["done"].update(install=True,patch=True,model=True); g.update(PY=str(fake),MODEL_DIR="x",FILES={f:["",fsha] for f in "abcd"}); continue
+                exec(compile(c,t,"exec"),g)
+    except Exception as e: err=repr(e)[:600]
+    sys.path[:]=keep; return g,err,out.getvalue()
+def show(tag,base,err,out):
+    o=base/"admission_gpu_steady"; R=[json.loads(l) for l in open(o/"results.jsonl")]; C=[json.loads(l) for l in open(o/"results_caching.jsonl")] if (o/"results_caching.jsonl").exists() else []
+    print(tag,"err",err,"| main rows",len(R),dict(collections.Counter((r["phase"],r["work"]) for r in R)),"| caching",len(C),"dups",len(C)-len({(r["setting"],r["work"],r["seed"]) for r in C}))
+    print("   ",[l for l in out.splitlines() if l.startswith("DONE")])
+    print("    bench.py back to original:", "enable_prefix_caching=False" in (o/"bench.py").read_text())
+a=top/"a"; g,e,o=session(a,"one",upto="9. Repetition 1"); show("cut after caching",a,e,o)
+b=top/"b"; b.mkdir(); shutil.copy(a/"admission_gpu_steady/admission_gpu_steady_results.zip",b/"admission_gpu_steady_results (1).zip"); g,e,o=session(b,"two"); show("resumed on a new machine",b,e,o)
+n=sum(1 for _ in open(b/"admission_gpu_steady/results.jsonl")); g,e,o=session(b,"two"); show("Run all again",b,e,o); print("    new rows on the third pass:",sum(1 for _ in open(b/"admission_gpu_steady/results.jsonl"))-n)
+shutil.rmtree(top)
