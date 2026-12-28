@@ -1,6 +1,6 @@
 """Would holding back a little cache help your vLLM server? Try it on your own load, without a GPU.
 
-    bash run.sh                                   # once: fetches vLLM's scheduler, about 1 GB
+    SETUP_ONLY=1 bash run.sh                      # once: fetches vLLM's scheduler, about 1 GB
     work/venv/bin/python try_your_load.py LOAD.csv --cache-tokens 262144
 
 LOAD.csv has a header and one line per request: arrival_s,prompt_tokens,output_tokens
@@ -91,7 +91,7 @@ def replay(job):
 
 def main():
     o = vars(options()); reqs = read(o["load"])
-    if not os.path.isdir(o["vllm"]): sys.exit("run `bash run.sh` first")
+    if not os.path.isdir(o["vllm"]): sys.exit("run `SETUP_ONLY=1 bash run.sh` first")
     try: mine = tuple(float(x) for x in o["clock"].split(",")); assert len(mine) == 3 and min(mine) >= 0 and sum(mine) > 0
     except (ValueError, AssertionError): sys.exit("--clock needs three numbers, for example 15.38,1.205,0.287")
     if o["cache_tokens"] < max(p + n for _, p, n in reqs) + 32: sys.exit("the longest request alone does not fit in --cache-tokens")
