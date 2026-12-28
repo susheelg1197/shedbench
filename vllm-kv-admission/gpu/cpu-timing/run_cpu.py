@@ -13,7 +13,7 @@ PATCH = [
 
 def trial():
     """A small made-up burst. It overflows the cache on purpose, and says nothing about the real cases."""
-    return dict(requests=[(300, 200 + 10 * k) for k in range(24)], expected={}, blocks=512)
+    return dict(requests=[(300, 200 + 10 * k) for k in range(24)], expected={}, blocks=256)
 
 
 def one(case, setting, caching, out, order):
@@ -26,18 +26,18 @@ def one(case, setting, caching, out, order):
     B = {"__name__": "bench", "__file__": os.path.join(HERE, "bench.py"), "CACHING": caching}
     exec(compile(text, "bench.py", "exec"), B)
     c = trial() if case == "trial" else json.load(open(os.path.join(HERE, "cases.json")))[case]
-    blocks = c.get("blocks", 2048)
+    blocks = c.get("blocks", 1024)
     import torch, vllm
     from vllm import LLM
     t = time.time()
-    llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=16, num_gpu_blocks_override=blocks,
+    llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
               max_num_batched_tokens=8192, max_num_seqs=256, enable_prefix_caching=caching, disable_log_stats=False,
               async_scheduling=False, seed=0, **({"watermark": 0.05} if setting == "wm0.05" else {}))
     sched = llm.llm_engine.engine_core.engine_core.scheduler
     got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
                caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
                asynchronous=bool(sched.scheduler_config.async_scheduling))
-    want = dict(watermark=0.05 if setting == "wm0.05" else 0.0, blocks=blocks, block_size=16, caching=caching, seqs=256, batch=8192, asynchronous=False)
+    want = dict(watermark=0.05 if setting == "wm0.05" else 0.0, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=False)
     assert got == want, (got, want)
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
