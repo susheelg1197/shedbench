@@ -24,6 +24,8 @@ The minimum answers faster only because it leaves part of the server idle. With 
 
 The minimum drifts the same way at tolerance 1.5 when the spread is small (sigma 0.25 and 0.5). The same drift exists at tolerance 1 but is slow: the mean-fed limit went from about 76 to 98 on average within the hour.
 
+The drift is known. For the Java original, [Netflix/concurrency-limits#244](https://github.com/Netflix/concurrency-limits/issues/244) explains it for any lasting overload (December 2, 2026), and [#137](https://github.com/Netflix/concurrency-limits/issues/137) reported the case of a constant timeout in 2019. What this folder adds is how fast and how far it goes in one setup, and that a limiter fed the minimum drifts too when its noise is small.
+
 So a higher tolerance removes false rejections, but it needs a cap close to what the server can run at once.
 
 [Predictions](PREDICTIONS.md), written before the runs: all six held. [Full output](output.txt), including both caps at tolerance 1 and the first two minutes. At sigma 0.5 the minimum-fed limiter rejects 19.6% before the overload, more than the 13.3% of the four-hour runs in papersim, because its limit wanders slowly and these runs are shorter.
