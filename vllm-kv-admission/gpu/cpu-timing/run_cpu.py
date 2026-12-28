@@ -1,0 +1,78 @@
+"""Timed bursts on vLLM's CPU backend, prefix caching off and on, default and 5% watermark.
+usage: python run_cpu.py CASE OUT.jsonl [first]     CASE: long-0 .. chat-2, or trial. `first` rotates the order of the four settings.
+Every setting gets its own process and engine; all four run one after another on the same machine."""
+import gc, hashlib, json, os, platform, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+SETTINGS = [("default", False), ("wm0.05", True), ("wm0.05", False), ("default", True)]
+MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+PATCH = [
+    ("    gc.collect()\n    assert meter.pool", "    gc.collect()\n    assert (not CACHING) or llm.reset_prefix_cache(), 'the prefix cache was not emptied'\n    assert meter.pool"),
+    ("ledger_ok=meter.scheduled == needed + lost,", "ledger_ok=(needed <= meter.scheduled <= needed + lost) if CACHING else meter.scheduled == needed + lost,"),
+]
+
+
+def trial():
+    """A small made-up burst. It overflows the cache on purpose, and says nothing about the real cases."""
+    return dict(requests=[(300, 200 + 10 * k) for k in range(24)], expected={}, blocks=256)
+
+
+def one(case, setting, caching, out, order):
+    os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"
+    text = open(os.path.join(HERE, "bench.py")).read()
+    for a, b in PATCH:
+        assert text.count(a) == 1
+        text = text.replace(a, b)
+    sys.path.insert(0, HERE)
+    B = {"__name__": "bench", "__file__": os.path.join(HERE, "bench.py"), "CACHING": caching}
+    exec(compile(text, "bench.py", "exec"), B)
+    c = trial() if case == "trial" else json.load(open(os.path.join(HERE, "cases.json")))[case]
+    blocks = c.get("blocks", 1024)
+    import torch, vllm
+    from vllm import LLM
+    t = time.time()
+    llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
+              max_num_batched_tokens=8192, max_num_seqs=256, enable_prefix_caching=caching, disable_log_stats=False,
+              async_scheduling=False, seed=0, **({"watermark": 0.05} if setting == "wm0.05" else {}))
+    sched = llm.llm_engine.engine_core.engine_core.scheduler
+    got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
+               caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
+               asynchronous=bool(sched.scheduler_config.async_scheduling))
+    want = dict(watermark=0.05 if setting == "wm0.05" else 0.0, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=False)
+    assert got == want, (got, want)
+    start = time.time() - t
+    eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
+    B["one_run"](llm, sched, meter, eos, [(0.0, 256, 32)] * 8, "probe", 0, 0, 1e9)      # warm-up, not measured
+    reqs = [(0.0, p, o) for p, o in c["requests"]]
+    r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", 0, 0, 1e9)
+    exp = c["expected"].get(f"{setting}|{'on' if caching else 'off'}")
+    row = dict(case=case, setting=setting, caching=caching, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
+               steps=len(meter.rec.steps), scheduled=meter.scheduled, expected=exp, replay_ok=None if exp is None else [len(meter.rec.lost), len(meter.rec.steps), meter.scheduled] == exp,
+               lengths_ok=r["lengths_ok"], ledger_ok=r["ledger_ok"], completed=r["completed"], ttft_mean=r["ttft_mean"], engine_start_s=round(start, 1),
+               vllm=vllm.__version__, torch=torch.__version__, machine=machine(), job=os.environ.get("GITHUB_RUN_ID"), rep=os.environ.get("REP"), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               # start, one-token parts, other tokens of every step: enough to fit the cost of a step again
+               step_log=[[round(s[0], 4), s[1], s[2]] for s in meter.rec.steps] + [[round(r["end"], 4), 0, 0]])
+    with open(out, "a") as f:
+        f.write(json.dumps(row) + "\n")
+    print("ROW", {k: v for k, v in row.items() if k != "step_log"}, flush=True)
+
+
+def machine():
+    try:
+        cpu = subprocess.run(["lscpu"], capture_output=True, text=True).stdout
+        name = [x.split(":", 1)[1].strip() for x in cpu.splitlines() if x.startswith("Model name")]
+        flags = [f for f in ("avx2", "avx512f", "avx512_bf16", "amx_bf16", "bf16", "sve2") if f in cpu.split()]
+        return dict(name=", ".join(name), flags=flags, cpus=os.cpu_count(), arch=platform.machine())
+    except OSError:
+        return platform.platform()
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "one":
+        one(sys.argv[2], sys.argv[3], sys.argv[4] == "on", sys.argv[5], int(sys.argv[6]))
+    else:
+        case, out, first = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0
+        order = SETTINGS[first:] + SETTINGS[:first]
+        bad = 0
+        for k, (s, c) in enumerate(order):
+            bad += subprocess.run([sys.executable, __file__, "one", case, s, "on" if c else "off", out, str(k)]).returncode != 0
+        sys.exit(1 if bad else 0)
