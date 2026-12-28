@@ -1,0 +1,41 @@
+function                    m   N  window s  refused %, calculated | N: p90 true, calculated at close (ms, 70% load)
+F1 5fb02cfeb979/8e5f533dbf10   3   50     5.08     7.31
+F1 5fb02cfeb979/8e5f533dbf10  50   50     0.16     0.02
+F1 5fb02cfeb979/8e5f533dbf10  50  500     1.02     0.09
+F1 5fb02cfeb979/8e5f533dbf10  51  500     1.01     0.07
+   p90 true 94, N=50 reads 80, N=500 reads 89; share of true: 0.85 0.95; cv 3.0, max 15.1 s
+F2 70b9cea7ca26/30aa434528bc   3   50     7.19    10.11
+F2 70b9cea7ca26/30aa434528bc  50   50     0.14     0.02
+F2 70b9cea7ca26/30aa434528bc  50  500     1.02     0.11
+F2 70b9cea7ca26/30aa434528bc  51  500     1.00     0.07
+   p90 true 103, N=50 reads 48, N=500 reads 80; share of true: 0.46 0.77; cv 5.3, max 10.1 s
+F3 734272c01926/313c03f53a0d   3   50     3.78     5.50
+F3 734272c01926/313c03f53a0d  50   50     0.15     0.02
+F3 734272c01926/313c03f53a0d  50  500     1.02     0.09
+F3 734272c01926/313c03f53a0d  51  500     1.01     0.08
+   p90 true 108, N=50 reads 60, N=500 reads 94; share of true: 0.55 0.87; cv 3.1, max 13.8 s
+F4 734272c01926/556ccf8758c8   3   50     1.58     2.30
+F4 734272c01926/556ccf8758c8  50   50     0.17     0.02
+F4 734272c01926/556ccf8758c8  50  500     1.02     0.09
+F4 734272c01926/556ccf8758c8  51  500     1.02     0.07
+   p90 true 195, N=50 reads 68, N=500 reads 186; share of true: 0.35 0.96; cv 0.8, max 0.3 s
+F5 734272c01926/9b61fd55aa09   3   50     1.69     2.46
+F5 734272c01926/9b61fd55aa09  50   50     0.16     0.02
+F5 734272c01926/9b61fd55aa09  50  500     1.02     0.09
+F5 734272c01926/9b61fd55aa09  51  500     1.02     0.07
+   p90 true 205, N=50 reads 53, N=500 reads 200; share of true: 0.26 0.97; cv 1.2, max 0.6 s
+F6 7958f89676bf/cc5bb2108cc7   3   50     8.48    11.73
+F6 7958f89676bf/cc5bb2108cc7  50   50     0.14     0.02
+F6 7958f89676bf/cc5bb2108cc7  50  500     1.01     0.11
+F6 7958f89676bf/cc5bb2108cc7  51  500     1.00     0.08
+   p90 true 51, N=50 reads 48, N=500 reads 50; share of true: 0.94 0.99; cv 6.2, max 13.8 s
+F7 938e7f49544b/6b2db9577368   3   50     6.95     9.80
+F7 938e7f49544b/6b2db9577368  50   50     0.13     0.02
+F7 938e7f49544b/6b2db9577368  50  500     1.03     0.11
+F7 938e7f49544b/6b2db9577368  51  500     1.01     0.08
+   p90 true 141, N=50 reads 31, N=500 reads 46; share of true: 0.22 0.33; cv 4.5, max 18.7 s
+F8 b1034a4b3896/7b0f28ac70d3   3   50     2.58     3.78
+F8 b1034a4b3896/7b0f28ac70d3  50   50     0.15     0.02
+F8 b1034a4b3896/7b0f28ac70d3  50  500     1.03     0.10
+F8 b1034a4b3896/7b0f28ac70d3  51  500     1.01     0.08
+   p90 true 107, N=50 reads 62, N=500 reads 72; share of true: 0.58 0.68; cv 2.2, max 3.0 s
