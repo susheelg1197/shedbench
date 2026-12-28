@@ -20,6 +20,7 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ.setdefault("VLLM_LOGGING_LEVEL", "ERROR")
 
 from tests.v1.core.utils import EOS_TOKEN_ID, create_scheduler  # noqa: E402
+import vllm.triton_utils  # noqa: E402
 from vllm.sampling_params import SamplingParams  # noqa: E402
 from vllm.utils.hashing import sha256  # noqa: E402
 from vllm.v1.core.kv_cache_utils import (  # noqa: E402
@@ -56,6 +57,7 @@ class FractionScheduler(Scheduler):
 
 
 def build(rule, blocks, max_len, prefix_caching):
+    vllm.triton_utils.HAS_TRITON = True  # vLLM asks for it on x86 CPUs to run models; none is run here
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "config.json"), "w") as f:
             json.dump(OPT, f)
