@@ -10,6 +10,7 @@ def mk(g, arms):
         k = json.loads(json.dumps(S['clusters'][0]).replace(old, name).replace('"port_value": 11000', f'"port_value": {11000+i}'))
         f = l['filter_chains'][0]['filters'][0]['typed_config']['http_filters'][0]['typed_config']; gc = f['gradient_controller_config']
         if kind == 'ewma': del f['gradient_controller_config']; f['ewma_controller_config'] = {}
+        elif kind == 'ewma64': del f['gradient_controller_config']; f['ewma_controller_config'] = {'initial_concurrency': 64}
         elif kind == 'gradient': # the settings the paper recommends
             gc['concurrency_limit_params']['min_concurrency_limit'] = 51; gc['min_rtt_calc_params'].update(min_concurrency=51, request_count=500)
         else: raise ValueError(kind)
@@ -24,3 +25,5 @@ ov = dict(Phases=[[300, .5], [6600, 2], [600, 2]])
 mk('over', [('o_ewma1', 'ewma', ov), ('o_ewma2', 'ewma', ov), ('o_gradient', 'gradient', ov)])
 sl = dict(Mean=1000, Phases=[[600, .7], [900, .7]])
 mk('slow', [('l_ewma1', 'ewma', sl), ('l_ewma2', 'ewma', sl), ('l_ewmatrace', 'ewma', dict(sl, Trace=FULL['snP'], Ordered=True))])
+b = dict(Phases=[[180, .7], [300, .7]])
+mk('start', [('b_def', 'ewma', b), ('b_i64', 'ewma64', b), ('b_deftrace', 'ewma', dict(b, Trace=FULL['snP'], Ordered=True)), ('b_i64trace', 'ewma64', dict(b, Trace=FULL['snP'], Ordered=True))])

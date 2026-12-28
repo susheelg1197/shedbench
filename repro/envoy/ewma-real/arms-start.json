@@ -1,0 +1,62 @@
+[
+ {
+  "Name": "b_def",
+  "Port": 10000,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    300,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "b_i64",
+  "Port": 10001,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    300,
+    0.7
+   ]
+  ]
+ },
+ {
+  "Name": "b_deftrace",
+  "Port": 10002,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    300,
+    0.7
+   ]
+  ],
+  "Trace": "MS_51052/snPEbQbBcv",
+  "Ordered": true
+ },
+ {
+  "Name": "b_i64trace",
+  "Port": 10003,
+  "Phases": [
+   [
+    180,
+    0.7
+   ],
+   [
+    300,
+    0.7
+   ]
+  ],
+  "Trace": "MS_51052/snPEbQbBcv",
+  "Ordered": true
+ }
+]
