@@ -199,5 +199,5 @@ Two tests made after the preprint, not in it:
 - [Two of the 19 trace services contain 111 calls that look like timeouts](repro/papertrace-notimeout). They cause both
   cases in which the average also fails. Without them the average rejects nothing at 70% load.
 - A real overload, [simulated for an hour](repro/paperoverload) and [run on a real server for twenty
-  minutes](repro/paperoverload-server), with matching results. At tolerance 1 the average still protects the server. At
-  1.5 only the cap on the limit does, a drift already reported for the Java original.
+  minutes](repro/paperoverload-server), with matching results. At tolerance 1 the average keeps the server busy, but its limit drifts up: the median response time doubles within an hour of overload and keeps growing. At
+  1.5 it drifts much faster and only the cap on the limit stops it, as already reported for the Java original.

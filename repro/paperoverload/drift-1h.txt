@@ -1,0 +1,54 @@
+== arrivals at 150%, sigma 0.25, unloaded median 78 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  145
+  0-10 min     rejected  33.4%  work 100.0%  median    89 ms, 1.15 times unloaded  limit   75
+  10-20 min    rejected  33.3%  work 100.0%  median    98 ms, 1.27 times unloaded  limit   82
+  20-30 min    rejected  33.3%  work 100.0%  median   108 ms, 1.39 times unloaded  limit   90
+  30-40 min    rejected  33.3%  work 100.0%  median   118 ms, 1.52 times unloaded  limit   98
+  40-50 min    rejected  33.3%  work 100.0%  median   127 ms, 1.64 times unloaded  limit  106
+  50-60 min    rejected  33.3%  work 100.0%  median   137 ms, 1.77 times unloaded  limit  113
+  after        rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  145
+== arrivals at 150%, sigma 0.50, unloaded median 71 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  143
+  0-10 min     rejected  33.4%  work 100.0%  median    83 ms, 1.17 times unloaded  limit   75
+  10-20 min    rejected  33.3%  work 100.0%  median    92 ms, 1.30 times unloaded  limit   82
+  20-30 min    rejected  33.3%  work 100.0%  median   101 ms, 1.43 times unloaded  limit   90
+  30-40 min    rejected  33.3%  work 100.0%  median   111 ms, 1.57 times unloaded  limit   98
+  40-50 min    rejected  33.3%  work 100.0%  median   121 ms, 1.71 times unloaded  limit  106
+  50-60 min    rejected  33.3%  work 100.0%  median   130 ms, 1.84 times unloaded  limit  113
+  after        rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  144
+== arrivals at 150%, sigma 1.00, unloaded median 49 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  125
+  0-10 min     rejected  33.5%  work  99.9%  median    60 ms, 1.23 times unloaded  limit   74
+  10-20 min    rejected  33.3%  work 100.0%  median    68 ms, 1.40 times unloaded  limit   81
+  20-30 min    rejected  33.3%  work 100.0%  median    77 ms, 1.59 times unloaded  limit   88
+  30-40 min    rejected  33.2%  work 100.0%  median    86 ms, 1.77 times unloaded  limit   96
+  40-50 min    rejected  33.2%  work 100.0%  median    95 ms, 1.95 times unloaded  limit  102
+  50-60 min    rejected  33.3%  work 100.0%  median   103 ms, 2.12 times unloaded  limit  109
+  after        rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  141
+== half the workers lost, sigma 0.25, unloaded median 78 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  145
+  0-10 min     rejected  28.6%  work 100.0%  median   103 ms, 1.33 times unloaded  limit   45
+  10-20 min    rejected  28.6%  work 100.0%  median   121 ms, 1.56 times unloaded  limit   51
+  20-30 min    rejected  28.6%  work 100.0%  median   140 ms, 1.80 times unloaded  limit   59
+  30-40 min    rejected  28.6%  work 100.0%  median   159 ms, 2.05 times unloaded  limit   66
+  40-50 min    rejected  28.6%  work 100.0%  median   178 ms, 2.29 times unloaded  limit   74
+  50-60 min    rejected  28.6%  work 100.0%  median   197 ms, 2.54 times unloaded  limit   82
+  after        rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  144
+== half the workers lost, sigma 0.50, unloaded median 71 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  143
+  0-10 min     rejected  28.7%  work 100.0%  median    97 ms, 1.37 times unloaded  limit   45
+  10-20 min    rejected  28.6%  work 100.0%  median   114 ms, 1.62 times unloaded  limit   51
+  20-30 min    rejected  28.6%  work 100.0%  median   133 ms, 1.89 times unloaded  limit   59
+  30-40 min    rejected  28.5%  work 100.0%  median   152 ms, 2.16 times unloaded  limit   67
+  40-50 min    rejected  28.6%  work 100.0%  median   172 ms, 2.43 times unloaded  limit   74
+  50-60 min    rejected  28.5%  work 100.0%  median   191 ms, 2.70 times unloaded  limit   82
+  after        rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  143
+== half the workers lost, sigma 1.00, unloaded median 49 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  125
+  0-10 min     rejected  28.8%  work  99.9%  median    73 ms, 1.51 times unloaded  limit   44
+  10-20 min    rejected  28.6%  work 100.0%  median    91 ms, 1.87 times unloaded  limit   51
+  20-30 min    rejected  28.6%  work 100.0%  median   109 ms, 2.25 times unloaded  limit   58
+  30-40 min    rejected  28.5%  work 100.0%  median   127 ms, 2.62 times unloaded  limit   65
+  40-50 min    rejected  28.6%  work 100.0%  median   144 ms, 2.97 times unloaded  limit   71
+  50-60 min    rejected  28.5%  work 100.0%  median   161 ms, 3.31 times unloaded  limit   78
+  after        rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  140

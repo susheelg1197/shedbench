@@ -340,6 +340,30 @@ func main() {
 		path, title = p, "Trace "+p
 	}
 	fs := load(path)
+	if os.Getenv("SLOWEST") != "" { // what the slowest calls do to the mean-fed limiter, see azure/slowest.txt
+		fmt.Println("Mean-fed limiter, 70% load, 10 seeds, rejected % (min-max). Independent draws at tolerance 1 with all calls, then without the")
+		fmt.Println("slowest 0.1, 0.5 and 1%; last two: calls in recorded order at tolerance 1 and 1.5")
+		for _, f := range fs {
+			all := rts(f)
+			fmt.Printf("%-26s", f.name)
+			for _, p := range []float64{1, 0.999, 0.995, 0.99} {
+				var x []float64
+				for _, v := range all {
+					if v <= pct(all, p) {
+						x = append(x, v)
+					}
+				}
+				m, lo, hi, _ := run(subset(x), true, 0.7, 1)
+				fmt.Printf(" %5.1f (%4.1f-%4.1f)", m, lo, hi)
+			}
+			for _, tol := range []float64{1, 1.5} {
+				m, lo, hi, _ := run(ordered(f), true, 0.7, tol)
+				fmt.Printf(" | %5.1f (%4.1f-%4.1f)", m, lo, hi)
+			}
+			fmt.Println()
+		}
+		return
+	}
 	total := 0
 	for _, f := range fs {
 		total += len(f.calls)

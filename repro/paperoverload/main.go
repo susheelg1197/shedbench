@@ -152,11 +152,42 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 
 func main() {
 	short := flag.Bool("short", false, "the schedule of ../paperoverload-server: 5 min at 70%, 20 min of overload, 5 min at 70%")
+	drift := flag.Float64("drift", 0, "hours: print only the mean-fed limiter at tolerance 1, cap 1000, in ten-minute slices of an overload this long")
 	flag.Parse()
 	if *short {
 		start, stop, secs = 300, 1500, 1800
 		edges = []float64{120, start, start + 30, start + 120, start + 600, stop, stop + 120, secs}
 		names = []string{"before", "0-30 s", "30 s-2 min", "2-10 min", "10-20 min", "after 0-2 min", "after 2-5 min"}
+	}
+	if *drift > 0 {
+		stop = start + 3600**drift
+		secs = stop + 1800
+		edges, names = []float64{600}, []string{"before"}
+		for t := start; t < stop; t += 600 {
+			edges, names = append(edges, t), append(names, fmt.Sprintf("%.0f-%.0f min", (t-start)/60, (t-start)/60+10))
+		}
+		edges, names = append(edges, stop, secs), append(names, "after")
+		for _, halve := range []bool{false, true} {
+			for _, sigma := range []float64{0.25, 0.5, 1} {
+				un := 1000 * mean * math.Exp(-sigma*sigma/2)
+				fmt.Printf("== %s, sigma %.2f, unloaded median %.0f ms, mean of %d seeds\n", map[bool]string{false: "arrivals at 150%", true: "half the workers lost"}[halve], sigma, un, seeds)
+				var res [seeds][]cell
+				var wg sync.WaitGroup
+				for s := range res {
+					wg.Add(1)
+					go func() { defer wg.Done(); res[s] = sim(sigma, 2, 1000, 1, halve, uint64(s)) }()
+				}
+				wg.Wait()
+				for i, n := range names {
+					var m cell
+					for _, x := range res {
+						m.rej, m.work, m.p50, m.lim = m.rej+x[i].rej/seeds, m.work+x[i].work/seeds, m.p50+x[i].p50/seeds, m.lim+x[i].lim/seeds
+					}
+					fmt.Printf("  %-12s rejected %5.1f%%  work %5.1f%%  median %5.0f ms, %.2f times unloaded  limit %4.0f\n", n, m.rej, m.work, m.p50, m.p50/un, m.lim)
+				}
+			}
+		}
+		return
 	}
 	for _, halve := range []bool{false, true} {
 		fmt.Printf("== overload by %s, %.0f min; mean of %d seeds (range of rejected)\n", map[bool]string{false: "arrivals at 150%", true: "losing half the workers"}[halve], (stop-start)/60, seeds)
