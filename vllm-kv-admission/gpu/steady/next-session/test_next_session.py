@@ -5,7 +5,8 @@ HERE=pathlib.Path(sys.argv[1]); top=pathlib.Path(tempfile.mkdtemp(dir=os.environ
 sys.path.insert(0,str(HERE)); import selftest
 fk=top/"fake_engine.py"; s=(HERE/"fake_engine.py").read_text(); a="    def get_metrics(self):"; assert s.count(a)==1
 c="enable_caching=False"; assert s.count(c)==1
-fk.write_text(s.replace(c,"enable_caching=kw.get('enable_prefix_caching',False)").replace(a,"    def reset_prefix_cache(self): return True\n"+a))
+d="async_scheduling=False, max_num_seqs"; assert s.count(d)==1; e="types.SimpleNamespace(scheduler=self.s)"; assert s.count(e)==1; f="    @property\n    def total(self)"; assert s.count(f)==1
+fk.write_text(s.replace(c,"enable_caching=kw.get('enable_prefix_caching',False)").replace(d,"async_scheduling=kw.get('async_scheduling',False), max_num_seqs").replace(e,"types.SimpleNamespace(scheduler=self.s, batch_queue=[])").replace(f,"    @property\n    def num_output_tokens(self): return self.out\n"+f).replace(a,"    def reset_prefix_cache(self): return True\n"+a))
 fake=top/"python"; fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fk}" "$@"\n'); fake.chmod(0o755)
 smi=top/"bin/nvidia-smi"; smi.write_text(selftest.FAKE_SMI); smi.chmod(0o755)
 shutil.disk_usage=lambda p: types.SimpleNamespace(free=50e9)
@@ -29,6 +30,7 @@ def session(base,card,upto=None):
 def show(tag,base,err,out):
     o=base/"admission_gpu_steady"; R=[json.loads(l) for l in open(o/"results.jsonl")]; C=[json.loads(l) for l in open(o/"results_caching.jsonl")] if (o/"results_caching.jsonl").exists() else []
     print(tag,"err",err,"| main rows",len(R),dict(collections.Counter((r["phase"],r["work"]) for r in R)),"| caching",len(C),"dups",len(C)-len({(r["setting"],r["work"],r["seed"]) for r in C}))
+    q=o/"results_async.jsonl"; Q=[json.loads(l) for l in open(q)] if q.exists() else []; print("    async rows",len(Q),"distinct",len({(r["setting"],r["work"],r["seed"]) for r in Q}),"all flags on",all(r["env"]["running_settings"]["async_scheduling"] and r["env"]["running_settings"]["prefix_caching"] for r in Q),"checks",all(r["lengths_ok"] and r["ledger_ok"] for r in Q))
     print("   ",[l for l in out.splitlines() if l.startswith("DONE")])
     print("    bench.py back to original:", "enable_prefix_caching=False" in (o/"bench.py").read_text())
 a=top/"a"; g,e,o=session(a,"one",upto="9. Repetition 1"); show("cut after caching",a,e,o)
