@@ -6,6 +6,11 @@ sys.path.insert(0,str(HERE)); import selftest
 fk=top/"fake_engine.py"; s=(HERE/"fake_engine.py").read_text(); a="    def get_metrics(self):"; assert s.count(a)==1
 c="enable_caching=False"; assert s.count(c)==1
 d="async_scheduling=False, max_num_seqs"; assert s.count(d)==1; e="types.SimpleNamespace(scheduler=self.s)"; assert s.count(e)==1; f="    @property\n    def total(self)"; assert s.count(f)==1
+# a decode-only server: the prompt is there at the first start, all but its last token; after a stop it is computed again
+for old,new in (("        self.waiting, self.running, self.requests","        self.connector=type((kw.get('kv_transfer_config') or {}).get('kv_connector','NoneType'),(),{})(); self.ready=bool(kw.get('kv_transfer_config')); self.given=set()\n        self.waiting, self.running, self.requests"),
+                ("x = min(r.total, left); whole = self.need(r.total)","new = self.ready and r.rid not in self.given; have = r.total - 1 if new else 0; x = min(r.total - have, left); whole = self.need(r.total)"),
+                ("r.blocks = self.need(x); self.pool.free -= r.blocks; n[r.rid] = x","r.num_computed_tokens = have; self.given.add(r.rid); r.blocks = self.need(have + x); self.pool.free -= r.blocks; n[r.rid] = x")):
+    assert s.count(old)==1,old; s=s.replace(old,new)
 fk.write_text(s.replace(c,"enable_caching=kw.get('enable_prefix_caching',False)").replace(d,"async_scheduling=kw.get('async_scheduling',False), max_num_seqs").replace(e,"types.SimpleNamespace(scheduler=self.s, batch_queue=[])").replace(f,"    @property\n    def num_output_tokens(self): return self.out\n"+f).replace(a,"    def reset_prefix_cache(self): return True\n"+a))
 fake=top/"python"; fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fk}" "$@"\n'); fake.chmod(0o755)
 smi=top/"bin/nvidia-smi"; smi.write_text(selftest.FAKE_SMI); smi.chmod(0o755)
@@ -32,6 +37,7 @@ def show(tag,base,err,out):
     print(tag,"err",err,"| main rows",len(R),dict(collections.Counter((r["phase"],r["work"]) for r in R)),"| caching",len(C),"dups",len(C)-len({(r["setting"],r["work"],r["seed"]) for r in C}))
     q=o/"results_async.jsonl"; Q=[json.loads(l) for l in open(q)] if q.exists() else []; print("    async rows",len(Q),"distinct",len({(r["setting"],r["work"],r["seed"]) for r in Q}),"all flags on",all(r["env"]["running_settings"]["async_scheduling"] and r["env"]["running_settings"]["prefix_caching"] for r in Q),"checks",all(r["lengths_ok"] and r["ledger_ok"] for r in Q))
     q=o/"results_bursts.jsonl"; Q=[json.loads(l) for l in open(q)] if q.exists() else []; print("    burst rows",len(Q),"distinct",len({(r["setting"],r["work"],r["load"],r["seed"]) for r in Q}),"caching on",all(r["env"]["running_settings"]["prefix_caching"] for r in Q),"complete",all(r["completed"]==128 for r in Q))
+    q=o/"results_decode.jsonl"; Q=[json.loads(l) for l in open(q)] if q.exists() else []; print("    decode rows",len(Q),"distinct",len({(r["setting"],r["load"],r["seed"]) for r in Q}),"connector",{r["env"]["running_settings"]["connector"] for r in Q},"ledger ok",all(r["ledger_ok"] and r["lengths_ok"] for r in Q))
     print("   ",[l for l in out.splitlines() if l.startswith("DONE")])
     print("    bench.py back to original:", "enable_prefix_caching=False" in (o/"bench.py").read_text())
 a=top/"a"; g,e,o=session(a,"one",upto="9. Repetition 1"); show("cut after caching",a,e,o)

@@ -28,7 +28,7 @@ Gain = default seconds / watermark seconds - 1, in one job. Intervals use the th
 
 **What this cannot show.** The size on a GPU, where reading a prompt is cheap compared with a step, so the repeated work weighs less. The network: prompts are ready at once, and the time a real transfer takes, during which its cache space is already reserved, is missing. Set-ups that fetch the cache again from another store after a stop. Arrivals over time. If D4 fails, we do not say that decode servers gain more.
 
-## Added December 29, 2:25 PM, while the CPU runs are going and before any result was read: what a T4 would do
+## Added December 29, 2:21 PM, while the CPU runs are going and before any result was read: what a T4 would do
 The same replay priced with the T4's recorded step times ([gpu_clock.py](gpu_clock.py)), means over three request sets (12 other sets in brackets); ranges are three forms of the clock:
 
 | Server | Prefix caching | Chat, 5% watermark | Long answers, 5% watermark |
@@ -42,7 +42,7 @@ The same replay priced with the T4's recorded step times ([gpu_clock.py](gpu_clo
 
 So the CPU should overstate it: on this GPU, chat would gain clearly more on a decode-only server and long answers about the same. Nothing here is timed on a decode-only GPU server yet.
 
-## A GPU test, planned December 29, 2:35 PM, not run yet
+## A GPU test, planned December 29, 2:22 PM, not run yet
 Chat bursts only, prefix caching off, default against 5%, the same three request sets, two passes in opposite order: 12 runs on a free T4 ([gpu_decode.py](gpu_decode.py)). It starts after the runs that were already waiting for this card.
 
 | | Prediction | Probability |
