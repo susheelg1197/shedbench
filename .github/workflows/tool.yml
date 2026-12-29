@@ -1,0 +1,27 @@
+# Fresh Linux install of try_your_load.py, then the example load. Expected stops: 93, 22, 6, 0.
+name: tool-linux2
+on:
+  push:
+    branches: [tool-linux2]
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Set up
+        working-directory: vllm-kv-admission
+        run: time SETUP_ONLY=1 bash run.sh
+      - name: Example load
+        working-directory: vllm-kv-admission
+        run: |
+          time work/venv/bin/python try_your_load.py example_load.csv --cache-tokens 32768 --json out.json
+          python3 -c "import json; r=json.load(open('out.json'))[:4]; s=[x['stops'] for x in r]; print(s); assert s==[93,22,6,0]"
+          du -sh work
