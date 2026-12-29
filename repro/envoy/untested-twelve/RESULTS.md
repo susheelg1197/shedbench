@@ -10,9 +10,13 @@ Predictions were written first ([PREDICTIONS.md](PREDICTIONS.md)). T1, T2 and T4
 | T10 | 0.77 | 2.2 | 16.3 / 15.0 | 0.17 / 0.15 |
 | other ten | 1.10 to 1.26 | 2.2 to 2.4 | 2.1 to 2.4 | at most 0.03 |
 
-**Why.** The defaults lose requests in two ways. While Envoy measures, it lets only 3 requests run; that loss is what the paper calculates. On services with a share below 1, the measured baseline is also too low, so healthy traffic looks slow and the limit stays low between measurements. The paper describes that second loss only for the documentation's example. The defaults have it too.
+**Why.** The defaults lose requests in two ways. While Envoy measures, it lets only 3 requests run; that loss is what the paper calculates. On T01 and T10 some baselines are also too low, so healthy traffic looks slow and the limit stays low between measurements. In the logs, 75 to 90% of the refusals on these two services fell in periods whose baseline, buffer included, was below the true median.
 
-**What this changes in the paper.** The statement that the calculation agrees with Envoy's defaults holds for services with a share of 1.04 or more: the paper's seven and these ten. No service between 0.77 and 1.04 was tested here with Alibaba's data; of Microsoft's functions, which were read before this rule was made, F2 (0.96) and F7 (0.98) did not lose more than calculated.
+**Correction (Dec 28, 19:58).** The first version of this page, and the predictions, gave the wrong cause for the low baselines: the bias of a window that closes before slow requests finish. The share in the table is calculated from that bias and ignores that the defaults let only 3 requests run. With 3 the bias is small, as the paper says. [windows.py](windows.py) simulates the window with that limit: the typical baseline is 0.94 (T01) and 0.98 (T10) of the true median, but in 20 and 29% of the windows it falls below 0.8, the point the buffer cannot make up. The same happens with 50 independent samples (15 and 22%). So the cause is chance: 50 requests are too few where the response times change steeply around the median. On the other ten this happens in at most 0.3% of the windows, on the paper's seven in at most 1.3%.
+
+So T1 and T2 held, but the number behind them picked the right services for the wrong reason. The new measure is not a finished rule either: on Microsoft's F7 23% of the simulated windows are too low, and F7 did not lose more than calculated.
+
+**What this changes in the paper.** The statement that the calculation agrees with Envoy's defaults holds for 17 of the 19 services. It leaves out the loss from baselines that are low by chance.
 
 One run per cell and machine. Response times are from a public trace, scaled to a mean of 80 ms, 64 workers, 70% load.
 
