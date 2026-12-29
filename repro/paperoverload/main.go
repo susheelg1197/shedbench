@@ -244,6 +244,8 @@ func rates() {
 		{"load 200%", 64, 4, 600, 0.2, 2, 1}, {"tolerance 1.2", 64, 4, 600, 0.2, 1.5, 1.2}, {"tolerance 1.5", 64, 4, 600, 0.2, 1.5, 1.5},
 		{"tol 1.1", 64, 4, 600, 0.2, 1.5, 1.1}, {"tol 2.0", 64, 4, 600, 0.2, 1.5, 2}, {"tol 1.5, long 1200", 64, 4, 1200, 0.2, 1.5, 1.5},
 		{"tol 1.5, long 300", 64, 4, 300, 0.2, 1.5, 1.5}, {"tol 1.3", 64, 4, 600, 0.2, 1.5, 1.3}, {"tol 1.5, smooth 0.1", 64, 4, 600, 0.1, 1.5, 1.5}, {"tol 1.5, 128 workers", 128, 4, 600, 0.2, 1.5, 1.5},
+		{"tol 1.5, allow 8", 64, 8, 600, 0.2, 1.5, 1.5}, {"tol 1.5, allow 2", 64, 2, 600, 0.2, 1.5, 1.5}, {"tol 1.3, smooth 0.1", 64, 4, 600, 0.1, 1.5, 1.3},
+		{"tol 2, 1200, allow 6", 64, 6, 1200, 0.2, 1.5, 2},
 	} {
 		workers, allowance, longWindow, smoothing, overLoad = c.workers, c.allowance, c.long, c.smooth, c.load
 		start, stop, secs = 1800, 1800+3*3600, 1800+3*3600+60
@@ -283,7 +285,8 @@ func rates() {
 			k := c.tol - 1
 			b := s + 1/T
 			grow := (math.Sqrt(b*b+4*s*k/T) - b) / 2
-			want, unit = math.Log((900+q/k)/(300+q/k))/grow/60, "minutes from 300 to 900"
+			top := math.Min(math.Max(s*q/grow-q/k, 300), 900) // from here the gradient is 1 and the limit gains s q per update
+			want, unit = (math.Log((top+q/k)/(300+q/k))/grow+(900-top)/(s*q))/60, "minutes from 300 to 900"
 		}
 		fmt.Printf("%-20s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
 	}

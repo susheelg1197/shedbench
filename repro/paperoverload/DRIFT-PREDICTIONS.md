@@ -50,3 +50,16 @@ Written December 29, 2026, 12:04, before the runs. Measured from a limit of 300 
 | F5 | tolerance 1.3 | 18.2 | 88% |
 | F6 | tolerance 1.5, smoothing 0.1 | 11.3 | 80% |
 | F7 | tolerance 1.5, 128 workers | 11.1 | 85% |
+
+## Outcome of the third round
+F1, F3 and F5 held (within 4%). **F2, F4, F6 and F7 failed**: 12.5, 12.5, 25.0 and 13.6 minutes, all slower than calculated ([rates-round3.txt](rates-round3.txt)). One cause, stated above as a condition and then not checked: the gradient cannot exceed 1, so the limit never gains more than s q per update, 0.8 places with the defaults. The exponential reaches that speed at a limit of s q / r - q / (k - 1), which is 483 at the defaults and tolerance 1.5. From there the climb is a straight line. With that, all eight settings above tolerance 1 are within 4%, after the fact.
+
+## Fourth round
+Written December 29, 2026, 12:07, before the runs, on settings not used so far. Exponential up to that limit, then s q per update. "Holds" means within 10%.
+
+| | Setting | Straight line from | Formula, minutes from 300 to 900 | Confidence |
+|---|---|---|---|---|
+| G1 | tolerance 1.5, allowance 8 | 966 | 10.9 | 90% |
+| G2 | tolerance 1.5, allowance 2 | 242 | 25.0 | 90% |
+| G3 | tolerance 1.3, smoothing 0.1 | 403 | 25.6 | 88% |
+| G4 | tolerance 2.0, long window 1200, allowance 6 | 725 | 11.3 | 85% |
