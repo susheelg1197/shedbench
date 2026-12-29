@@ -1,0 +1,65 @@
+Unable to find image 'envoyproxy/envoy:v1.40.2' locally
+v1.40.2: Pulling from envoyproxy/envoy
+98c4455a9898: Pulling fs layer
+24f018f26592: Pulling fs layer
+ae6cb4c3bd4a: Pulling fs layer
+0b33c1ebbdcc: Pulling fs layer
+6439c78c1744: Pulling fs layer
+347b6fcff69a: Pulling fs layer
+16f746176d10: Pulling fs layer
+b1685d53c571: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+347b6fcff69a: Waiting
+16f746176d10: Waiting
+4f4fb700ef54: Waiting
+b1685d53c571: Waiting
+0b33c1ebbdcc: Waiting
+6439c78c1744: Waiting
+24f018f26592: Verifying Checksum
+24f018f26592: Download complete
+ae6cb4c3bd4a: Verifying Checksum
+ae6cb4c3bd4a: Download complete
+0b33c1ebbdcc: Verifying Checksum
+0b33c1ebbdcc: Download complete
+98c4455a9898: Verifying Checksum
+98c4455a9898: Download complete
+347b6fcff69a: Verifying Checksum
+347b6fcff69a: Download complete
+16f746176d10: Verifying Checksum
+16f746176d10: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+b1685d53c571: Verifying Checksum
+b1685d53c571: Download complete
+98c4455a9898: Pull complete
+24f018f26592: Pull complete
+ae6cb4c3bd4a: Pull complete
+0b33c1ebbdcc: Pull complete
+6439c78c1744: Pull complete
+347b6fcff69a: Pull complete
+16f746176d10: Pull complete
+b1685d53c571: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb
+Status: Downloaded newer image for envoyproxy/envoy:v1.40.2
+/bin/bash: line 2: ulimit: open files: cannot modify limit: Operation not permitted
+VMy128_fix51                   load 0.7  503  45.02%  timeouts  0.00%  served/capacity  38.5%  p50     64 p99    177 ms  n 336417  lag 4 ms
+VMy128_fix64                   load 0.7  503  31.68%  timeouts  0.00%  served/capacity  47.8%  p50     64 p99    177 ms  n 336354  lag 5 ms
+VMy128_fix51                   load 0.9  503  56.83%  timeouts  0.00%  served/capacity  38.9%  p50     64 p99    177 ms  n 432566  lag 4 ms
+VMy128_fix80                   load 0.7  503  16.46%  timeouts  0.00%  served/capacity  58.5%  p50     64 p99    177 ms  n 336064  lag 5 ms
+VMy128_fix64                   load 0.9  503  45.95%  timeouts  0.00%  served/capacity  48.6%  p50     64 p99    177 ms  n 431859  lag 5 ms
+VMy128_fix51                   load 1.5  503  73.84%  timeouts  0.00%  served/capacity  39.2%  p50     64 p99    177 ms  n 431851  lag 4 ms
+VMy128_fix64                   load 1.5  503  67.18%  timeouts  0.00%  served/capacity  49.2%  p50     64 p99    177 ms  n 431699  lag 5 ms
+VMy128_fix51                   load 0.7  503  44.98%  timeouts  0.00%  served/capacity  38.5%  p50     64 p99    177 ms  n 235281  lag 4 ms
+VMy128_fix80                   load 0.9  503  32.87%  timeouts  0.00%  served/capacity  60.4%  p50     64 p99    177 ms  n 431700  lag 5 ms
+VMy128_fix64                   load 0.7  503  31.30%  timeouts  0.00%  served/capacity  48.1%  p50     64 p99    177 ms  n 234154  lag 5 ms
+VMy128_fix80                   load 1.5  503  59.05%  timeouts  0.00%  served/capacity  61.4%  p50     64 p99    177 ms  n 431969  lag 5 ms
+VMy128_adapt51                 load 0.7  503   0.15%  timeouts  0.00%  served/capacity  69.9%  p50     64 p99    177 ms  n 334889  lag 5 ms
+VMy128_fix80                   load 0.7  503  16.33%  timeouts  0.00%  served/capacity  58.6%  p50     64 p99    177 ms  n 234930  lag 5 ms
+VMy128_adapt51                 load 0.9  503   0.22%  timeouts  0.00%  served/capacity  89.8%  p50     66 p99    180 ms  n 433024  lag 5 ms
+VMy128_adapt51                 load 1.5  503  34.29%  timeouts  0.00%  served/capacity  98.6%  p50     80 p99    194 ms  n 431390  lag 5 ms
+VMy128_adapt51                 load 0.7  503   0.15%  timeouts  0.00%  served/capacity  69.9%  p50     64 p99    177 ms  n 234560  lag 5 ms
+http.VMy128_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 174563
+http.VMy128_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 929942
+http.VMy128_fix64.adaptive_concurrency.gradient_controller.rq_blocked: 757903
+http.VMy128_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 558184

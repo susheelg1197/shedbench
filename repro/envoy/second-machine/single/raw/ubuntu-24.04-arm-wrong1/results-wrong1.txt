@@ -1,0 +1,67 @@
+Unable to find image 'envoyproxy/envoy:v1.40.2' locally
+v1.40.2: Pulling from envoyproxy/envoy
+2ea2e315627a: Pulling fs layer
+3c92fe73c08d: Pulling fs layer
+2b68e9ad3f21: Pulling fs layer
+26da6bb1dad0: Pulling fs layer
+1e33851fb14a: Pulling fs layer
+5e92b4e49e4d: Pulling fs layer
+7fda0b968182: Pulling fs layer
+67ab0db4b8ea: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+26da6bb1dad0: Waiting
+1e33851fb14a: Waiting
+5e92b4e49e4d: Waiting
+7fda0b968182: Waiting
+67ab0db4b8ea: Waiting
+4f4fb700ef54: Waiting
+2b68e9ad3f21: Verifying Checksum
+2b68e9ad3f21: Download complete
+3c92fe73c08d: Verifying Checksum
+3c92fe73c08d: Download complete
+1e33851fb14a: Verifying Checksum
+1e33851fb14a: Download complete
+2ea2e315627a: Verifying Checksum
+2ea2e315627a: Download complete
+26da6bb1dad0: Verifying Checksum
+26da6bb1dad0: Download complete
+5e92b4e49e4d: Verifying Checksum
+5e92b4e49e4d: Download complete
+7fda0b968182: Verifying Checksum
+7fda0b968182: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+67ab0db4b8ea: Verifying Checksum
+67ab0db4b8ea: Download complete
+2ea2e315627a: Pull complete
+3c92fe73c08d: Pull complete
+2b68e9ad3f21: Pull complete
+26da6bb1dad0: Pull complete
+1e33851fb14a: Pull complete
+5e92b4e49e4d: Pull complete
+7fda0b968182: Pull complete
+67ab0db4b8ea: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb
+Status: Downloaded newer image for envoyproxy/envoy:v1.40.2
+/bin/bash: line 2: ulimit: open files: cannot modify limit: Operation not permitted
+Kra128_fix64                   load 0.7  503  31.21%  timeouts  0.00%  served/capacity  48.2%  p50     31 p99    362 ms  n 334889  lag 5 ms
+Kra128_fix64                   load 0.9  503  46.04%  timeouts  0.00%  served/capacity  48.6%  p50     31 p99    363 ms  n 433024  lag 5 ms
+Kra128_fix64                   load 1.5  503  67.28%  timeouts  0.00%  served/capacity  49.1%  p50     31 p99    361 ms  n 431390  lag 5 ms
+Kra128_fix64                   load 0.7  503  31.26%  timeouts  0.00%  served/capacity  48.1%  p50     31 p99    361 ms  n 234560  lag 5 ms
+Kra128_fix80                   load 0.7  503  16.08%  timeouts  0.00%  served/capacity  58.7%  p50     31 p99    365 ms  n 336354  lag 5 ms
+Kra128_fix80                   load 0.9  503  32.83%  timeouts  0.00%  served/capacity  60.5%  p50     31 p99    366 ms  n 431859  lag 5 ms
+Kra128_fix80                   load 1.5  503  59.08%  timeouts  0.00%  served/capacity  61.4%  p50     31 p99    362 ms  n 431699  lag 5 ms
+Kra128_fix80                   load 0.7  503  15.70%  timeouts  0.00%  served/capacity  59.0%  p50     31 p99    361 ms  n 234154  lag 5 ms
+Kra128_adapt51                 load 0.7  503   0.47%  timeouts  0.00%  served/capacity  69.7%  p50     31 p99    362 ms  n 336417  lag 5 ms
+Kra128_adapt51                 load 0.9  503   1.94%  timeouts  0.00%  served/capacity  88.3%  p50     31 p99    362 ms  n 432566  lag 5 ms
+Kra128_adapt51                 load 1.5  503  39.39%  timeouts  0.00%  served/capacity  90.9%  p50     48 p99    377 ms  n 431851  lag 5 ms
+Kra128_adapt51                 load 0.7  503   0.47%  timeouts  0.00%  served/capacity  69.7%  p50     31 p99    362 ms  n 235281  lag 5 ms
+Kra128_fix51                   load 0.7  503  44.91%  timeouts  0.00%  served/capacity  38.6%  p50     31 p99    361 ms  n 336064  lag 6 ms
+Kra128_fix51                   load 0.9  503  56.78%  timeouts  0.00%  served/capacity  38.9%  p50     31 p99    361 ms  n 431700  lag 6 ms
+Kra128_fix51                   load 1.5  503  73.88%  timeouts  0.00%  served/capacity  39.2%  p50     31 p99    361 ms  n 431969  lag 6 ms
+Kra128_fix51                   load 0.7  503  44.77%  timeouts  0.00%  served/capacity  38.7%  p50     31 p99    362 ms  n 234930  lag 6 ms
+http.Kra128_adapt51.adaptive_concurrency.gradient_controller.rq_blocked: 210172
+http.Kra128_fix51.adaptive_concurrency.gradient_controller.rq_blocked: 927117
+http.Kra128_fix64.adaptive_concurrency.gradient_controller.rq_blocked: 755424
+http.Kra128_fix80.adaptive_concurrency.gradient_controller.rq_blocked: 554228

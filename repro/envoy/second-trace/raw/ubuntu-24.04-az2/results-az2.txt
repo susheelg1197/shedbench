@@ -1,0 +1,4 @@
+F5_n500                        load 0.7  503   0.45%  timeouts  0.00%  served/capacity  69.7%  p50     51 p99    453 ms  n 504375  lag 6 ms
+F3_docs                        load 0.7  503   7.83%  timeouts  0.01%  served/capacity  64.5%  p50     43 p99   1255 ms  n 503851  lag 6 ms
+F1_off                         load 0.7  503   0.00%  timeouts  0.01%  served/capacity  70.0%  p50     62 p99    300 ms  n 505047  lag 5 ms
+F7_rec                         load 0.7  503   3.87%  timeouts  0.02%  served/capacity  67.3%  p50     17 p99   1002 ms  n 502770  lag 7 ms
