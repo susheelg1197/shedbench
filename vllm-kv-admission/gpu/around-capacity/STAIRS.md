@@ -5,7 +5,7 @@ Expected: (T1) against the 15 GPU runs at 0.85 and 1.0, tokens per second within
 
 **Results: T1, T2 and T3 held** (T3 barely: 0.016 s).
 
-**The check.** Tokens per second came out within 2% of the GPU in all 15 runs (old clock: up to 9.9% off), the mean first token up to 28% off (old: 46%). On the busiest set 2% gained 13.6% on the GPU and 11.9% here (old: 4.6%). The step times come from the same steady chat runs, so this shows that the clock fits them, not that it holds elsewhere. No GPU run near capacity had long answers, code or caching on.
+**The check.** Tokens per second came out within 2% of the GPU in all 15 runs (old clock: up to 9.9% off), the mean first token up to 29% off (old: 46%). On the busiest set 2% gained 13.6% on the GPU and 11.9% here (old: 4.6%). The step times come from the same steady chat runs, so this shows that the clock fits them, not that it holds elsewhere. No GPU run near capacity had long answers, code or caching on.
 
 **2% costs no throughput on average at any load**, as before. **5% is worse than we said:** on chat it now makes the mean first token later at every load.
 
