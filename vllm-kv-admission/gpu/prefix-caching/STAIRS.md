@@ -1,5 +1,7 @@
 # The GPU clock with the recorded steps instead of a straight line
 
+**Timed since, Dec 29, 05:38:** the bursts with caching on gained 1.8% (2%) and 1.2% (5%) on chat, 3.0 and 2.5% on long answers, means of two passes ([results](bursts/RESULTS.md)). For the same three sets the corrected models below had said 2.2 to 3.0 and 1.2 to 2.5% on chat, 2.6 to 4.7 and 2.0 to 4.8% on long answers.
+
 **Corrected 2026-12-29 03:53: the gains with caching on, below, are too low, on chat by 1 to 2 points.** An independent check found a cost we had left out. The clock charges a resumed request for its new tokens only. With caching on, those tokens sit on top of blocks that were found again (on chat under the default, on average 322 new tokens on 679 cached), and each new token also has to look at the cached ones. The one small recorded chat step of this kind (198 new tokens on 766 cached, 28 running) took 132 ms; this clock says 80, one with the missing cost 119. [context_clock.py](context_clock.py) joins the recorded steps to vLLM's scheduler, fits that cost in three forms and prices the bursts again:
 
 | Bursts, caching on, modelled | Request sets | 2% | 5% | The table below said |
