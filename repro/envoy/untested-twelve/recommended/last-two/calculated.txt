@@ -1,0 +1,3 @@
+service, baseline x 1.25 / true value with 500 samples: 90th percentile, median; then 45th, 55th and 60th percentile / median
+F MS_15934/qZBCJ-X_MI        1.23   1.26     0.98   1.02   1.04
+G MS_15934/VMyh749EU9        1.23   1.26     0.95   1.05   1.09
