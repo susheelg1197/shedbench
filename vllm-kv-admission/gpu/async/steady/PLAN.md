@@ -17,3 +17,11 @@ Every timed GPU run so far had prefix caching off, and all but one chat burst pe
 | D6 | No mean first token more than 10% later with 2%, average per workload | 75% |
 
 **Consequences.** Three pairs per workload cannot settle a gain of 2 to 3%: whatever comes out, all six numbers are printed with their intervals. If both means are at or below zero, the proposal to change vLLM's default is not posted. If one is, the proposal says so in its first paragraph. A run counts only if answer lengths, stop counts and token counts agree. A workload with a missing run is not judged.
+
+## Changed December 29, 18:32, before any of these runs
+
+Two more of our settings were not vLLM's defaults: blocks of 16 tokens (default 64) and 8,192 tokens per step (default 2,048 on a card this size). A [replay](../../prefix-caching/BLOCK-SIZE.md) says the block size matters for steady chat. So these 12 runs now use 512 blocks of 64, the same 32,768 tokens of cache, and 2,048 tokens per step. The runs in cell 8b keep the old settings, so that they compare with the earlier ones; the difference between the two therefore has several causes.
+
+**Known now.** Recorded step times, synchronous scheduling, these settings: +1.5% on chat (+0.9, +2.4, +1.2) and +3.9% on long answers (+3.8, +3.3, +4.5). With blocks of 16 and 8,192 tokens the same replay gives +4.2 and +3.8%.
+
+D1 to D6 and the consequences stay as written; only the confidence changes: D1 72%, D2 88%, D3 65%, D4 75%, D5 93%, D6 75%.

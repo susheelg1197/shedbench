@@ -6,6 +6,7 @@ for r in (json.loads(x) for x in open(sys.argv[1]) if x.strip()):
     s = r["env"]["running_settings"]
     if r["phase"] == "async" and r["load"] == "above" and ok(r):
         assert s["prefix_caching"] and s["async_scheduling"] and s["scheduler"] == "AsyncScheduler" and s["watermark"] == (0.02 if r["setting"] == "wm0.02" else 0), "wrong settings"
+        assert (s["block_size"], s["blocks"], s["max_num_batched_tokens"]) == (64, 512, 2048), "not the changed plan of December 29"
         k = r["work"], r["setting"], r["seed"]; assert k not in C, ("two rows", k); C[k] = r
 mean = lambda x: sum(x) / len(x); G, F, P = {}, {}, []
 print("| Workload | Default, tokens/s | 2%, tokens/s | Change in each pair | Mean | 95% interval | Stops | Mean first token, s |\n|---|---|---|---|---|---|---|---|")

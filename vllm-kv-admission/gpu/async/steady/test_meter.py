@@ -22,8 +22,8 @@ class LLM:      # EngineCore.step_with_batch_queue with two steps in flight, as 
         import tempfile
         with tempfile.TemporaryDirectory() as d:
             json.dump(A.OPT, open(os.path.join(d, "config.json"), "w"))
-            self.s = A.create_scheduler(model=d, skip_tokenizer_init=True, max_num_seqs=256, max_num_batched_tokens=8192, max_model_len=4096, num_blocks=2048, block_size=16, enable_prefix_caching=True, async_scheduling=True)
-        self.s.kv_cache_manager.watermark_blocks = int(wm * 2048); A.init_none_hash(A.sha256); self.h = A.get_request_block_hasher(16, A.sha256)
+            self.s = A.create_scheduler(model=d, skip_tokenizer_init=True, max_num_seqs=256, max_num_batched_tokens=2048, max_model_len=4096, num_blocks=512, block_size=64, enable_prefix_caching=True, async_scheduling=True)
+        self.s.kv_cache_manager.watermark_blocks = int(wm * 512); A.init_none_hash(A.sha256); self.h = A.get_request_block_hasher(64, A.sha256)
         self.batch_queue = collections.deque(); self.k = 0; self.llm_engine = self; self.live = {}; self.stops = 0; self.engine_core = types.SimpleNamespace(engine_core=self)
         real = self.s._preempt_request
         def count(*a, **k): self.stops += 1; return real(*a, **k)

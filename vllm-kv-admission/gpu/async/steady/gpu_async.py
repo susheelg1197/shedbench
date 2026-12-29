@@ -1,7 +1,9 @@
-"""The steady runs at 1.4 of capacity as vLLM ships: prefix caching AND asynchronous scheduling on. Runs inside the steady-arrival
+"""The steady runs at 1.4 of capacity with vLLM's defaults for this card: prefix caching and asynchronous scheduling on, blocks of
+64 tokens, 2,048 tokens per step; the cache holds the same 32,768 tokens. Runs inside the steady-arrival
 notebook after its set-up cells (it uses OUT, RESULTS, run_engine, save, log, analyze). bench.py is patched only while this runs, and
 put back afterwards. Results go to results_async.jsonl. A second call continues where the first one stopped."""
 PATCH = [
+    ("MAX_SEQS, MAX_BATCH = 16, 2048, 4096, 256, 8192", "MAX_SEQS, MAX_BATCH = 64, 512, 4096, 256, 2048"),
     ("max_num_batched_tokens=MAX_BATCH, enable_prefix_caching=False,", "max_num_batched_tokens=MAX_BATCH, enable_prefix_caching=True,"),
     ("        async_scheduling=False, gpu_memory_utilization", "        async_scheduling=True, gpu_memory_utilization"),
     ("async_scheduling=False, prefix_caching=False,", "async_scheduling=True, prefix_caching=True,"),
