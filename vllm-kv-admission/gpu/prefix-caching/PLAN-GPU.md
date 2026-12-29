@@ -28,7 +28,7 @@ Written 2026-12-28 06:43, before any GPU run with caching on. Known: every resul
 |---|---|---|---|
 | Chat, caching off | +10.5 to +11.7% | +10.1 to +11.3% | +15.4 and +15.1%: the clock is 4 to 5 points too low |
 | Chat, caching on | +2.8 to +3.3% | +2.0 to +2.6% | |
-| Long answers, caching off | +7.1 to +7.6% | +7.5 to +8.0% | first set only: +6.6 and +7.9% (clock: +7.7 to +8.3 and +7.4 to +8.1%) |
+| Long answers, caching off | +7.1 to +7.6% | +7.5 to +8.0% | first set only: +6.7 and +7.9% (clock: +7.7 to +8.3 and +7.4 to +8.1%) |
 | Long answers, caching on | +3.8 to +6.6% | +3.7 to +6.7% | |
 
 | | Prediction | Probability |
@@ -37,3 +37,5 @@ Written 2026-12-28 06:43, before any GPU run with caching on. Known: every resul
 | C7 | Chat: 2% gains 1 to 7% on average | 70% |
 | C8 | Long answers: 5% gains 2.5 to 8% on average | 70% |
 | C9 | Chat: every run of the default is within 8% of the modelled tokens per second (395 to 397, 365 to 368, 355 to 356) | 50% |
+
+**Checked 2026-12-29 04:37, before the steady runs; the predictions above stay as they are.** An independent check found the replay faithful (same requests, arrivals, window and pieces) and the clock about 4% too fast on chat. The reason found: a step also gets slower as the memory fills, by 0.65 ms per 1,000 tokens held at the same number of running requests (42,007 recorded steps without prompt work, r 0.85 on long answers and 0.81 on chat). The clock knows only the number of requests. So C6 and C7 are more likely too low than too high, by about 1 to 2.5 points, and the default will probably come out 3 to 6% below the speeds in C9. This was seen after the first pass of chat bursts at 5% and two of three at 2%.
