@@ -113,6 +113,7 @@ One deterministic run, added after the grid to be fair to the PR. Full table in 
 - Sync scheduler, full attention, no speculation, no connector.
 - Bursts include the final drain, which lowers tokens per step for every rule.
 - Watermark 0.02 and 0.05 were fixed before the run, but chosen knowing #44594 and our earlier simulation, which it agrees with.
+- What it costs a server that is not overloaded: in a replay with prefix caching on and modelled time (36 request sets per workload, 0.85 to 1.2 times capacity), 0.02 cost no throughput on average. At capacity it delayed the first token of long answers by 8%, and 0.05 by 33% ([results](gpu/around-capacity/RESULTS.md)).
 - Not every load gains. An independent test on two RTX 4090s with long prompts and 1 to 15 preemptions per run ([llm-d router #5760](https://github.com/llm-d/llm-d-router/issues/5760)) measured -5.3 to +1.1% output tok/s with a watermark of 0.1. 0.02 was not tried there. We replayed that load without a GPU, with modelled time ([results](gpu/long-prompts/RESULTS.md)): 0.1 lost 3.6% and 0.02 showed no measurable change. All outside tests we found, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
 
 
