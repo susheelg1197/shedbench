@@ -1,0 +1,36 @@
+# vLLM's asynchronous scheduling and the watermark: results
+1,152 replays, four of four predictions held ([PREDICTIONS.md](PREDICTIONS.md), published first). vLLM's scheduler, no model; modelled time with the T4's step costs.
+
+**In short.** Asynchronous scheduling, a vLLM default that nearly all our tests had switched off, hardly changes what a watermark is worth. With prefix caching on it moved the mean gain by at most 0.05 points, with caching off by at most 0.43. With both defaults on, a 2% watermark gained 1.5% on chat and 2.0% on long answers in bursts; reserving the exact length lost 0.3 and 8.1%.
+
+Bursts of 128 requests, 32,768-token cache, 36 separate request sets per workload, 95% intervals.
+
+| Workload | Caching | Setting | Stops, async off / on | Modelled tokens/s against the default, async off | async on | Difference |
+|---|---|---|---|---|---|---|
+| chat | off | default | 25.0 / 24.2 | - | - | +0.00 |
+| chat | off | wm0.02 | 4.0 / 4.0 | +6.0% (+5.5 to +6.6) | +5.7% (+5.1 to +6.2) | -0.36 |
+| chat | off | wm0.05 | 0.8 / 0.7 | +6.6% (+6.0 to +7.2) | +6.2% (+5.6 to +6.8) | -0.43 |
+| chat | off | full | 0.0 / 0.0 | +4.7% (+4.1 to +5.3) | +4.3% (+3.7 to +4.9) | -0.43 |
+| chat | on | default | 25.0 / 24.2 | - | - | +0.00 |
+| chat | on | wm0.02 | 4.0 / 4.0 | +1.5% (+1.3 to +1.7) | +1.5% (+1.3 to +1.7) | -0.02 |
+| chat | on | wm0.05 | 0.8 / 0.7 | +1.6% (+1.3 to +1.8) | +1.6% (+1.3 to +1.8) | -0.04 |
+| chat | on | full | 0.0 / 0.0 | -0.3% (-0.5 to -0.0) | -0.3% (-0.6 to -0.0) | -0.04 |
+| long | off | default | 78.8 / 79.4 | - | - | +0.00 |
+| long | off | wm0.02 | 19.9 / 21.0 | +3.8% (+3.7 to +4.0) | +3.8% (+3.6 to +3.9) | -0.06 |
+| long | off | wm0.05 | 4.1 / 4.0 | +4.1% (+3.9 to +4.3) | +4.1% (+3.9 to +4.3) | +0.00 |
+| long | off | full | 0.0 / 0.0 | -6.2% (-6.8 to -5.7) | -6.2% (-6.7 to -5.6) | +0.04 |
+| long | on | default | 78.8 / 79.4 | - | - | +0.00 |
+| long | on | wm0.02 | 19.9 / 21.0 | +2.1% (+2.0 to +2.2) | +2.0% (+1.9 to +2.1) | -0.05 |
+| long | on | wm0.05 | 4.1 / 4.0 | +2.0% (+1.9 to +2.2) | +2.0% (+1.9 to +2.2) | +0.00 |
+| long | on | full | 0.0 / 0.0 | -8.1% (-8.7 to -7.6) | -8.1% (-8.6 to -7.6) | +0.04 |
+
+- F1 held   [-0.02, -0.05]
+- F2 held   [-0.04, 0.0]
+- F3 held   [1.3, 1.93]
+- F4 held   [['wm0.05', 'wm0.02', 'full', 'default'], ['wm0.05', 'wm0.02', 'default', 'full']]
+
+**How close the replay is.** With asynchronous scheduling off, 24 of 24 published runs came out equal. With it on, the default on the one chat burst that was timed on the T4 gives 14 stops and 13,418 repeated tokens; measured were 14 and 13,419.
+
+**Limits.** Both kinds of scheduling use the same step costs here. What asynchronous scheduling saves by itself, by preparing the next step while the GPU works, is not in these numbers. Two steps in flight (the default depth), one model size, one cache size, bursts only.
+
+Rebuild: `python gpu/async/judge.py gpu/async/runs.json`

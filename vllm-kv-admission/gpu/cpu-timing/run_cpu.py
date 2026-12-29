@@ -39,7 +39,8 @@ def one(case, setting, caching, out, order):
     exec(compile(text, "bench.py", "exec"), B)
     timed = case.startswith("steady-")
     mark = float(setting[2:]) if setting.startswith("wm") else 0.0
-    cases = "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json"
+    cases = os.environ.get("CASES") or ("cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
+    both = os.environ.get("ASYNC") == "1"       # vLLM's own default; every test before gpu/async/timed had it off
     c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
     blocks = c.get("blocks", 1024)
     import torch, vllm
@@ -47,12 +48,12 @@ def one(case, setting, caching, out, order):
     t = time.time()
     llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
               max_num_batched_tokens=8192, max_num_seqs=256, enable_prefix_caching=caching, disable_log_stats=False,
-              async_scheduling=False, seed=0, **({"watermark": mark} if mark else {}))
+              async_scheduling=both, seed=0, **({"watermark": mark} if mark else {}))
     sched = llm.llm_engine.engine_core.engine_core.scheduler
     got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
                caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
                asynchronous=bool(sched.scheduler_config.async_scheduling))
-    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=False)
+    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=both)
     assert got == want, (got, want)
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
@@ -63,7 +64,7 @@ def one(case, setting, caching, out, order):
         reqs, warm, window, grace = [(0.0, p, o) for p, o in c["requests"]], 0, 0, 1e9
     r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", warm, window, grace)
     exp = c["expected"].get(f"{setting.removesuffix('-again')}|{'on' if caching else 'off'}")
-    row = dict(case=case, load=os.environ.get("LOAD"), setting=setting, caching=caching, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
+    row = dict(case=case, load=os.environ.get("LOAD"), setting=setting, caching=caching, asynchronous=both, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
                steps=len(meter.rec.steps), scheduled=meter.scheduled, expected=exp, replay_ok=None if exp is None else [len(meter.rec.lost), len(meter.rec.steps), meter.scheduled] == exp,
                lengths_ok=r["lengths_ok"], ledger_ok=r["ledger_ok"], completed=r["completed"], ttft_mean=r["ttft_mean"], engine_start_s=round(start, 1),
                vllm=vllm.__version__, torch=torch.__version__, machine=machine(), job=os.environ.get("GITHUB_RUN_ID"), rep=os.environ.get("REP"), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
