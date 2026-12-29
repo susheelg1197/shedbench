@@ -43,3 +43,5 @@ The calculation missed seven of eight functions, and the settings recommended fo
 **Read this before using the table.** The test was not fair to the filter on all functions. In recorded order, two weeks of calls pass in minutes, and on five functions the server is over its capacity for part of the time; there some refusals are right. On F5, F7 and F8 it never is, and the losses there are real. The fair test above keeps the server below capacity throughout.
 
 Raw output is in `raw/`, the judge's output in `judged-order.txt`.
+
+**Correction, Dec 29, 2026.** [PREDICTIONS-independent.md](PREDICTIONS-independent.md) says that the server is never over capacity on all 19 Alibaba services. That holds for calls in recorded order. With calls drawn independently, two of the 19 (KLH and Kra, which have calls of 30 s) are over it for 0.18% of the time, with waits up to 0.08 s ([true_load_alibaba.txt](true_load_alibaba.txt)).
