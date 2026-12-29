@@ -1,0 +1,31 @@
+# Details behind the short page
+
+Moved here from [README.md](README.md) on December 29, 2026, so that the first page can be short. The text is unchanged. The first table was measured with prefix caching off; vLLM turns it on by default.
+
+**Short answer.** Look at `vllm:num_preemptions_total` and `vllm:num_requests_waiting` while the server is busy.
+- **No preemptions, or only a few and no queue:** leave the default. A large margin can cost throughput. For scale: on our GPU, chat at 0.85 of capacity had 0 to 6 preemptions in 75 seconds, and at 1.4 times capacity 18 to 30.
+- **Many preemptions and a queue, mixed answer lengths:** try `--watermark 0.02`, then `0.05` if preemptions continue. Time it with your own requests, and check the median first token, which can get worse.
+- **The same, and your traffic hardly changes:** a lower `--max-num-seqs`, tuned to it, does about as well. In the one outside test we found that compared them (TorchTitan #5216, one seed) it gained 12% and a 3% watermark 11%. Timed on CPU servers with prefix caching on (112 runs), a limit of 24 gained 5.0% on chat and an untuned 5% watermark 4.4%; a limit of 32 gained 7.7% on long answers and 5% gained 8.1%. Chat's limit gained only 4.4% on long answers and delayed the mean first token there by 18%. One or two requests more or less change the result: 26 gained 1.8% on chat, and on equally long answers 23, 24 and 25 gained 8.6, 13.4 and 4.6% (5% gained 7.7%), with the mean first token 45 to 57% later ([results](gpu/cpu-timing/RESULTS-LIMITS-2.md)). With caching off, a limit tuned on chat fell 13 to 36% behind on short answers, depending on the assumed cost of a step ([request limits](RESULTS-CAP.md)).
+- **Clients send large `max_tokens`:** do not reserve by them.
+
+With prefix caching on, which is vLLM's default, the gain is smaller: in timed GPU bursts 2% gained 3.0% on long answers and 1.8% on chat, where zero is not ruled out (details below). Steady traffic with caching on is timed on a CPU server; on the GPU only the first of three request sets is done, which is too little to judge ([rows](gpu/prefix-caching/results_caching.jsonl)). Other people's measurements, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
+
+**Try it on your own load, without a GPU.** Put your requests in a CSV file (`arrival_s,prompt_tokens,output_tokens`) and give the cache size that vLLM logs at start-up:
+```
+SETUP_ONLY=1 bash run.sh      # once: fetches vLLM's scheduler, about 1 GB; needs git and uv
+work/venv/bin/python try_your_load.py example_load.csv --cache-tokens 32768
+```
+Tried from a fresh copy on Linux (x86 and ARM: about a minute with the set-up) and on a Mac. It runs vLLM's real scheduler with 0, 2, 5 and 10% held back and prints stops, repeated work and modelled speed, also under two other cost assumptions. Stops and steps match all 24 earlier runs it was compared with. Speed is a rough model: for 5% in timed GPU bursts it gives +6.2% on chat (measured +6.4%) and +4.5% on long answers (measured +5.5%). Since Dec 29, 2026 it uses recorded GPU step times and counts the cost of cached context; with caching on, against 36 timed GPU bursts, 5% gives +1.5% on chat (measured +1.2%) and +1.8% on long answers (+2.5%), 2% gives +2.3% (+1.8%) and +2.8% (+3.0%); stops and steps are equal in all 18 cases. It misses that a watermark delayed the median first token on long answers there ([check](gpu/prefix-caching/TOOL-CHECK.md)).
+
+| Test, one Tesla T4, 1.5B model | Watermark | Full, exact limit | Full, loose limit |
+|---|---|---|---|
+| Burst, long answers ([results](RESULTS-GPU.md)) | 5%: +5.5% tokens/s | -8.5% | -25.6% |
+| Burst, chat lengths ([results](RESULTS-GPU-TRACE.md)) | 5%: +6.4% | +3.6% | -5.6% |
+| Steady arrivals, chat, 0.85 of capacity ([results](gpu/steady/RESULTS-CHAT.md)) | 5%: no measurable change | no measurable change | not run |
+| Steady arrivals, chat, 1.4 times capacity | 2%: +15.4% (95% interval 3.2 to 27.7%) | +13.5% (-1.2 to 28.2%) | not run |
+
+**These runs had prefix caching off, and vLLM turns it on by default.** The same bursts timed on a T4 with caching on, 36 runs in two passes: a 2% watermark gained 3.0% on long answers (95% interval over the three request sets 2.2 to 3.8) and 1.8% on chat (-2.8 to 6.4), a 5% watermark 2.5% (1.5 to 3.6) and 1.2% (-1.6 to 4.0). Every mean was above zero in both passes, but three sets do not settle chat. It has a price: on long answers the median first token came later (14.6 s by default, 16.6 with 2%, 18.0 with 5%), and on chat 2% lengthened the longest pause from 3.4 to 4.0 s. All five published predictions held, and stops, steps and scheduled tokens matched the replay in all 36 runs ([results](gpu/prefix-caching/bursts/RESULTS.md)). Full reservation with caching on is only modelled: it loses on long answers and shows no gain on chat ([details](gpu/prefix-caching/STAIRS.md)).
+
+**With prefix caching on, timed on a CPU server** (vLLM's CPU build, 0.5B model, bursts, 24 jobs): the 5% watermark gained 3.8% on chat and 7.8% on long answers, against 13.4 and 14.7% with caching off. The replay had the same stops, steps and token counts in all 96 runs. A time model fitted only with caching off gave 3.9 and 8.5%. Under steady overload (another 24 jobs, three request sets) it gained 5.3% on chat and 9.0% on long answers with caching on, 15.1 and 18.4% with it off; the published prediction was 5.9, 10.3, 16.4 and 19.5%. The sizes are for that machine, not for a GPU ([bursts](gpu/cpu-timing/RESULTS.md), [steady](gpu/cpu-timing/RESULTS-STEADY.md)). A 2% watermark, also with caching on, gained 3.2% on chat and 6.7% on long answers in bursts, close to 5% (3.7 and 8.6%) in the same 24 jobs ([results](gpu/cpu-timing/RESULTS-DEFAULT.md)). Measuring with caching off is common: of 88 vLLM speed claims in a random sample, 35 had it off, 21 on, 1 both, and 31 did not say ([count](defaults-audit/RESULTS.md)).
+
+Counting scheduler steps instead of seconds gives a different, wrong order. More CPU rounds: [RESULTS-2](RESULTS-2.md), [request limits](RESULTS-CAP.md), [public traces](RESULTS-TRACE.md). Steady arrivals with long answers are not finished yet. The scheduler of release 0.36.0 makes the same decisions as the version timed here in all 16 steady chat runs replayed ([check](gpu/steady/release-0.36.0/README.md)).
