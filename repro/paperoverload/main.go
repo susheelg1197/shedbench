@@ -242,6 +242,8 @@ func rates() {
 		{"defaults", 64, 4, 600, 0.2, 1.5, 1}, {"allowance 8", 64, 8, 600, 0.2, 1.5, 1}, {"long window 1200", 64, 4, 1200, 0.2, 1.5, 1},
 		{"long window 300", 64, 4, 300, 0.2, 1.5, 1}, {"smoothing 0.1", 64, 4, 600, 0.1, 1.5, 1}, {"128 workers", 128, 4, 600, 0.2, 1.5, 1},
 		{"load 200%", 64, 4, 600, 0.2, 2, 1}, {"tolerance 1.2", 64, 4, 600, 0.2, 1.5, 1.2}, {"tolerance 1.5", 64, 4, 600, 0.2, 1.5, 1.5},
+		{"tol 1.1", 64, 4, 600, 0.2, 1.5, 1.1}, {"tol 2.0", 64, 4, 600, 0.2, 1.5, 2}, {"tol 1.5, long 1200", 64, 4, 1200, 0.2, 1.5, 1.5},
+		{"tol 1.5, long 300", 64, 4, 300, 0.2, 1.5, 1.5}, {"tol 1.5, allow 8", 64, 8, 600, 0.2, 1.5, 1.5},
 	} {
 		workers, allowance, longWindow, smoothing, overLoad = c.workers, c.allowance, c.long, c.smooth, c.load
 		start, stop, secs = 1800, 1800+3*3600, 1800+3*3600+60
@@ -280,8 +282,10 @@ func rates() {
 		want, unit := 3600*s*q/(1+s*T), "places an hour"
 		if c.tol > 1 {
 			k := c.tol - 1
-			want, unit = (1+s*c.tol*T)/(s*k)*math.Log((q+k*500)/(q+k*100))/60, "minutes from 100 to 500"
+			b := s + 1/T
+			grow := (math.Sqrt(b*b+4*s*k/T) - b) / 2
+			want, unit = math.Log((500+q/k)/(100+q/k))/grow/60, "minutes from 100 to 500"
 		}
-		fmt.Printf("%-17s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
+		fmt.Printf("%-19s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
 	}
 }
