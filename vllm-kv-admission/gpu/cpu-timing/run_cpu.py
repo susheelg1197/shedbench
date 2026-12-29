@@ -19,12 +19,12 @@ def trial():
 
 
 def steady_case(case, steady):
-    """The T4's overload (1.4 times capacity, same requests, same arrival pattern), with every time multiplied by stretch.json's factor."""
+    """The T4's overload (1.4 times capacity, or LOAD; same requests, same arrival pattern), with every time multiplied by stretch.json's factor."""
     _, work, seed = case.split("-")
     k = json.load(open(os.path.join(HERE, "stretch.json")))[work]
     warm, window, grace = steady.WARM[work], steady.WINDOW, steady.GRACE
-    conv = json.load(open(os.path.join(HERE, "chat_windows.json")))
-    reqs = steady.arrivals(work, "above", int(seed), conv, horizon=warm + window + grace)
+    conv = json.load(open(os.path.join(HERE, os.environ.get("CHAT_SETS", "chat_windows.json"))))
+    reqs = steady.arrivals(work, float(os.environ["LOAD"]) if "LOAD" in os.environ else "above", int(seed), conv, horizon=warm + window + grace)
     return [(t * k, p, o) for t, p, o in reqs], warm * k, window * k, grace * k
 
 
@@ -63,7 +63,7 @@ def one(case, setting, caching, out, order):
         reqs, warm, window, grace = [(0.0, p, o) for p, o in c["requests"]], 0, 0, 1e9
     r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", warm, window, grace)
     exp = c["expected"].get(f"{setting.removesuffix('-again')}|{'on' if caching else 'off'}")
-    row = dict(case=case, setting=setting, caching=caching, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
+    row = dict(case=case, load=os.environ.get("LOAD"), setting=setting, caching=caching, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
                steps=len(meter.rec.steps), scheduled=meter.scheduled, expected=exp, replay_ok=None if exp is None else [len(meter.rec.lost), len(meter.rec.steps), meter.scheduled] == exp,
                lengths_ok=r["lengths_ok"], ledger_ok=r["ledger_ok"], completed=r["completed"], ttft_mean=r["ttft_mean"], engine_start_s=round(start, 1),
                vllm=vllm.__version__, torch=torch.__version__, machine=machine(), job=os.environ.get("GITHUB_RUN_ID"), rep=os.environ.get("REP"), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
