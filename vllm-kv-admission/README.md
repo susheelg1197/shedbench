@@ -12,7 +12,7 @@ Look at `vllm:num_preemptions_total` and `vllm:num_requests_waiting` while the s
 
 ## What we measured
 
-Output tokens per second against vLLM's default (watermark 0). The first four rows have prefix caching on, as vLLM ships. An empty cell was not part of that test.
+Output tokens per second against vLLM's default (watermark 0). The first five rows have prefix caching on, as vLLM ships. An empty cell was not part of that test.
 
 | Test | Prefix caching | Chat, 2% | Chat, 5% | Long answers, 2% | Long answers, 5% |
 |---|---|---|---|---|---|

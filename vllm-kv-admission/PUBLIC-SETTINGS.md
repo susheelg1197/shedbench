@@ -12,7 +12,7 @@ GitHub returned 149 files. Most are copies of vLLM's own benchmark script. Witho
 
 | Who | Value | What for |
 |---|---|---|
-| vLLM, [recipe for MiniMax-M3.1-Flash](https://github.com/vllm-project/vllm/blob/906ca8b5d9/recipes/models/MiniMaxAI/MiniMax-M3.1-Flash.yaml) | 0.05 | decode servers, several presets |
+| vLLM, [recipe for MiniMax-M3.1-Flash](https://github.com/vllm-project/vllm/blob/906ca8b5d9/recipes/models/MiniMaxAI/MiniMax-M3.1-Flash.yaml) | 0.05 | decode servers in several presets, with caching on in the GB300 one; also one preset without a separate decode server |
 | vLLM, [recipe for Kimi-K3.1-Pro](https://github.com/vllm-project/vllm/blob/906ca8b5d9/recipes/models/moonshotai/Kimi-K3.1-Pro.yaml) | 0.02 | decode servers, AMD presets |
 | NVIDIA Dynamo, [recipe for Mistral Large 4](https://github.com/ai-dynamo/dynamo/blob/4724d457fb/recipes/mistral-large-4/vllm/disagg-gb300-agentic/deploy.yaml) | 0.05 | GB300 deployment |
 | syv-ai/HyperQwen | 0.03 | many-stream mode |
@@ -28,6 +28,6 @@ GitHub returned 149 files. Most are copies of vLLM's own benchmark script. Witho
 
 **vLLM gives a reason but no measurement.** The MiniMax recipe says that 5% makes extra requests "wait in the queue instead of preempting running ones". No recipe says what the setting gains or costs.
 
-**Prefix caching off is a real setting, not only a test condition.** In that recipe's example with separate prefill and decode servers, the decode server runs with `--watermark 0.05` and `--no-enable-prefix-caching`. Some other presets there leave caching on for decode. Our runs with caching off are closer to such a server than we had said, but not the same: a decode server receives its prompts already computed. We tested that afterwards, on a CPU: the 5% watermark gains more there ([results](gpu/decode-only/RESULTS.md)).
+**Prefix caching off is a real setting, not only a test condition.** In that recipe's example with separate prefill and decode servers, the decode server runs with `--watermark 0.05` and `--no-enable-prefix-caching`. Some other presets there leave caching on for decode. Our runs with caching off are closer to such a server than we had said, but not the same: a decode server receives its prompts already computed. We tested that afterwards, on a CPU: the 5% watermark gained more there, on long answers with caching on not certainly. With a T4's step times only chat would gain clearly more (modelled) ([results](gpu/decode-only/RESULTS.md)).
 
 Limits: GitHub's search does not index every file and stops at 100 results per query here; private setups cannot be seen. A value in a file does not show that anybody measured it. vLLM's default is still 0.

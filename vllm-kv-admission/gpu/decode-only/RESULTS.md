@@ -2,9 +2,22 @@
 
 96 runs, vLLM 0.36.0, 4 cores (Neoverse-N2, Neoverse-V3). Plan and predictions, published before any of them: [PLAN.md](PLAN.md). One job is one row; its four runs share a machine.
 
-**In short:** on this CPU a 5% watermark gains 26% on chat and 20% on long answers with prefix caching off, 9 and 13% with it on. That is more than on an ordinary server in all four cases, about twice as much on chat. The mean first token comes sooner in all four.
+**In short:** on this CPU a 5% watermark gains 26% on chat and 20% on long answers with prefix caching off, 9 and 13% with it on. The mean gain is larger than on an ordinary server in all four cases, about twice as large on chat. For long answers with caching on, three request sets cannot rule out that there is no difference (table below).
 
-**Before you use these numbers:** this is a CPU, where reading a prompt again is expensive. With the step times of a T4 the same replay gives about 11.5% on chat and 5.7% on long answers with caching off, 3 to 5% with it on ([PLAN.md](PLAN.md)). That is modelled, not timed; a GPU test is planned. Prompts are ready at once here, without a network, and every request arrives at the start.
+**Before you use these numbers:** this is a CPU, where reading a prompt again is expensive. With the step times of a T4 the same replay gives about 11.5% on chat and 5.7% on long answers with caching off, 3 to 5% with it on ([PLAN.md](PLAN.md)). That is modelled, not timed; a GPU test is planned. Every request arrives at the start.
+
+**What a real decode server does differently.** Its prompts come over a network, in the background. While one loads, its memory is reserved, it cannot be stopped, it has to fit beside the other loads, and the watermark holds it back before the transfer starts. None of that is in this test, and it could move the gain either way. The first-token times below leave out the prefill server and the transfer, and they are means: the rows hold no median, which can get worse with a watermark even when the mean gets better ([the GPU bursts](../prefix-caching/bursts/RESULTS.md)).
+
+**Against the ordinary server.** Same bursts, model and vLLM version, but separate jobs one day earlier ([RESULTS.md](../cpu-timing/RESULTS.md)), with another mix of processors. The newer V3 gains more, so both are split ([compare_ordinary.py](compare_ordinary.py)):
+
+| Caching | Workload | Decode only minus ordinary, points | 95% interval | On N2: decode only / ordinary (jobs) | On V3 |
+|---|---|---|---|---|---|
+| off | chat | +12.8 | +7.7 to +17.9 | +24.8 / +12.3% (10, 9) | +32.8 / +16.7% (2, 3) |
+| off | long | +5.2 | +0.5 to +9.9 | +17.4 / +14.1% (7, 9) | +23.4 / +16.4% (5, 3) |
+| on | chat | +5.3 | +1.2 to +9.3 | +8.9 / +3.2% (10, 9) | +9.8 / +5.4% (2, 3) |
+| on | long | +4.9 | -1.6 to +11.4 | +10.9 / +7.1% (7, 9) | +15.4 / +10.1% (5, 3) |
+
+**Why the percentage is larger.** On chat with caching off the watermark saves about the same time on both servers, 33 and 35 seconds. The run itself is shorter when prompts arrive ready-made, 160 seconds instead of 294, so the same saving weighs more.
 
 | Prefix caching | Workload | 5% watermark, gain | 95% interval (3 sets) | All 12 jobs | Modelled | Ordinary server, same bursts | Mean first token, default to 5% |
 |---|---|---|---|---|---|---|---|
