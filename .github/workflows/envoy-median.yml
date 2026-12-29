@@ -1,0 +1,33 @@
+# Envoy with response times from a second company. Predictions: repro/envoy/second-trace/median/PREDICTIONS.md
+name: envoy-median
+on:
+  push:
+    branches: [envoy-median]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        n: [0, 1, 2, 3, 4, 5]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - name: Take the functions chosen by the azure-select run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh run download 52408703734 -R ${{ github.repository }} -n trace-azure -D az && cmp az/selection.txt repro/envoy/second-trace/selection.txt && cp az/trace_azure.json repro/envoy/trace_ordered.json && cp az/trace_azure.json repro/envoy/trace.json
+      - name: Run
+        working-directory: repro/envoy
+        run: |
+          CGO_ENABLED=0 go build -o harness main.go
+          cp second-trace/median/{arms,envoy}-med${{ matrix.n }}.json .
+          ./run.sh med${{ matrix.n }}
+          cat results-med${{ matrix.n }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}-med${{ matrix.n }}", path: "repro/envoy/*-med${{ matrix.n }}.*t\nrepro/envoy/scrape-med${{ matrix.n }}.raw"}
