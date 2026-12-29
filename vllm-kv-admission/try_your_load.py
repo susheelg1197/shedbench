@@ -10,7 +10,8 @@ step times of a 1.5B model on a Tesla T4 (t4_steps.json). For your own server gi
 step = BASE + ROW x (requests that got a token) + PROMPT x (prompt tokens computed), in ms.
 Checked: stops and steps equal 24 of 24 earlier runs of ours. The modelled gain of 5% in the timed GPU bursts
 (caching off) is 6.2% on chat (measured 6.4%) and 4.5% on long answers (measured 5.5%), so read it as rough.
-With caching on the times are not checked against a GPU yet.
+With caching on, against 36 timed GPU bursts: 5% gives 1.5% on chat (measured 1.2%) and 1.8% on long answers (2.5%),
+2% gives 2.3% (1.8%) and 2.8% (3.0%). The median first token was up to 4 s off, so time that yourself.
 A straight-line clock can be wrong by several points: real step times have jumps, and short recomputes are cheap.
 Limits: every prompt is treated as different, no draft tokens, full attention, synchronous scheduling,
 and clients that do not wait for one answer before sending the next request."""
