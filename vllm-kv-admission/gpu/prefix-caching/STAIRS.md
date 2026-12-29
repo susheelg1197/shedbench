@@ -32,8 +32,25 @@ The clock comes from the runs of the same workload. Swapping the clocks between 
 
 With the first 256 or 512 prompt tokens shared (15 sets, bursts): long answers +2.5% at both settings with 256 shared, 0 with 512, where the burst fits in memory. Chat +1.4% (2%) and +1.2% (5%) with 256, +2.5% at both with 512.
 
+**Larger bursts and other cache sizes.** 256 requests, three sets each, change in modelled tokens per second against the default. In the largest cache a part of the steps runs more requests than any recorded step (62), so those rows rest on an extended curve.
+
+| Workload | Pool, tokens | Caching | Watermark 2% | Watermark 5% | Steps beyond the recorded batch sizes |
+|---|---|---|---|---|---|
+| long | 16,384 | off | +3.4% (+3.5, +3.3, +3.5) | +5.1% (+5.4, +4.7, +5.0) | 0% |
+| long | 16,384 | on | +1.8% (+1.7, +1.9, +1.8) | +2.2% (+2.5, +2.1, +2.2) | 0% |
+| long | 32,768 | off | +6.5% (+6.6, +6.3, +6.6) | +7.1% (+7.1, +6.3, +7.9) | 0% |
+| long | 32,768 | on | +3.5% (+3.5, +3.3, +3.8) | +3.6% (+3.5, +2.8, +4.4) | 0% |
+| long | 65,536 | off | +8.2% (+8.2, +7.9, +8.7) | +8.3% (+8.3, +7.4, +9.3) | 35% |
+| long | 65,536 | on | +4.8% (+5.1, +4.1, +5.0) | +4.7% (+5.2, +3.6, +5.4) | 35% |
+| chat | 16,384 | off | +7.7% (+5.3, +8.8, +9.1) | +9.4% (+6.2, +11.2, +10.7) | 0% |
+| chat | 16,384 | on | +1.3% (+0.5, +1.3, +2.0) | +1.1% (+0.3, +1.4, +1.5) | 0% |
+| chat | 32,768 | off | +8.1% (+7.7, +10.6, +5.8) | +7.3% (+6.1, +10.5, +5.3) | 0% |
+| chat | 32,768 | on | +1.4% (+0.9, +2.2, +1.0) | +0.2% (-0.7, +1.1, +0.1) | 0% |
+| chat | 65,536 | off | +10.4% (+10.6, +9.9, +10.5) | +10.8% (+9.4, +11.2, +11.6) | 22% |
+| chat | 65,536 | on | +2.5% (+3.0, +2.2, +2.4) | +2.5% (+1.9, +2.7, +2.9) | 22% |
+
 **Reading.** On this card, with caching on, expect 2 to 4% on long answers and 0 to 2% on chat. 2% does as well as 5% or better. The older figure of "1 to 5%" is withdrawn. Our CPU server gained more, 4 to 9% timed: there, reading a prompt again is dearer compared with a step.
 
 **For the GPU test that is still to come** ([PLAN-GPU.md](PLAN-GPU.md)): its predictions stay as written. By this clock C1 (chat, 5%, ahead in all three runs) is now less likely than the 70% given there, about 50%.
 
-Run, in `vllm-kv-admission` after `run.sh`: `python gpu/prefix-caching/stairs_gpu.py work/src gpu/prefix-caching/stairs_fit.json OUT.json`; shared prompts: `stairs_shared.py`; steady traffic: `stairs_steady.py`.
+Run, in `vllm-kv-admission` after `run.sh`: `python gpu/prefix-caching/stairs_gpu.py work/src gpu/prefix-caching/stairs_fit.json OUT.json`; shared prompts: `stairs_shared.py`; steady traffic: `stairs_steady.py`; cache sizes: `stairs_pools.py`.
