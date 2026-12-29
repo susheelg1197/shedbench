@@ -18,7 +18,7 @@ def run(a):
     work, seed, setting, on, (ca, cb, cc), k, block = a
     A.BLOCK = block
     warm, window, grace = S.WARM[work] * k, S.WINDOW * k, S.GRACE * k
-    conv = json.load(open(os.path.join(HERE, "chat_windows.json")))
+    conv = json.load(open(os.path.join(HERE, os.environ.get("CHAT_SETS", "chat_windows.json"))))
     reqs = [(t * k, p, o) for t, p, o in S.arrivals(work, "above", seed, conv, horizon=S.WARM[work] + S.WINDOW + S.GRACE)]
     s = A.build(setting, 32768 // block, 4096, on)
     pool = s.kv_cache_manager.block_pool; usable = pool.get_num_free_blocks()

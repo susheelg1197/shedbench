@@ -44,7 +44,7 @@ It runs vLLM's real scheduler with 0, 2, 5 and 10% held back and prints stops, r
 ## What this does not show
 
 - One small model and one older GPU. A cache made small on purpose creates the shortage that larger models meet.
-- Two settings of our GPU runs are not vLLM's defaults: blocks of 16 tokens (default 64 since November 2026) and 8,192 tokens per step (2,048 on cards below 70 GB). In a replay, each default hardly changed bursts but cut the 2% watermark's gain in steady chat overload with caching on from 4.2% to 1.6 and 2.0% ([block size](gpu/prefix-caching/BLOCK-SIZE.md), [tokens per step](gpu/prefix-caching/TOKENS-PER-STEP.md)).
+- Two settings of our GPU runs are not vLLM's defaults: blocks of 16 tokens (default 64 since November 2026) and 8,192 tokens per step (2,048 on cards below 70 GB). In a replay, each default hardly changed bursts; in steady chat overload with caching on, over eight request sets, the 2% watermark gained 1.6 and 1.2% instead of 2.1%, a difference within the noise ([block size](gpu/prefix-caching/BLOCK-SIZE.md), [tokens per step](gpu/prefix-caching/TOKENS-PER-STEP.md)).
 - Steady traffic on the GPU with caching on: only the first of three request sets is done, which is too little to judge ([rows](gpu/prefix-caching/results_caching.jsonl)).
 - Not every load gains. Other people's measurements, for and against, are in [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md). Which values public setups use, vLLM's own recipes among them: [PUBLIC-SETTINGS.md](PUBLIC-SETTINGS.md).
 

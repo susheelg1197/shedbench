@@ -1,4 +1,7 @@
 # Steady arrivals on the GPU: chat half (December 28, 2026)
+
+**Note, December 29, 2026:** these runs used cache blocks of 16 tokens and 8,192 tokens per step; vLLM's defaults are 64 and, on a card this size, 2,048. The three request sets here are also favourable ones: in a replay over eight sets with caching off, the 2% watermark gained 11.0% (these three: 17.6%), and 8.5% with blocks of 64 ([details](../prefix-caching/BLOCK-SIZE.md)). The measured gain is probably higher than a longer test would show.
+
 33 runs on a free Tesla T4, predictions in PREDICTIONS.md published before the runs. The long-answer half is not finished and is not judged here.
 
 | Load | Setting | Tokens/s | Change in each run | 95% interval | Mean first token | Longest pause |

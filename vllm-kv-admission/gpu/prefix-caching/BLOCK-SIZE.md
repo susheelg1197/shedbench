@@ -33,6 +33,31 @@ B1 and B3 held, **B2 failed**.
 | long, steady 1.4 | wm0.05 | off | +7.3% | +7.8% |
 | long, steady 1.4 | wm0.05 | on | +3.5% | +4.0% |
 
-Bursts and long answers hardly change: at most 1.2 points. Steady chat overload does: with caching on, the 2% watermark's gain falls from 4.2 to 1.6%, and with caching off from 17.6 to 9.8%. The 5% watermark falls less, from 2.7 to 2.3% with caching on. So our GPU numbers for steady chat are probably too favourable for someone who keeps vLLM's default block size. Time is modelled here, not measured, with step times recorded with blocks of 16.
+Bursts and long answers hardly change: at most 1.2 points. In steady chat overload the table shows a clear drop, from 4.2 to 1.6% for the 2% watermark with caching on. **That drop does not hold up.** An earlier version of this page, public for about half an hour, took it as real.
+
+## Eight request sets, not planned before the first result
+
+The same replay of chat at 1.4 times capacity, with the five extra request sets of ../steady/extra added:
+
+| Caching | Watermark | Blocks, tokens per step | First three sets | All eight sets (95% interval) | Against 16 and 8,192, pair by pair |
+|---|---|---|---|---|---|
+| on | 2% | 16, 8,192 | +4.2% | +2.1% (-0.2 to +4.4) |  |
+| on | 2% | 64, 8,192 | +1.6% | +1.6% (+0.1 to +3.1) | -0.5 (-3.4 to +2.4) |
+| on | 2% | 16, 2,048 | +2.0% | +1.2% (+0.1 to +2.3) | -0.9 (-2.7 to +0.9) |
+| on | 2% | 64, 2,048 | +1.5% | +1.2% (+0.3 to +2.0) | -0.9 (-3.0 to +1.2) |
+| on | 5% | 16, 8,192 | +2.7% | +1.8% (+0.2 to +3.3) |  |
+| on | 5% | 64, 8,192 | +2.3% | +1.4% (+0.1 to +2.7) | -0.4 (-2.2 to +1.4) |
+| on | 5% | 16, 2,048 | +1.0% | +0.4% (-0.6 to +1.3) | -1.4 (-2.9 to +0.1) |
+| on | 5% | 64, 2,048 | +0.8% | +0.6% (-0.2 to +1.4) | -1.1 (-2.6 to +0.4) |
+| off | 2% | 16, 8,192 | +17.6% | +11.0% (+5.7 to +16.3) |  |
+| off | 2% | 64, 8,192 | +9.8% | +8.5% (+4.3 to +12.8) | -2.5 (-8.1 to +3.2) |
+| off | 2% | 16, 2,048 | +11.4% | +8.4% (+5.2 to +11.6) | -2.6 (-5.4 to +0.2) |
+| off | 2% | 64, 2,048 | +10.1% | +8.7% (+4.8 to +12.7) | -2.2 (-7.1 to +2.6) |
+| off | 5% | 16, 8,192 | +18.6% | +11.5% (+6.0 to +16.9) |  |
+| off | 5% | 64, 8,192 | +11.9% | +9.1% (+4.6 to +13.6) | -2.4 (-6.7 to +1.9) |
+| off | 5% | 16, 2,048 | +11.0% | +8.0% (+4.8 to +11.1) | -3.5 (-6.9 to -0.0) |
+| off | 5% | 64, 2,048 | +10.5% | +8.7% (+4.9 to +12.5) | -2.7 (-7.1 to +1.6) |
+
+With caching on, no setting's gain differs clearly from the one with blocks of 16 and 8,192 tokens per step. The larger finding is about the request sets: the first three, which our GPU runs used, are the favourable ones. Over eight, the 2% watermark gains 2.1% with caching on instead of 4.2%, and 11.0% with caching off instead of 17.6%. Time is modelled here, not measured, with step times recorded with blocks of 16.
 
 [Burst rows for 16](block_burst_16.json) and [64](block_burst_64.json); block_size.sh rebuilds the rest.

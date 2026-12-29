@@ -25,3 +25,5 @@ Two more of our settings were not vLLM's defaults: blocks of 16 tokens (default 
 **Known now.** Recorded step times, synchronous scheduling, these settings: +1.5% on chat (+0.9, +2.4, +1.2) and +3.9% on long answers (+3.8, +3.3, +4.5). With blocks of 16 and 8,192 tokens the same replay gives +4.2 and +3.8%.
 
 D1 to D6 and the consequences stay as written; only the confidence changes: D1 72%, D2 88%, D3 65%, D4 75%, D5 93%, D6 75%.
+
+**Added the same evening, still before any run:** over eight chat sets the replay gives +1.2% (0.3 to 2.0) at these settings. Three timed sets cannot settle a gain of that size; they are reported as they come.

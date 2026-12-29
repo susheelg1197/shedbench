@@ -68,3 +68,5 @@ Written 2026-12-29 03:50, before the run. Script: stairs_2048.sh.
 | long, steady 1.4 | wm0.05 | on | +3.5% | +3.4% |
 
 T1b and T3b held. **T2b failed:** in steady chat overload with caching on, the 2% watermark's gain moves by 2.2 points (4.2 to 2.0%). With 2,048 tokens per step the gains stay above zero in all eight cases with caching on. The clock leaves out the cost of cached context ([STAIRS.md](STAIRS.md)), so the chat gains with caching on are probably 1 to 2 points too low in both columns.
+
+**Added December 29:** three request sets are too few for the steady chat rows. Over eight sets the 2% watermark with caching on gains 2.1% with 8,192 and 1.2% with 2,048 tokens per step, a difference within the noise ([table](BLOCK-SIZE.md)).

@@ -15,6 +15,8 @@ if os.environ.get("TEST") == "limits-equal":
 if os.environ.get("TEST") == "both":        # LIMIT-AND-WATERMARK.md: a limit about 8 too high, alone and with the watermark
     q = "seqs40" if sys.argv[1:] and "long" in " ".join(sys.argv[1:3]) else "seqs32"
     SETTINGS = [("default", True), (q, True), (f"{q}+wm0.05", True), ("wm0.05", True)]
+if os.environ.get("TEST") == "block":       # BLOCK-PLAN.md: 2% with blocks of 32 and of 128 (the CPU build's default), caching on
+    SETTINGS = [("default+bs32", True), ("wm0.02+bs128", True), ("wm0.02+bs32", True), ("default+bs128", True)]
 DECODE = os.environ.get("DECODE") == "1"      # ../decode-only: every prompt arrives ready-made through vLLM's DecodeBenchConnector, once
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 PATCH = [
@@ -53,17 +55,18 @@ def one(case, setting, caching, out, order):
     exec(compile(text, "bench.py", "exec"), B)
     timed = case.startswith("steady-")
     mark = next((float(x[2:]) for x in setting.split("+") if x.startswith("wm")), 0.0)
+    size = next((int(x[2:]) for x in setting.split("+") if x.startswith("bs")), 32)
     seqs = next((int(x[4:]) for x in setting.split("+") if x.startswith("seqs")), 256)
     cases = os.environ.get("CASES") or ("cases_both.json" if os.environ.get("TEST") == "both" else "cases_limits2.json" if os.environ.get("TEST") == "limits2" else "cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
     both = os.environ.get("ASYNC") == "1"       # vLLM's own default; every test before gpu/async/timed had it off
     c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
     if DECODE and case != "trial":
         c["expected"] = {k: v[:3] for k, v in json.load(open(os.path.join(HERE, "../decode-only/expected.json")))[case].items()}
-    blocks = c.get("blocks", 1024)
+    blocks = c.get("blocks", 1024) * 32 // size
     import torch, vllm
     from vllm import LLM
     t = time.time()
-    llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
+    llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=size, num_gpu_blocks_override=blocks,
               max_num_batched_tokens=8192, max_num_seqs=seqs, enable_prefix_caching=caching, disable_log_stats=False,
               async_scheduling=both, seed=0, **({"watermark": mark} if mark else {}),
               **({"kv_transfer_config": {"kv_connector": "DecodeBenchConnector", "kv_role": "kv_both"}} if DECODE else {}))
@@ -71,7 +74,7 @@ def one(case, setting, caching, out, order):
     got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
                caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
                asynchronous=bool(sched.scheduler_config.async_scheduling), connector=type(sched.connector).__name__)
-    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=seqs, batch=8192, asynchronous=both, connector="DecodeBenchConnector" if DECODE else "NoneType")
+    want = dict(watermark=mark, blocks=blocks, block_size=size, caching=caching, seqs=seqs, batch=8192, asynchronous=both, connector="DecodeBenchConnector" if DECODE else "NoneType")
     assert got == want, (got, want)
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
