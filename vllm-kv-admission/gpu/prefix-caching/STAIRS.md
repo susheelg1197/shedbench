@@ -43,7 +43,7 @@ The older pages here use a time model with one cost per step and one per token. 
 
 The clock comes from the runs of the same workload. Swapping the clocks between workloads moves the burst means by up to 2.3 points (12 other sets, 5%: long answers +2.3% with their own clock, +0.4% with the chat clock; chat +0.2% and +2.5%). An earlier version of this page said at most 0.5, which is true only between the two chat clocks. The 12 other chat sets for steady traffic overlap in their second part, so they are not fully independent.
 
-With the first 256 or 512 prompt tokens shared (15 sets, bursts), with the cost of cached context, means of the three forms ([context_shared.py](context_shared.py)): long answers +3.3 to +6.1% (2%) and +3.6 to +7.5% (5%) with 256 shared, 0 with 512, where the burst fits in memory. Chat +1.9 to +2.6% with 256, +3.4 to +4.7% with 512. The earlier figures, without that cost: 1.2 to 2.5%.
+**Shared prompts and cache sizes were priced again with the full step costs: [HELD-MORE.md](HELD-MORE.md).** Use those numbers; this paragraph and the next table are the version before. With the first 256 or 512 prompt tokens shared (15 sets, bursts), with the cost of cached context, means of the three forms ([context_shared.py](context_shared.py)): long answers +3.3 to +6.1% (2%) and +3.6 to +7.5% (5%) with 256 shared, 0 with 512, where the burst fits in memory. Chat +1.9 to +2.6% with 256, +3.4 to +4.7% with 512. The earlier figures, without that cost: 1.2 to 2.5%.
 
 **Larger bursts and other cache sizes.** 256 requests, three sets each, change in modelled tokens per second against the default. In the largest cache a part of the steps runs more requests than any recorded step (62), so those rows rest on an extended curve.
 

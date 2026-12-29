@@ -25,7 +25,7 @@ In bursts of 256 requests on pools of 16,384 to 65,536 tokens the 5% watermark g
 
 The time model runs low against the GPU. Matched to it, the gains with caching on are 1.5 to 4.9% ([check](SENSITIVITY.md)).
 
-With a shared start of the prompt the gain is 1.5 to 3.3%, or zero where the burst then fits in memory ([table](SHARED-PROMPTS.md)).
+With a shared start of the prompt the modelled gain is 2 to 8%, or zero where the burst then fits in memory; over cache sizes from 16,384 to 65,536 tokens it is 1 to 5% ([table](HELD-MORE.md), Dec 29; [first version](SHARED-PROMPTS.md)).
 
 Limits: synchronous scheduling.
 

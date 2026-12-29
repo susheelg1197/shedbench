@@ -114,7 +114,7 @@ One deterministic run, added after the grid to be fair to the PR. Full table in 
 - Sync scheduler, full attention, no speculation, no connector.
 - Bursts include the final drain, which lowers tokens per step for every rule.
 - Watermark 0.02 and 0.05 were fixed before the run, but chosen knowing #44594 and our earlier simulation, which it agrees with.
-- With both of vLLM's defaults on, prefix caching and asynchronous scheduling: 0.02 gained 1.1% on chat and 2.5% on long answers in 36 replayed bursts each, modelled time ([gpu/async](gpu/async/RESULTS.md)).
+- With both of vLLM's defaults on, prefix caching and asynchronous scheduling: 0.02 gained 1.8 to 2.3% on chat and 3.1 to 4.6% on long answers in 36 replayed bursts each, modelled time, range over three forms of the model ([gpu/async](gpu/async/RESULTS.md)).
 - Equal requests with short answers (the load of vLLM #77219): 0.02 makes the same choices as a reservation; with prefix caching on, neither gains on average ([gpu/equal-lengths](gpu/equal-lengths/RESULTS.md)).
 - 2% timed with requests that keep arriving at 1.2 times capacity, caching on, CPU server, 12 request sets per workload: +5.0% on long answers (95% interval 2.9 to 7.1) and +3.0% on chat (1.6 to 4.4) ([gpu/around-capacity/timed](gpu/around-capacity/timed/RESULTS.md)).
 - What it costs a server that is not overloaded: in a replay with prefix caching on and modelled time (36 request sets per workload, 0.85 to 1.2 times capacity), 0.02 cost no throughput on average. At capacity it delayed the mean first token of long answers by 5% (0.01 s), and 0.05 by 17 to 20%; on chat neither did ([results](gpu/around-capacity/HELD.md), with the full step costs since Dec 29).

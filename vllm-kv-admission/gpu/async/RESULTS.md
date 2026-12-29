@@ -1,8 +1,30 @@
 # vLLM's asynchronous scheduling and the watermark: results
 
-**Note, Dec 29, 2026:** the recorded-step clock used here leaves out the cost of cached context, so the watermarks' gains with caching on are probably too low, on chat by 1 to 2 points ([STAIRS.md](../prefix-caching/STAIRS.md)). Not priced again yet.
+**Priced again on Dec 29, 2026 with the full step costs** (cached context and a fuller memory cost time, [held_clock.py](../prefix-caching/held_clock.py); script `held_async.py`; modelled time, prefix caching on, 36 request sets, three forms of the model). Asynchronous scheduling moved no mean gain by more than 0.1 points. With both of vLLM's defaults on, a 2% watermark gained **1.8 to 2.3% on chat and 3.1 to 4.6% on long answers**, 5% gained 1.8 to 2.4 and 3.3 to 5.2%, and reserving the exact length changed chat by -0.5 to 0.0% and lost 7.6 to 9.3% on long answers. These replace the caching-on rows of both older tables below, which left those costs out and were too low.
 
-**Repeated on Dec 29, 2026 with step times read off the T4's records** ([STAIRS.md](../prefix-caching/STAIRS.md), `replay_stairs.py`). The finding stays: asynchronous scheduling moved the mean gain by at most 0.08 points with caching on and 0.54 with caching off. The gains themselves change. With both defaults on, 2% gained **1.1% on chat and 2.5% on long answers**, 5% gained 0.4 and 2.1%, and reserving the exact length lost 2.6 and 13.9%. F4 (same order of settings) now fails with caching off on chat, where 2% and 5% are 0.1 points apart. These numbers replace the older ones further down:
+| Workload | Setting | Form | Gain, async off | async on (vLLM's default) |
+|---|---|---|---|---|
+| chat | wm0.02 | attention | +2.0% (+1.7 to +2.3) | +2.0% (+1.7 to +2.3) |
+| chat | wm0.02 | attention, free | +2.4% (+2.0 to +2.7) | +2.3% (+1.9 to +2.6) |
+| chat | wm0.02 | bends | +1.9% (+1.6 to +2.2) | +1.8% (+1.5 to +2.2) |
+| chat | wm0.05 | attention | +2.0% (+1.7 to +2.4) | +2.0% (+1.6 to +2.3) |
+| chat | wm0.05 | attention, free | +2.4% (+2.1 to +2.8) | +2.4% (+2.0 to +2.8) |
+| chat | wm0.05 | bends | +1.9% (+1.6 to +2.3) | +1.8% (+1.5 to +2.2) |
+| chat | full | attention | -0.3% (-0.7 to +0.0) | -0.4% (-0.7 to -0.0) |
+| chat | full | attention, free | +0.1% (-0.3 to +0.4) | -0.0% (-0.4 to +0.4) |
+| chat | full | bends | -0.4% (-0.8 to -0.1) | -0.5% (-0.9 to -0.2) |
+| long | wm0.02 | attention | +4.1% (+3.9 to +4.2) | +4.0% (+3.8 to +4.1) |
+| long | wm0.02 | attention, free | +4.7% (+4.5 to +4.9) | +4.6% (+4.5 to +4.8) |
+| long | wm0.02 | bends | +3.1% (+3.0 to +3.2) | +3.1% (+2.9 to +3.2) |
+| long | wm0.05 | attention | +4.4% (+4.1 to +4.6) | +4.4% (+4.2 to +4.6) |
+| long | wm0.05 | attention, free | +5.2% (+4.9 to +5.4) | +5.2% (+5.0 to +5.4) |
+| long | wm0.05 | bends | +3.3% (+3.0 to +3.5) | +3.3% (+3.1 to +3.5) |
+| long | full | attention | -8.4% (-9.0 to -7.8) | -8.3% (-8.9 to -7.8) |
+| long | full | attention, free | -7.7% (-8.3 to -7.1) | -7.6% (-8.2 to -7.1) |
+| long | full | bends | -9.4% (-10.0 to -8.8) | -9.3% (-9.9 to -8.8) |
+
+
+**Repeated on Dec 29, 2026 with step times read off the T4's records** ([STAIRS.md](../prefix-caching/STAIRS.md), `replay_stairs.py`). The finding stays: asynchronous scheduling moved the mean gain by at most 0.08 points with caching on and 0.54 with caching off. The gains themselves change. With both defaults on, 2% gained **1.1% on chat and 2.5% on long answers**, 5% gained 0.4 and 2.1%, and reserving the exact length lost 2.6 and 13.9%. F4 (same order of settings) now fails with caching off on chat, where 2% and 5% are 0.1 points apart. These numbers replaced the older ones further down; the caching-on rows are in turn replaced by the table above:
 
 | Workload | Caching | Setting | Stops, async off / on | Modelled tokens/s against the default, async off | async on | Difference |
 |---|---|---|---|---|---|---|
