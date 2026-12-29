@@ -1,0 +1,5 @@
+noise of the window mean, % of the mean: independent requests, full server | fixed point: independent, full server | level in the closed loop, q/E[1-g] there
+N1 sigma 1.0, allowance 4, 64 workers: 4.63 4.14 | 230 256 | 247 248
+N2 sigma 1.0, allowance 8, 64 workers: 4.63 3.90 | 461 541 | 518 519
+N3 sigma 1.0, allowance 4, 128 workers: 3.28 2.98 | 319 349 | 340 340
+N6 sigma 0.5, allowance 4, 64 workers: 1.88 1.61 | 543 638 | 616 616

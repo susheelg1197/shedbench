@@ -34,12 +34,23 @@ N1, N3, N4, N5 and N6 held; **N2 failed** ([levels.txt](levels.txt)).
 
 So the climb does end when response times vary, the long window and the smoothing do not move the level, and the formula finds it 9 to 18% too low each time. 
 
-**Not a new formula** (added the same day). It is the fixed point E* = q / E[1 - g] of section 4 of the preprint, written there for a service that is not overloaded, with normal noise put in. It carries over because on a full server the recent value and the baseline are both proportional to the limit, so the proportion cancels in the gradient. Computed from the real distribution of the mean of n lognormal values instead of a normal one, it gives 230 for N1, N4 and N5, 461 for N2, 319 for N3 and 543 for N6. The simulated levels are 4 to 10% above that; the cause of the rest was not looked for.
+**Not a new formula** (added the same day). It is the fixed point E* = q / E[1 - g] of section 4 of the preprint, written there for a service that is not overloaded, with normal noise put in. It carries over because on a full server the recent value and the baseline are both proportional to the limit, so the proportion cancels in the gradient. Computed from the real distribution of the mean of n lognormal values instead of a normal one, it gives 230 for N1, N4 and N5, 461 for N2, 319 for N3 and 543 for N6. The simulated levels are 4 to 10% above that; for the cause see below.
 
  The level is no protection: at sigma 1.0 it is 3.8 times the number of workers, at sigma 0.5 more than nine times.
 
 ## Why the levels are higher: predictions
-Written December 29, 13:21, before the run. A review of the paper pointed out that the fixed point above assumes a window mean as noisy as that of independent requests, while on a full server consecutive requests share most of their waiting; its own short runs had 7 to 14% less noise. [windownoise](windownoise/main.go) measures that noise at a fixed limit, solves the fixed point with it, and then runs the closed loop from there.
+Written December 29, 13:21, before the run. A check of the draft pointed out that the fixed point above assumes a window mean as noisy as that of independent requests, while on a full server consecutive requests share most of their waiting; its own short runs had 7 to 14% less noise. [windownoise](windownoise/main.go) measures that noise at a fixed limit, solves the fixed point with it, and then runs the closed loop from there.
 - W1 (90%): the noise is 5 to 16% below that of independent requests in all four settings (N1, N2, N3, N6).
 - W2 (85%): the closed loop of this separate program settles within 2% of the levels above (240, 509, 332, 595).
 - W3 (75%): the fixed point with the measured noise is 1 to 8% above those levels, so the true ones lie between the two calculations.
+
+**Outcome** ([window-noise.txt](window-noise.txt)): W1 and W3 held, **W2 failed**.
+
+| | Noise, independent requests | Noise, full server | Fixed point, independent | Fixed point, full server | Settled level above | Closed loop here |
+|---|---|---|---|---|---|---|
+| N1 | 4.63% | 4.14% | 230 | 256 | 240 | 247 |
+| N2 | 4.63% | 3.90% | 461 | 541 | 509 | 518 |
+| N3 | 3.28% | 2.98% | 319 | 349 | 332 | 340 |
+| N6 | 1.88% | 1.61% | 543 | 638 | 595 | 616 |
+
+The noise is 9 to 16% lower on a full server, which is why the levels lie above the first calculation. With the measured noise the calculation is 5 to 7% too high, so the levels lie between the two. The closed loop of this simpler program (always exactly full, no arrivals) settled 2 to 4% above the library's; 2% was allowed. What makes up the rest was not looked for.
