@@ -135,7 +135,7 @@ Sections 1-7 replay the trace shuffled. Here the same times are replayed in the 
 
 ## 9. Defaults proposed for Envoy Gateway and Istio, one run per cell, predictions in gw_prediction.txt
 Envoy 1.40.2, 64 workers, 70% load (about 45 running at once, so never overloaded), original-order trace, 930 s, about 500,000 requests per cell. Wanted result: 0% refused.
-gw = Envoy's defaults as proposed in Gateway PR 10413 (p50, 3 at a time, 50 samples). The other columns raise the minimum limit to 51, then min_concurrency to 51, then samples to 500.
+gw = Envoy's defaults as proposed in Gateway PR 10413 (p50, 3 at a time, 50 samples), with a 60 s interval added by us: Envoy has no default for it. The other columns raise the minimum limit to 51, then min_concurrency to 51, then samples to 500.
 
 | Service | Calculated (probe_cost.py) | gw | minimum 51 | + min_concurrency 51 | + 500 samples |
 |---|---|---|---|---|---|

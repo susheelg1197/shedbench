@@ -10,6 +10,7 @@ Envoy's gradient controller learns what "normal" latency is by holding traffic b
 | The documentation's example (`min_concurrency` 50, 50 samples, 90th percentile) | more than 1% on 8 of 19 ([first run](../repro/envoy/first-run)) |
 | `request_count` 500, `min_concurrency` and the minimum limit both about 80% of what the server can handle, 90th percentile | at most 0.17% on every one ([results](../repro/envoy/untested-twelve/recommended/RESULTS.md)) |
 
+- **One setting has no default:** how often the probe runs (`interval`). Envoy refuses to start without it or a `fixed_value`. We used the documentation's 60 seconds in every row; a shorter interval probes more often.
 - **Why the defaults lose requests:** only 3 requests may run while the probe measures, so the rest are refused until it ends.
 - **Why the example loses requests:** the probe stops after 50 answers with 50 requests in flight. The quick answers come back first, so "normal" is learned too low, and ordinary traffic then looks like overload.
 
