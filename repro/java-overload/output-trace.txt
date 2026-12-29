@@ -1,0 +1,21 @@
+rejected %, mean of 5 seeds: every request | one-second window
+MS_15131/epu_EEUfwr          0.00   0.00
+MS_15600/KLH0K5XWXZ         25.47   0.00
+MS_15600/KraG_YzyRm         15.31   0.00
+MS_15934/FME9Tstnuy         54.03   0.00
+MS_15934/VMyh749EU9          0.00   0.00
+MS_15934/X5DaltpY8P          0.00   0.00
+MS_15934/qZBCJ-X_MI          0.00   0.00
+MS_15934/z23nSeWGhG          0.00   0.00
+MS_20413/Q02HLocvPT          0.00   0.00
+MS_25843/VqY4vkqzu-          0.00   0.00
+MS_31369/foj0MS5LrK          0.00   0.00
+MS_37235/O5munyZNVT          0.90   0.00
+MS_37235/xJHJj1evBS          0.00   0.00
+MS_37235/z83FDS020F          0.29   0.00
+MS_48385/XkZlXZsTX8          0.01   0.00
+MS_51052/snPEbQbBcv         43.35   0.00
+MS_5177/Q02HLocvPT           0.00   0.00
+MS_60232/bOlgK_QFs_          0.00   0.00
+MS_61512/KAv0laZBiT          0.00   0.00
+interfaces with more than 1% rejected, of 19: 4 | 0

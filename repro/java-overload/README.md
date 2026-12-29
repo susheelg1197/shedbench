@@ -21,3 +21,7 @@ So the maximum is the protection. The results behind the window match the Go por
 Limits: a simulation; service times do not depend on load; the overload is a step; one server size.
 
 [Predictions](PREDICTIONS.md), written before the run: all five held. [Full output](output.txt). Run: `./run.sh` (git and a JDK 17 or newer).
+
+## The same class on real response times
+
+`run-trace.sh` puts the 19 slow Alibaba interfaces of [papertrace](../papertrace) through the unmodified class: 45 requests in flight on average, no overload, response times rescaled to a mean of 80 ms, library defaults, one hour, five seeds. Given every request, it rejects more than 1% on 4 of the 19 (15% to 54%). Behind the one-second `WindowedLimit` it rejects nothing on any. [Output](output-trace.txt).
