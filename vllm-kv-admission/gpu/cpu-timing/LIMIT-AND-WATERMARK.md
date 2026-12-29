@@ -1,4 +1,6 @@
 # A request limit and the watermark together. Plan and predictions
+**Done, all four predictions held: [RESULTS-BOTH.md](RESULTS-BOTH.md).**
+
 Written December 29, 2026, before any of these runs. One trial on a small made-up burst came first, only to see that the setup works.
 
 **Why.** vLLM's recipe for MiniMax-M3.1-Flash sets both on its decode servers: `--max-num-seqs` tuned to the load and `--watermark 0.05` ([PUBLIC-SETTINGS.md](../../PUBLIC-SETTINGS.md)). So far we compared one against the other. A tuned limit did about as well as 5% ([RESULTS-LIMITS-2.md](RESULTS-LIMITS-2.md)), until the traffic changed. Is the watermark a safety net for a limit that is a little too high?

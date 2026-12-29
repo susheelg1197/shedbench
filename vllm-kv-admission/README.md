@@ -27,6 +27,7 @@ Output tokens per second against vLLM's default (watermark 0). The first five ro
 
 - **The price.** In the GPU bursts with caching on, the median first token on long answers came after 14.6 s by default, 16.6 s with 2% and 18.0 s with 5%. On chat, 2% lengthened the longest pause from 3.4 to 4.0 s.
 - **Reserving the full `max_tokens`**, GPU bursts, caching off: 5.6% slower on chat and 25.6% slower on long answers when the limit is loose.
+- **A request limit that is a little too high, plus 5%**, CPU server, caching on: the 5% added 4.8% on long answers and 1.6% on chat (zero not ruled out) to the limit alone; both together did about as well as 5% alone ([96 runs](gpu/cpu-timing/RESULTS-BOTH.md)).
 - **Counting scheduler steps instead of seconds** ranks the settings in a different, wrong order.
 
 GPU: one Tesla T4 with a 1.5B model. CPU server: vLLM's CPU build with a 0.5B model; its sizes do not carry over to a GPU.
