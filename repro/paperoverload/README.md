@@ -2,7 +2,7 @@
 
 `../papersim` shows that a Gradient2 limiter fed the window mean avoids false rejections. This checks the other side: 30 minutes at 70% load, 60 minutes of overload, 30 minutes at 70% again. Same simulator, same library code, 10 seeds. A simulation. [A shorter version on a real server](../paperoverload-server) gave matching results.
 
-**At tolerance 1: at first, and less and less the longer it lasts** (corrected December 29, 2026; this page first said "yes", from an average over minutes 10 to 60). The mean-fed limit climbs at a steady rate and does not level off, so the queue and the response time grow with it. Median response time of admitted requests, in multiples of the unloaded median, cap 1000, mean of 10 seeds:
+**At tolerance 1: at first, and less and less the longer it lasts** (corrected December 29, 2026; this page first said "yes", from an average over minutes 10 to 60). The mean-fed limit climbs for the whole six hours simulated, at a steady rate at sigma 0.25 and more and more slowly at sigma 1.0, so the queue and the response time grow with it. Median response time of admitted requests, in multiples of the unloaded median, cap 1000, mean of 10 seeds:
 
 | | first 10 min | last 10 min of 1 h | last 10 min of 3 h | last 10 min of 6 h |
 |---|---|---|---|---|
@@ -13,10 +13,10 @@ The server stays fully used throughout, and the median returns to normal once th
 
 **How fast it climbs can be calculated.** With smoothing s, queue allowance q, tolerance k and T = (longWindow - 1) / 2, per update while the server is full:
 
-- tolerance 1: the limit gains s q / (1 + s T), about 2q / longWindow. With the defaults that is 47 places an hour, whatever the load, the number of workers or the service time.
+- tolerance 1: the limit gains s q / (1 + s T), about 2q / longWindow. With the defaults that is 47 places an hour, whatever the load, the number of workers or the mean service time.
 - tolerance above 1: it grows exponentially at a rate close to (k - 1) / T, until it gains s q per update, and from then on by that amount. At tolerance 1.5 it doubles in about seven minutes, up to 48 places a minute.
 
-Simulated climbs were within 3% of this in all 20 settings tried. Getting there took four rounds of predictions, and five of the 19 predictions made in the three clean ones failed: [DRIFT-PREDICTIONS.md](DRIFT-PREDICTIONS.md). That the baseline learns the overload was described before, in the Netflix issue linked below; the speed is what is added.
+This is for response times that vary little: simulated climbs at sigma 0.25 were within 3% of it in all 20 settings tried. On the [real server](../paperoverload-server) the limit gained 46.0 and 46.7 places an hour at sigma 0.5 and tolerance 1, but 42.7 and 44.0 at sigma 1.0. The gradient cannot exceed 1, so noise in the readings can only slow the climb ([what follows from that](DRIFT-NOISE-PREDICTIONS.md)). Getting there took four rounds of predictions, and five of the 19 predictions made in the three clean ones failed: [DRIFT-PREDICTIONS.md](DRIFT-PREDICTIONS.md). That the baseline learns the overload was described before, in the Netflix issue linked below; the speed is what is added.
 
 Averages over the hour, arrivals at 150% of capacity, lognormal service times:
 

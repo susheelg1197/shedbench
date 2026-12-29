@@ -35,6 +35,7 @@ const (
 var (
 	workers, allowance, longWindow = 64, 4, 600
 	smoothing, overLoad            = 0.2, 1.5
+	keepTimes                      = true // response times, for the percentiles
 )
 
 // The overload lasts from start to stop. Phases, in seconds; the first one is the healthy period before it.
@@ -92,6 +93,9 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 		for busy < cur(t) && head < len(queue) {
 			s := queue[head]
 			head++
+			if head == 1<<16 { // drop what has been served
+				queue, head = append([]float64(nil), queue[head:]...), 0
+			}
 			busy++
 			heap.Push(h, ev{t + draw(), s})
 		}
@@ -101,7 +105,7 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 		busy--
 		inflight--
 		rtt := e.t - e.start
-		if p := at(e.start); p >= 0 {
+		if p := at(e.start); p >= 0 && keepTimes {
 			ph[p].rt = append(ph[p].rt, rtt)
 		}
 		lo, sum, cnt = math.Min(lo, rtt), sum+rtt, cnt+1
@@ -149,7 +153,12 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 	out := make([]cell, len(ph))
 	for i, p := range ph {
 		sort.Float64s(p.rt)
-		q := func(f float64) float64 { return 1000 * p.rt[int(f*float64(len(p.rt)-1))] }
+		q := func(f float64) float64 {
+			if len(p.rt) == 0 {
+				return math.NaN()
+			}
+			return 1000 * p.rt[int(f*float64(len(p.rt)-1))]
+		}
 		out[i] = cell{100 * p.rej / (p.acc + p.rej), 100 * p.busy / p.limT, q(.5), q(.99), p.lim / p.limT}
 	}
 	return out
@@ -159,7 +168,12 @@ func main() {
 	short := flag.Bool("short", false, "the schedule of ../paperoverload-server: 5 min at 70%, 20 min of overload, 5 min at 70%")
 	drift := flag.Float64("drift", 0, "hours: print only the mean-fed limiter at tolerance 1, cap 1000, in ten-minute slices of an overload this long")
 	rate := flag.Bool("rate", false, "how fast the limit climbs, against the formula in DRIFT-PREDICTIONS.md")
+	level := flag.Bool("level", false, "where the limit settles when response times vary, against DRIFT-NOISE-PREDICTIONS.md")
 	flag.Parse()
+	if *level {
+		levels()
+		return
+	}
 	if *rate {
 		rates()
 		return
@@ -289,5 +303,50 @@ func rates() {
 			want, unit = (math.Log((top+q/k)/(300+q/k))/grow+(900-top)/(s*q))/60, "minutes from 300 to 900"
 		}
 		fmt.Printf("%-20s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
+	}
+}
+
+// levels runs a 48-hour overload at tolerance 1 and prints the mean limit over 6-hour slices of the second day, next to
+// the level at which the noise of the window mean cancels the queue allowance.
+func levels() {
+	overLoad, keepTimes = 1.5, false
+	start, stop, secs = 1800, 1800+48*3600, 1800+48*3600+60
+	for _, c := range []struct {
+		name                     string
+		sigma                    float64
+		workers, allowance, long int
+		smooth                   float64
+	}{
+		{"sigma 1.0", 1, 64, 4, 600, 0.2}, {"sigma 1.0, allowance 8", 1, 64, 8, 600, 0.2}, {"sigma 1.0, 128 workers", 1, 128, 4, 600, 0.2},
+		{"sigma 1.0, long window 1200", 1, 64, 4, 1200, 0.2}, {"sigma 1.0, smoothing 0.1", 1, 64, 4, 600, 0.1}, {"sigma 0.5", 0.5, 64, 4, 600, 0.2},
+	} {
+		workers, allowance, longWindow, smoothing = c.workers, c.allowance, c.long, c.smooth
+		edges, names = []float64{600, start}, []string{"before"}
+		for _, h := range []int{6, 12, 24, 30, 36, 42, 48} {
+			edges, names = append(edges, start+float64(h)*3600), append(names, "")
+		}
+		edges, names = append(edges, secs), append(names, "after")
+		var res [seeds][]cell
+		var wg sync.WaitGroup
+		for s := range res {
+			wg.Add(1)
+			go func() { defer wg.Done(); res[s] = sim(c.sigma, 2, 5000, 1, false, uint64(s)) }()
+		}
+		wg.Wait()
+		cv := math.Sqrt(math.Exp(c.sigma*c.sigma) - 1)
+		want := float64(c.allowance) * math.Sqrt(2*math.Pi) * math.Sqrt(float64(c.workers)/mean) / cv
+		fmt.Printf("%-28s formula %4.0f   hours", c.name, want)
+		for i, h := range []string{"0-6", "6-12", "12-24", "24-30", "30-36", "36-42", "42-48"} {
+			sum := 0.0
+			for _, x := range res {
+				sum += x[i+1].lim / seeds
+			}
+			fmt.Printf("  %s: %.0f", h, sum)
+		}
+		sum := 0.0
+		for _, x := range res {
+			sum += (x[6].lim + x[7].lim) / 2 / seeds
+		}
+		fmt.Printf("   last 12 h %.0f, off by %+.0f%%\n", sum, 100*(sum/want-1))
 	}
 }

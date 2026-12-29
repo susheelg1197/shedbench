@@ -1,0 +1,21 @@
+# Does the climb end when response times vary a lot? Predictions
+Written December 29, 2026, 12:11, before any run longer than six hours. Known: the six-hour runs in [drift-6h.txt](drift-6h.txt), where at sigma 1.0 the limit slows down and averages 216 in the last ten minutes.
+
+[DRIFT-PREDICTIONS.md](DRIFT-PREDICTIONS.md) treats the window mean as exact. It is an average of n response times, so it carries relative noise e = c / sqrt(n), with c the coefficient of variation of the service time and n the requests completed per window (workers / mean service time, for one-second windows of a full server). The gradient is capped at 1: a reading above the baseline lowers the limit, a reading below it does not raise it more. So noise costs the limit l an average of l e / sqrt(2 pi) places when there is no other gap. The climb ends where that equals the queue allowance q:
+
+**l = q sqrt(2 pi n) / c**
+
+It does not depend on the long window or the smoothing, which only change how long it takes to get there. The argument assumes normal, independent noise and an exact baseline.
+
+Tolerance 1, load 150%, cap 5000, 48 simulated hours, ten seeds. "Holds" means the mean limit over the last 12 hours is within 15% of the formula.
+
+| | Setting | Formula | Confidence |
+|---|---|---|---|
+| N1 | sigma 1.0 | 216 | 50% (already reached after six hours) |
+| N2 | sigma 1.0, allowance 8 | 433 | 55% |
+| N3 | sigma 1.0, 128 workers | 306 | 55% |
+| N4 | sigma 1.0, long window 1200 | 216 | 50% |
+| N5 | sigma 1.0, smoothing 0.1 | 216 | 50% |
+| N6 | sigma 0.5 | 532 | 55% |
+
+Run: `go run ./repro/paperoverload -level`. For sigma 0.25 the formula gives 1117, which would take days to reach.
