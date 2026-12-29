@@ -1,4 +1,4 @@
-"""The whole next_session.ipynb on the stand-in engine: cut after the caching runs, resumed on a new machine, then run again.
+"""The whole next_session.ipynb on the stand-in engine: cut after the caching and burst runs, resumed on a new machine, then run again.
 usage: SPD=TEMP_DIR python test_next_session.py PATH/TO/steady   (needs the network for the pinned files; no GPU)"""
 import json,os,sys,types,shutil,pathlib,tempfile,hashlib,contextlib,io,collections
 HERE=pathlib.Path(sys.argv[1]); top=pathlib.Path(tempfile.mkdtemp(dir=os.environ["SPD"])); (top/"bin").mkdir()
@@ -31,6 +31,7 @@ def show(tag,base,err,out):
     o=base/"admission_gpu_steady"; R=[json.loads(l) for l in open(o/"results.jsonl")]; C=[json.loads(l) for l in open(o/"results_caching.jsonl")] if (o/"results_caching.jsonl").exists() else []
     print(tag,"err",err,"| main rows",len(R),dict(collections.Counter((r["phase"],r["work"]) for r in R)),"| caching",len(C),"dups",len(C)-len({(r["setting"],r["work"],r["seed"]) for r in C}))
     q=o/"results_async.jsonl"; Q=[json.loads(l) for l in open(q)] if q.exists() else []; print("    async rows",len(Q),"distinct",len({(r["setting"],r["work"],r["seed"]) for r in Q}),"all flags on",all(r["env"]["running_settings"]["async_scheduling"] and r["env"]["running_settings"]["prefix_caching"] for r in Q),"checks",all(r["lengths_ok"] and r["ledger_ok"] for r in Q))
+    q=o/"results_bursts.jsonl"; Q=[json.loads(l) for l in open(q)] if q.exists() else []; print("    burst rows",len(Q),"distinct",len({(r["setting"],r["work"],r["load"],r["seed"]) for r in Q}),"caching on",all(r["env"]["running_settings"]["prefix_caching"] for r in Q),"complete",all(r["completed"]==128 for r in Q))
     print("   ",[l for l in out.splitlines() if l.startswith("DONE")])
     print("    bench.py back to original:", "enable_prefix_caching=False" in (o/"bench.py").read_text())
 a=top/"a"; g,e,o=session(a,"one",upto="9. Repetition 1"); show("cut after caching",a,e,o)
