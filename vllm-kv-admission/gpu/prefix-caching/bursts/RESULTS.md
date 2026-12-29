@@ -2,14 +2,18 @@
 
 Written by make_results.py from [results_bursts.jsonl](results_bursts.jsonl); 2 complete passes, 36 runs. Plan and predictions, dated before the results they judge: [PLAN.md](PLAN.md).
 
-| Workload | Setting | Gain, mean of 3 sets | Each pass | Stops per run | Mean first token, s | Longest pause, s |
-|---|---|---|---|---|---|---|
-| chat | default |  |  | 28 | 36.5 | 3.9 |
-| chat | 2% | +1.8% | +1.1, +2.5 | 4 | 35.7 | 4.3 |
-| chat | 5% | +1.2% | +0.5, +1.9 | 1 | 36.1 | 3.1 |
-| long | default |  |  | 85 | 25.4 | 12.2 |
-| long | 2% | +3.0% | +3.1, +2.9 | 23 | 24.8 | 10.8 |
-| long | 5% | +2.5% | +2.5, +2.5 | 5 | 25.3 | 9.7 |
+| Workload | Setting | Gain, mean of 3 sets | Each pass | Stops per run | Mean first token, s | Median first token, s | Longest pause, mean of runs, s | Largest pause, s |
+|---|---|---|---|---|---|---|---|---|
+| chat | default |  |  | 28 | 36.5 | 32.5 | 3.4 | 3.9 |
+| chat | 2% | +1.8% | +1.1, +2.5 | 4 | 35.7 | 31.8 | 4.0 | 4.3 |
+| chat | 5% | +1.2% | +0.5, +1.9 | 1 | 36.1 | 32.0 | 2.7 | 3.1 |
+| long | default |  |  | 85 | 25.4 | 14.6 | 8.8 | 12.2 |
+| long | 2% | +3.0% | +3.1, +2.9 | 23 | 24.8 | 16.6 | 7.6 | 10.8 |
+| long | 5% | +2.5% | +2.5, +2.5 | 5 | 25.3 | 18.0 | 6.6 | 9.7 |
+
+**Against the watermark:** on long answers the median first token came later, and on chat 2% made the longest pause longer in all six pairs of runs. In one chat pair (set 0, pass 1) both watermarks lost about 2%; the same default run differed by 4.2% between the passes, more than the chat gain. The plan counts a gain when both pass means are above zero; by the stricter rule that the 95% interval must exclude zero, only long answers gain.
+
+**Reading the rows:** this session's card was 2 to 4% slower than the one of the caching-off runs, so compare gains, not seconds, across the two. `recomputed_pct` also counts tokens found again in the cache; without those the default repeated 21% (long answers) and 6% (chat) of the needed tokens. Asynchronous scheduling was off. Each setting had an engine start of its own.
 
 ## Second clock (held_clock.py), long answers
 
