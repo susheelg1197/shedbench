@@ -1,4 +1,7 @@
 # How much the modelled gains depend on the time model
+
+**Replaced on Dec 29, 2026 by [STAIRS.md](STAIRS.md)**, which reads the time of each step off the GPU's own records. With caching on it gives 2 to 4% on long answers and 0 to 2% on chat, less than this page.
+
 Written Dec 28, 2026, after an independent review of the article draft. No predictions were made for this check.
 
 The time model has a cost per step, per generated token and per other token. With caching off it gives smaller gains than the GPU measured. So the third cost, which prices recomputing, was raised until the gain with caching off came close to the GPU's, and the runs with caching on were repeated with it. Mean gain of the 5% watermark over the default, 3 request sets:

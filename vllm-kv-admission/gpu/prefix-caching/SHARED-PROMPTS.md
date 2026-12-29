@@ -1,4 +1,7 @@
 # Shared system prompts, prefix caching on
+
+**Replaced on Dec 29, 2026 by [STAIRS.md](STAIRS.md)**, which reads the time of each step off the GPU's own records. With caching on it gives 2 to 4% on long answers and 0 to 2% on chat, less than this page.
+
 Written 2026-12-28 07:06 before any of these runs. Same bursts of 128 requests and the same pool of 32,768 tokens as the timed ones. The first S tokens of every prompt are the same (S = 0, 256, 512; at least 16 tokens stay different), and lengths do not change. Modelled seconds with the costs matched to the GPU (SENSITIVITY.md). 3 request sets.
 - W1 (70%): the 5% watermark's mean gain stays positive in all six cells.
 - W2 (60%): with S = 512 it is smaller than with S = 0 on both workloads, because shared blocks are stored once and there is less memory pressure.

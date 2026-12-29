@@ -1,4 +1,7 @@
 # Other memory sizes, prefix caching on
+
+**Replaced on Dec 29, 2026 by [STAIRS.md](STAIRS.md)**, which reads the time of each step off the GPU's own records. With caching on it gives 2 to 4% on long answers and 0 to 2% on chat, less than this page.
+
 Written 2026-12-28 06:53 before any of these runs. Bursts of 256 requests (twice the timed ones), pools of 1,024, 2,048, 4,096 blocks, long answers and chat, 3 sets each, modelled seconds as in README.md.
 - V1 (70%): the mean gain of the better of the two watermarks (2%, 5%) is between 0 and 4% in all six cells.
 - V2 (60%): the 5% watermark's mean gain is never negative.
