@@ -15,7 +15,7 @@ With prefix caching on, which is vLLM's default, we have timed this only on a CP
 SETUP_ONLY=1 bash run.sh      # once: fetches vLLM's scheduler, about 1 GB; needs git and uv
 work/venv/bin/python try_your_load.py example_load.csv --cache-tokens 32768
 ```
-Tried from a fresh copy on Linux (x86 and ARM: about a minute with the set-up) and on a Mac. It runs vLLM's real scheduler with 0, 2, 5 and 10% held back and prints stops, repeated work and modelled speed, also under two other cost assumptions. Stops and steps match all 24 earlier runs it was compared with. Speed is a rough model: for 5% in timed GPU bursts it gave +6.1% on chat (measured +6.4%) and +7.3% on long answers (measured +5.5%).
+Tried from a fresh copy on Linux (x86 and ARM: about a minute with the set-up) and on a Mac. It runs vLLM's real scheduler with 0, 2, 5 and 10% held back and prints stops, repeated work and modelled speed, also under two other cost assumptions. Stops and steps match all 24 earlier runs it was compared with. Speed is a rough model: for 5% in timed GPU bursts it gives +6.5% on chat (measured +6.4%) and +6.8% on long answers (measured +5.5%). Since Dec 29, 2026 it uses recorded GPU step times; the straight-line clock before that overstated the gain on chat with caching on.
 
 | Test, one Tesla T4, 1.5B model | Watermark | Full, exact limit | Full, loose limit |
 |---|---|---|---|
