@@ -12,11 +12,16 @@ if os.environ.get("TEST") == "limits2":     # LIMITS-PLAN-2.md
     SETTINGS = [("default", True), ("wm0.05", True), ("seqs24", True), ("seqs32", True)]
 if os.environ.get("TEST") == "limits-equal":
     SETTINGS = [("default", True), ("wm0.05", True), ("seqs25", True), ("seqs23", True)]
+DECODE = os.environ.get("DECODE") == "1"      # ../decode-only: every prompt arrives ready-made through vLLM's DecodeBenchConnector, once
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 PATCH = [
     ("    gc.collect()\n    assert meter.pool", "    gc.collect()\n    assert (not CACHING) or llm.reset_prefix_cache(), 'the prefix cache was not emptied'\n    assert meter.pool"),
     ("ledger_ok=meter.scheduled == needed + lost,", "ledger_ok=(needed <= meter.scheduled <= needed + lost) if CACHING else meter.scheduled == needed + lost,"),
 ]
+
+
+if DECODE:      # a delivered prompt costs one token instead of its whole length
+    PATCH.append(("sum(reqs[k][1] + reqs[k][2] - 1 for k in lens)", "sum(reqs[k][2] for k in lens)"))
 
 
 def trial():
@@ -49,18 +54,21 @@ def one(case, setting, caching, out, order):
     cases = os.environ.get("CASES") or ("cases_limits2.json" if os.environ.get("TEST") == "limits2" else "cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
     both = os.environ.get("ASYNC") == "1"       # vLLM's own default; every test before gpu/async/timed had it off
     c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
+    if DECODE and case != "trial":
+        c["expected"] = {k: v[:3] for k, v in json.load(open(os.path.join(HERE, "../decode-only/expected.json")))[case].items()}
     blocks = c.get("blocks", 1024)
     import torch, vllm
     from vllm import LLM
     t = time.time()
     llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
               max_num_batched_tokens=8192, max_num_seqs=seqs, enable_prefix_caching=caching, disable_log_stats=False,
-              async_scheduling=both, seed=0, **({"watermark": mark} if mark else {}))
+              async_scheduling=both, seed=0, **({"watermark": mark} if mark else {}),
+              **({"kv_transfer_config": {"kv_connector": "DecodeBenchConnector", "kv_role": "kv_both"}} if DECODE else {}))
     sched = llm.llm_engine.engine_core.engine_core.scheduler
     got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
                caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
-               asynchronous=bool(sched.scheduler_config.async_scheduling))
-    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=seqs, batch=8192, asynchronous=both)
+               asynchronous=bool(sched.scheduler_config.async_scheduling), connector=type(sched.connector).__name__)
+    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=seqs, batch=8192, asynchronous=both, connector="DecodeBenchConnector" if DECODE else "NoneType")
     assert got == want, (got, want)
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
@@ -70,8 +78,8 @@ def one(case, setting, caching, out, order):
     else:
         reqs, warm, window, grace = [(0.0, p, o) for p, o in c["requests"]], 0, 0, 1e9
     r, trace = B["one_run"](llm, sched, meter, eos, reqs, f"tokens-{case}", warm, window, grace)
-    exp = c["expected"].get(f"{setting.removesuffix('-again')}|{'on' if caching else 'off'}")
-    row = dict(case=case, load=os.environ.get("LOAD"), setting=setting, caching=caching, asynchronous=both, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
+    exp = c["expected"].get(f"{setting.removesuffix('-again')}|{'on' if caching else 'off'}{'|decode' if DECODE else ''}")
+    row = dict(case=case, load=os.environ.get("LOAD"), setting=setting, caching=caching, asynchronous=both, decode=DECODE, order=order, seconds=r["end"], tokens=sum(o for _, _, o in reqs), stops=len(meter.rec.lost),
                steps=len(meter.rec.steps), scheduled=meter.scheduled, expected=exp, replay_ok=None if exp is None else [len(meter.rec.lost), len(meter.rec.steps), meter.scheduled] == exp,
                lengths_ok=r["lengths_ok"], ledger_ok=r["ledger_ok"], completed=r["completed"], ttft_mean=r["ttft_mean"], engine_start_s=round(start, 1),
                vllm=vllm.__version__, torch=torch.__version__, machine=machine(), job=os.environ.get("GITHUB_RUN_ID"), rep=os.environ.get("REP"), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
