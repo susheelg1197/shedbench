@@ -1,4 +1,6 @@
 # A server that only writes answers: does the watermark help more there? Plan and predictions
+**Done, all five predictions held: [RESULTS.md](RESULTS.md).** The GPU test below has not run yet.
+
 Written December 29, 2026, before any of these runs. One trial on a small made-up burst (24 requests) came first, to see that the setup works. Its stops, steps and scheduled tokens equalled the replay in all four runs; 12 stops became 9, and the watermark runs were 1.8% (caching off) and 3.4% (on) faster. It is not part of the test.
 
 **Why.** Large deployments split the work: prefill servers read the prompts, decode servers write the answers. vLLM's recipe for MiniMax-M3.1-Flash sets a 5% watermark on the decode servers and gives no number for it ([PUBLIC-SETTINGS.md](../../PUBLIC-SETTINGS.md)). In [vLLM issue #64460](https://github.com/vllm-project/vllm/issues/64460) a decode server slows down when its cache is full, and a comment asks for a comparison with the watermark. All our earlier tests used servers that do both jobs.

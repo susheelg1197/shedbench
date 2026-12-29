@@ -28,6 +28,6 @@ GitHub returned 149 files. Most are copies of vLLM's own benchmark script. Witho
 
 **vLLM gives a reason but no measurement.** The MiniMax recipe says that 5% makes extra requests "wait in the queue instead of preempting running ones". No recipe says what the setting gains or costs.
 
-**Prefix caching off is a real setting, not only a test condition.** In that recipe's example with separate prefill and decode servers, the decode server runs with `--watermark 0.05` and `--no-enable-prefix-caching`. Some other presets there leave caching on for decode. Our runs with caching off are closer to such a server than we had said, but not the same: a decode server receives its prompts already computed, and we did not test that.
+**Prefix caching off is a real setting, not only a test condition.** In that recipe's example with separate prefill and decode servers, the decode server runs with `--watermark 0.05` and `--no-enable-prefix-caching`. Some other presets there leave caching on for decode. Our runs with caching off are closer to such a server than we had said, but not the same: a decode server receives its prompts already computed. We tested that afterwards, on a CPU: the 5% watermark gains more there ([results](gpu/decode-only/RESULTS.md)).
 
 Limits: GitHub's search does not index every file and stops at 100 results per query here; private setups cannot be seen. A value in a file does not show that anybody measured it. vLLM's default is still 0.

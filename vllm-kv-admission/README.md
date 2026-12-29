@@ -20,6 +20,7 @@ Output tokens per second against vLLM's default (watermark 0). The first four ro
 | CPU server, bursts ([results](gpu/cpu-timing/RESULTS-DEFAULT.md), [an earlier round](gpu/cpu-timing/RESULTS.md) agrees) | **on** | +3.2% | +3.7% | +6.7% | +8.6% |
 | CPU server, steady overload ([results](gpu/cpu-timing/RESULTS-STEADY.md)) | **on** | | +5.3% | | +9.0% |
 | CPU server, steady at 1.2 times capacity ([results](gpu/around-capacity/timed/RESULTS.md)) | **on** | +3.0% | +3.1% | +5.0% | +6.4% |
+| CPU server that only writes answers, prompts delivered ready-made, bursts ([results](gpu/decode-only/RESULTS.md); with caching off +26.2% and +19.9%) | **on** | | +9.0% | | +12.7% |
 | GPU, bursts ([chat](RESULTS-GPU-TRACE.md), [long](RESULTS-GPU.md)) | off | | +6.4% | | +5.5% |
 | GPU, steady chat at 1.4 times capacity ([results](gpu/steady/RESULTS-CHAT.md)) | off | +15.4% (3.2 to 27.7%) | +15.1% (zero not ruled out) | | |
 | GPU, steady chat at 0.85 of capacity ([results](gpu/steady/RESULTS-CHAT.md)) | off | | no measurable change | | |
