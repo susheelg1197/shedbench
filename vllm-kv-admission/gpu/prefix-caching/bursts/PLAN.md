@@ -38,3 +38,14 @@ First version 2026-12-29 03:37 (commit 5cebaeb). **Changed 2026-12-29 03:52, bef
 | Watermark 5%, mean gain | +2.7 to +4.8% |
 
 Expected: both mean gains over the two passes are between 1.5 and 6%, 65%; every default run is within 5% of its forecast, 60%. The predictions made earlier stay and are judged as written.
+
+**Result of the step check, 2026-12-29 04:54 (15 of the 18 runs of pass 1): held.** On cached context the recorded time is 0.92 to 1.05 of the expected one for every form, on both workloads.
+
+| Recorded / expected | Steps without cached context | Steps on cached context |
+|---|---|---|
+| Chat, first clock | 1.02 (442 steps) | 1.00 to 1.04 (104 steps) |
+| Chat, with held context | 1.02 | 1.00 to 1.04 |
+| Long answers, first clock | 1.03 to 1.04 (278 steps) | 0.94 to 1.05 (192 steps) |
+| Long answers, with held context | 1.03 to 1.04 | 0.92 to 1.04 |
+
+This machine is 2 to 4% slower than the one the clocks were fitted on, also where nothing is cached. Compared with that, the form "bends" with held context is closest on long answers; it is also the one with the smallest gains there. Weak spot: steps of up to 64 new tokens on chat took 20% longer than expected (9 steps). Files: [steps_pass1.txt](steps_pass1.txt), read off the notebook page by [steps_from_page.py](steps_from_page.py), rounded to 1 ms.
