@@ -1,0 +1,34 @@
+# The paper's settings on twelve untested services on x86 and ARM Linux. Predictions: repro/envoy/untested-twelve/recommended/PREDICTIONS.md
+name: envoy-rectwelve
+on:
+  push:
+    branches: [envoy-rectwelve]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        group: [rt0, rt1, rt2, rt3, rt4, rt5]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - name: Take the trace built by the envoy-linux run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh run download 52399879291 -R ${{ github.repository }} -n trace -D repro/envoy && sha256sum repro/envoy/trace_ordered.json
+      - name: Run
+        working-directory: repro/envoy
+        run: |
+          CGO_ENABLED=0 go build -o harness main.go
+          cp untested-twelve/recommended/arms-${{ matrix.group }}.json untested-twelve/recommended/envoy-${{ matrix.group }}.json .
+          lscpu | grep -E "Model name|^CPU\(s\)"; uptime
+          ./run.sh ${{ matrix.group }}
+          cat results-${{ matrix.group }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}-${{ matrix.group }}", path: "repro/envoy/results-*.txt\nrepro/envoy/scrape-*.raw"}
