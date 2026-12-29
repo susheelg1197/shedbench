@@ -1,6 +1,6 @@
 # A second company's response times: results
 
-**In short.** With the server never over capacity, the paper's findings carry over to Microsoft's functions, with two limits. Envoy's defaults and the documentation's example refuse healthy requests here too. The paper's settings bring the loss to at most 0.4% on six of eight functions, but not on F7 and F8, where they still refuse 1.1 to 2.5%.
+**In short.** With the server never over capacity, the paper's findings carry over to Microsoft's functions, with limits. Envoy's defaults and the documentation's example refuse healthy requests here too, though the defaults' loss was not always the calculated one. The paper's settings bring the loss to at most 0.4% on six of eight functions, but not on F7 and F8, where they still refuse 1.1 to 2.5%.
 
 ## The fair test: calls drawn independently
 
