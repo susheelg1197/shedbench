@@ -1,0 +1,41 @@
+# Does run_cpu.py work with asynchronous scheduling? A made-up burst, no result.
+name: cpu-async-trial
+on:
+  push:
+    branches: [cpu-async-trial]
+permissions:
+  contents: read
+jobs:
+  burst:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [trial]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install vLLM 0.36.0 for CPU
+        run: |
+          pip install -q uv
+          uv pip install --system -q "https://github.com/vllm-project/vllm/releases/download/v0.36.0/vllm-0.36.0+cpu-cp311-abi3-manylinux_2_39_$(uname -m).whl" --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+          pip freeze > vllm-kv-admission/gpu/cpu-timing/freeze.txt
+      - name: Four timed runs
+        env:
+          VLLM_CPU_KVCACHE_SPACE: "2"
+          TEST: default
+          ASYNC: "1"
+          JOB: ${{ strategy.job-index }}
+        run: |
+          cd vllm-kv-admission/gpu/cpu-timing
+          REP=0 python run_cpu.py ${{ matrix.case }} out.jsonl $((JOB % 4))
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.case }}
+          path: |
+            vllm-kv-admission/gpu/cpu-timing/out.jsonl
+            vllm-kv-admission/gpu/cpu-timing/freeze.txt
