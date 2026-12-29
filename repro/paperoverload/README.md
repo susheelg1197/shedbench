@@ -20,6 +20,8 @@ This is for response times that vary little: simulated climbs at sigma 0.25 were
 
 At tolerance 2.0, fed the mean, the limit is at its cap within 30 minutes, whether that is 200 or 1000 (median 239 and 1241 ms at sigma 0.5, against 71 ms unloaded). Fed the minimum it gets there within the hour: [tolerance-2.txt](tolerance-2.txt) (`-drift 1 -tol 2 -cap 200 -fed mean`).
 
+**When requests get heavier without an overload, tolerance 1 is too low, also with the mean.** Service times 1.4 times as long, load from 50% to 70%: 26% rejected in the first ten minutes at tolerance 1, nothing at 1.5 and 2.0: [SHIFT-PREDICTIONS.md](SHIFT-PREDICTIONS.md).
+
 Averages over the hour, arrivals at 150% of capacity, lognormal service times:
 
 | Sigma | Fed the | Useful work, 10-60 min | Median response, 2-10 min | Median response, 10-60 min | Unloaded median |

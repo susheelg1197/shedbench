@@ -14,3 +14,17 @@ At tolerance 1 the gradient falls to 1 / 1.4, so the limit drops to its floor of
 - T5 (65%): fed the minimum at tolerance 2.0 and sigma 0.5, under 1% is rejected in the first ten minutes.
 
 Run: `go run ./repro/paperoverload -shift`.
+
+## Outcome
+All five held ([shift.txt](shift.txt)). The first published version of the program did not compile; it was fixed after the predictions, before the run. Rejected in the first ten minutes after the shift, with the server never above 70% load:
+
+| Sigma | Fed | Tolerance 1.0 | 1.5 | 2.0 |
+|---|---|---|---|---|
+| 0.25 | mean | 26.5% | 0.0% | 0.0% |
+| 0.25 | minimum | 26.7% | 0.0% | 0.0% |
+| 0.5 | mean | 26.5% | 0.0% | 0.0% |
+| 0.5 | minimum | 38.3% | 0.0% | 0.0% |
+| 1.0 | mean | 26.3% | 0.0% | 0.0% |
+| 1.0 | minimum | 56.6% | 24.8% | 1.1% |
+
+So the reason given in the pull request is right, and feeding the mean does not remove it: at tolerance 1 a change in the work itself looks like queueing until the baseline has learned it. After ten minutes the mean-fed limiter rejects nothing. The tolerance has to be larger than the shifts to be expected, and then the cap has to bound the queue in a real overload. A sudden shift is the hard case; one that builds up over hours is learned on the way.
