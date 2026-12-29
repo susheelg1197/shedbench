@@ -21,3 +21,19 @@ Written 2026-12-28 06:43, before any GPU run with caching on. Known: every resul
 - C1 fails, but the mean gain is 1 to 8%: three runs do not settle it. The article prints all three numbers and says "try it and time it". The proposal to change vLLM's default is not posted.
 - C1 holds, but the mean gain is below 1%: the article says the gain is too small to matter in this case. The proposal is not posted.
 - If C1 fails and the mean is above 8%, the measured figures are used, with all three numbers.
+
+**Added 2026-12-29 04:30, still before any steady GPU run with caching on.** The bursts with caching on had started. The ranges and probabilities were written after two runs of the default had been read; the third, and the first watermark run (chat burst 0 at 5%, 78.2 s against 76.5 s), were seen before this was pushed, and nothing was changed after them. The same request sets replayed with a clock that includes the cost of cached context, three forms ([context_steady.py](context_steady.py)). Nobody but its author has checked this script yet; it is here so that the forecast is dated before the runs. The consequences above do not change.
+
+| Mean of three sets | 2% | 5% | Timed with caching off |
+|---|---|---|---|
+| Chat, caching off | +10.5 to +11.7% | +10.1 to +11.3% | +15.4 and +15.1%: the clock is 4 to 5 points too low |
+| Chat, caching on | +2.8 to +3.3% | +2.0 to +2.6% | |
+| Long answers, caching off | +7.1 to +7.6% | +7.5 to +8.0% | first set only: +6.6 and +7.9% (clock: +7.7 to +8.3 and +7.4 to +8.1%) |
+| Long answers, caching on | +3.8 to +6.6% | +3.7 to +6.7% | |
+
+| | Prediction | Probability |
+|---|---|---|
+| C6 | Chat: 5% gains 0 to 6% on average | 70% |
+| C7 | Chat: 2% gains 1 to 7% on average | 70% |
+| C8 | Long answers: 5% gains 2.5 to 8% on average | 70% |
+| C9 | Chat: every run of the default is within 8% of the modelled tokens per second (395 to 397, 365 to 368, 355 to 356) | 50% |
