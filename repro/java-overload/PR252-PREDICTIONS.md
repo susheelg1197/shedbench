@@ -9,3 +9,5 @@ Test: Trace.java (45 requests in flight on average, no overload, library default
 - P2 (60%): with #252 at most 2 of the 19 do.
 - P3 (55%): at least one of the 29 still loses more than 10%.
 - P4 (90%): none loses more than on main by over 1 point.
+
+Status on December 29: not run yet.
