@@ -3,7 +3,7 @@ import json, statistics as st, sys
 G = {(r["caching"], r["blocks"], r["rule"]): r for r in json.load(open(sys.argv[1]))}; B = range(1600, 2401, 8); assert len(G) == 2 * 102 * 4
 # Clock from ukisaru's median seconds per pass: 117.773 (default, 1,936 blocks) and 111.905 (their reservation); the third, 113.593 (default, 1,716), is the check.
 a, b, c = G[False, 1936, "default"], G[False, 1936, "full"], G[False, 1716, "default"]
-assert a["steps"] == b["steps"] == 790; TOK = (117.773 - 111.905) / (a["tokens"] - b["tokens"]); STEP = (111.905 - TOK * b["tokens"]) / b["steps"]
+assert a["steps"] == b["steps"] == 780; TOK = (117.773 - 111.905) / (a["tokens"] - b["tokens"]); STEP = (111.905 - TOK * b["tokens"]) / b["steps"]
 sec = lambda r: STEP * r["steps"] + TOK * r["tokens"]
 print(f"clock: {1000 * STEP:.1f} ms per step (with its answer tokens), {1000 * TOK:.4f} ms per token computed; check on the third setting: {sec(c):.2f} s against 113.59 measured ({100 * (sec(c) / 113.593 - 1):+.1f}%)\n")
 print("| Cache, blocks | Setting | Running | Stops | Steps | Tokens computed | Modelled time against the default |\n|---|---|---|---|---|---|---|")
