@@ -19,3 +19,17 @@ Tolerance 1, load 150%, cap 5000, 48 simulated hours, ten seeds. "Holds" means t
 | N6 | sigma 0.5 | 532 | 55% |
 
 Run: `go run ./repro/paperoverload -level`. For sigma 0.25 the formula gives 1117, which would take days to reach.
+
+## Outcome
+N1, N3, N4, N5 and N6 held; **N2 failed** ([levels.txt](levels.txt)).
+
+| | Setting | Formula | Mean limit, hours 36-48 | Difference |
+|---|---|---|---|---|
+| N1 | sigma 1.0 | 216 | 240 | +11% |
+| N2 | sigma 1.0, allowance 8 | 433 | 509 | +18% |
+| N3 | sigma 1.0, 128 workers | 306 | 332 | +9% |
+| N4 | sigma 1.0, long window 1200 | 216 | 240 | +11% |
+| N5 | sigma 1.0, smoothing 0.1 | 216 | 245 | +13% |
+| N6 | sigma 0.5 | 532 | 595 | +12% |
+
+So the climb does end when response times vary, the long window and the smoothing do not move the level, and the formula finds it 9 to 18% too low each time. We did not look for the cause of that difference. The level is no protection: at sigma 1.0 it is 3.8 times the number of workers, at sigma 0.5 more than nine times.
