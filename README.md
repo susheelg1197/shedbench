@@ -25,7 +25,7 @@ effects are documented by the libraries or go away with configuration; the secti
 
 **Try the main result in one command:** `go run ./repro/gradient2`
 
-Built with an AI assistant. Corrections are welcome: open an issue with your command and output.
+Corrections are welcome: open an issue with your command and output.
 
 ## What is tested
 
