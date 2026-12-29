@@ -1,0 +1,4 @@
+T11_gwFM                       load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     75 p99    146 ms  n 505047  lag 2 ms
+T05_gw                         load 0.7  503   2.23%  timeouts  0.00%  served/capacity  68.4%  p50     77 p99    117 ms  n 503851  lag 2 ms
+T05_gwFM                       load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     77 p99    118 ms  n 502770  lag 2 ms
+T11_gw                         load 0.7  503   2.20%  timeouts  0.00%  served/capacity  68.5%  p50     75 p99    146 ms  n 504375  lag 2 ms

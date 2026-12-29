@@ -1,0 +1,4 @@
+T09_gwFM                       load 0.7  503   0.02%  timeouts  0.00%  served/capacity  70.0%  p50     79 p99    154 ms  n 505047  lag 2 ms
+T09_gw                         load 0.7  503   2.20%  timeouts  0.00%  served/capacity  68.5%  p50     79 p99    154 ms  n 504375  lag 3 ms
+T03_gw                         load 0.7  503   2.32%  timeouts  0.00%  served/capacity  68.4%  p50     76 p99    230 ms  n 503851  lag 3 ms
+T03_gwFM                       load 0.7  503   0.03%  timeouts  0.00%  served/capacity  70.0%  p50     76 p99    230 ms  n 502770  lag 3 ms

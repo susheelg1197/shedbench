@@ -17,7 +17,7 @@ Predictions B1 to B5 were written first ([PREDICTIONS-independent.md](PREDICTION
 | F7 | 6.9 / 7.7 | 9.8 | 30.9 / 31.1 | 13.5 / 14.4 | 2.1 / 2.5 | 0 |
 | F8 | 3.7 / 4.0 | 3.8 | 23.5 / 23.6 | 9.2 / 9.1 | 1.4 / 1.1 | 0 |
 
-- **B1 (defaults within 25% of the calculation on seven of eight):** six on x86, seven on ARM. F5 is far off on both, F7 only on x86 (0.70 of the calculated value, against 0.79). A possible reason for F5, found after seeing the result, is being tested on services where it was not seen: [untested-twelve](../untested-twelve/PREDICTIONS.md).
+- **B1 (defaults within 25% of the calculation on seven of eight):** six on x86, seven on ARM. F5 is far off on both, F7 only on x86 (0.70 of the calculated value, against 0.79). A possible reason for F5, found after seeing the result, was then tested on twelve services where it had not been seen, and held: [untested-twelve](../untested-twelve/RESULTS.md).
 - **B3 (only F7 and F8 lose more than 1% with 500 samples alone):** F2 does too. By the calculation it was just barely below the threshold (0.96), and we expected it to be fine.
 - **F7 and F8** have rare calls that are very long. Even 500 samples leave the baseline too low there. Reading the median cures these two but harms F5: [median](median/RESULTS.md).
 
