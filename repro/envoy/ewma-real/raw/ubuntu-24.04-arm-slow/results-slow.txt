@@ -1,0 +1,69 @@
+Unable to find image 'envoyproxy/envoy:dev-8e992fc377eeabe40b5e70ae770b85c925113321' locally
+dev-8e992fc377eeabe40b5e70ae770b85c925113321: Pulling from envoyproxy/envoy
+6542099f24f2: Pulling fs layer
+209a341b2acd: Pulling fs layer
+f3443f5b954e: Pulling fs layer
+9afa886b2bf5: Pulling fs layer
+7d375396a680: Pulling fs layer
+505fc254436b: Pulling fs layer
+483c85bd391a: Pulling fs layer
+8d937081ed24: Pulling fs layer
+41b2ae0624cf: Pulling fs layer
+385cff9d6482: Pulling fs layer
+9afa886b2bf5: Waiting
+7d375396a680: Waiting
+483c85bd391a: Waiting
+505fc254436b: Waiting
+8d937081ed24: Waiting
+41b2ae0624cf: Waiting
+385cff9d6482: Waiting
+209a341b2acd: Download complete
+f3443f5b954e: Verifying Checksum
+f3443f5b954e: Download complete
+6542099f24f2: Verifying Checksum
+6542099f24f2: Download complete
+9afa886b2bf5: Verifying Checksum
+9afa886b2bf5: Download complete
+7d375396a680: Verifying Checksum
+7d375396a680: Download complete
+505fc254436b: Download complete
+8d937081ed24: Verifying Checksum
+8d937081ed24: Download complete
+483c85bd391a: Verifying Checksum
+483c85bd391a: Download complete
+41b2ae0624cf: Verifying Checksum
+41b2ae0624cf: Download complete
+385cff9d6482: Verifying Checksum
+385cff9d6482: Download complete
+6542099f24f2: Pull complete
+209a341b2acd: Pull complete
+f3443f5b954e: Pull complete
+9afa886b2bf5: Pull complete
+7d375396a680: Pull complete
+505fc254436b: Pull complete
+483c85bd391a: Pull complete
+8d937081ed24: Pull complete
+41b2ae0624cf: Pull complete
+385cff9d6482: Pull complete
+Digest: sha256:ebae68f34172444c2549c8f8d77ece04a1167e1d099a1c2366331f13f688187b
+Status: Downloaded newer image for envoyproxy/envoy:dev-8e992fc377eeabe40b5e70ae770b85c925113321
+/bin/bash: line 2: ulimit: open files: cannot modify limit: Operation not permitted
+
+envoy  version: 8e992fc377eeabe40b5e70ae770b85c925113321/1.41.0-dev/Clean/RELEASE/BoringSSL
+
+[2026-12-28 22:38:39.419][8][info][main] [source/server/server.cc:1109] runtime: {}
+[2026-12-28 22:38:39.420][8][info][config] [source/server/configuration_impl.cc:185] loading tracing configuration
+[2026-12-28 22:38:39.420][8][info][config] [source/server/configuration_impl.cc:136] loading 0 static secret(s)
+[2026-12-28 22:38:39.420][8][info][config] [source/server/configuration_impl.cc:142] loading 3 cluster(s)
+[2026-12-28 22:38:39.421][8][info][config] [source/server/configuration_impl.cc:152] loading 3 listener(s)
+[2026-12-28 22:38:39.425][8][info][config] [source/server/configuration_impl.cc:168] loading stats configuration
+configuration '/w/envoy-slow.json' OK
+l_ewma2                        load 0.7  503   9.73%  timeouts  0.00%  served/capacity  63.2%  p50   1001 p99   1002 ms  n 25693  lag 1 ms
+l_ewma2                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50   1001 p99   1002 ms  n 39212  lag 1 ms
+l_ewma1                        load 0.7  503   9.96%  timeouts  0.00%  served/capacity  63.0%  p50   1001 p99   1002 ms  n 25586  lag 1 ms
+l_ewma1                        load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50   1001 p99   1002 ms  n 38946  lag 1 ms
+l_ewmatrace                    load 0.7  503   8.96%  timeouts  0.14%  served/capacity  63.6%  p50    744 p99   5238 ms  n 25522  lag 1 ms
+l_ewmatrace                    load 0.7  503   0.00%  timeouts  0.16%  served/capacity  69.9%  p50    746 p99   5240 ms  n 38620  lag 1 ms
+http.l_ewma1.adaptive_concurrency.ewma_controller.rq_blocked: 3821
+http.l_ewma2.adaptive_concurrency.ewma_controller.rq_blocked: 3787
+http.l_ewmatrace.adaptive_concurrency.ewma_controller.rq_blocked: 3487

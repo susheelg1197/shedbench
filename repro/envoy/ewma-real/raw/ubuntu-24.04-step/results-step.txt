@@ -1,0 +1,72 @@
+Unable to find image 'envoyproxy/envoy:dev-8e992fc377eeabe40b5e70ae770b85c925113321' locally
+dev-8e992fc377eeabe40b5e70ae770b85c925113321: Pulling from envoyproxy/envoy
+8e8df94085bf: Already exists
+cdcad953f15c: Pulling fs layer
+f3443f5b954e: Pulling fs layer
+4d78f72b29a2: Pulling fs layer
+7d375396a680: Pulling fs layer
+505fc254436b: Pulling fs layer
+483c85bd391a: Pulling fs layer
+8d937081ed24: Pulling fs layer
+72e5007b2183: Pulling fs layer
+9bfb2931b8d1: Pulling fs layer
+7d375396a680: Waiting
+505fc254436b: Waiting
+483c85bd391a: Waiting
+8d937081ed24: Waiting
+72e5007b2183: Waiting
+9bfb2931b8d1: Waiting
+f3443f5b954e: Verifying Checksum
+f3443f5b954e: Download complete
+cdcad953f15c: Download complete
+505fc254436b: Verifying Checksum
+505fc254436b: Download complete
+7d375396a680: Verifying Checksum
+7d375396a680: Download complete
+4d78f72b29a2: Verifying Checksum
+4d78f72b29a2: Download complete
+8d937081ed24: Verifying Checksum
+8d937081ed24: Download complete
+72e5007b2183: Download complete
+483c85bd391a: Verifying Checksum
+483c85bd391a: Download complete
+9bfb2931b8d1: Verifying Checksum
+9bfb2931b8d1: Download complete
+cdcad953f15c: Pull complete
+f3443f5b954e: Pull complete
+4d78f72b29a2: Pull complete
+7d375396a680: Pull complete
+505fc254436b: Pull complete
+483c85bd391a: Pull complete
+8d937081ed24: Pull complete
+72e5007b2183: Pull complete
+9bfb2931b8d1: Pull complete
+Digest: sha256:ebae68f34172444c2549c8f8d77ece04a1167e1d099a1c2366331f13f688187b
+Status: Downloaded newer image for envoyproxy/envoy:dev-8e992fc377eeabe40b5e70ae770b85c925113321
+/bin/bash: line 2: ulimit: open files: cannot modify limit: Operation not permitted
+
+envoy  version: 8e992fc377eeabe40b5e70ae770b85c925113321/1.41.0-dev/Clean/RELEASE/BoringSSL
+
+[2026-12-28 22:38:38.632][8][info][main] [source/server/server.cc:1109] runtime: {}
+[2026-12-28 22:38:38.632][8][info][config] [source/server/configuration_impl.cc:185] loading tracing configuration
+[2026-12-28 22:38:38.632][8][info][config] [source/server/configuration_impl.cc:136] loading 0 static secret(s)
+[2026-12-28 22:38:38.632][8][info][config] [source/server/configuration_impl.cc:142] loading 4 cluster(s)
+[2026-12-28 22:38:38.633][8][info][config] [source/server/configuration_impl.cc:152] loading 4 listener(s)
+[2026-12-28 22:38:38.637][8][info][config] [source/server/configuration_impl.cc:168] loading stats configuration
+configuration '/w/envoy-step.json' OK
+s_ewma1                        load 0.3  503   0.94%  timeouts  0.00%  served/capacity  34.7%  p50     81 p99     82 ms  n 159475  lag 2 ms
+s_ewma1                        load 0.3  503  92.39%  timeouts  0.00%  served/capacity   2.7%  p50    201 p99    202 ms  n 75510  lag 2 ms
+s_gradient                     load 0.3  503   0.00%  timeouts  0.00%  served/capacity  35.0%  p50     81 p99     82 ms  n 159600  lag 2 ms
+s_ewma1                        load 0.3  503   4.15%  timeouts  0.00%  served/capacity  33.5%  p50    201 p99    244 ms  n 243515  lag 2 ms
+s_gradient                     load 0.3  503   0.55%  timeouts  0.00%  served/capacity  34.8%  p50    201 p99    247 ms  n 75566  lag 2 ms
+s_gradient                     load 0.3  503   0.67%  timeouts  0.00%  served/capacity  34.8%  p50    201 p99    242 ms  n 244522  lag 2 ms
+s_ewma2                        load 0.3  503   0.90%  timeouts  0.00%  served/capacity  34.7%  p50     81 p99     82 ms  n 159976  lag 3 ms
+s_ewma2                        load 0.3  503  92.41%  timeouts  0.00%  served/capacity   2.7%  p50    201 p99    202 ms  n 75646  lag 3 ms
+s_ewma2                        load 0.3  503   4.24%  timeouts  0.00%  served/capacity  33.5%  p50    201 p99    245 ms  n 243187  lag 3 ms
+s_ewmatrace                    load 0.3  503   0.86%  timeouts  0.00%  served/capacity  34.7%  p50     60 p99    440 ms  n 158485  lag 3 ms
+s_ewmatrace                    load 0.3  503  89.48%  timeouts  0.00%  served/capacity   3.7%  p50    150 p99   1116 ms  n 75710  lag 3 ms
+s_ewmatrace                    load 0.3  503   3.60%  timeouts  0.00%  served/capacity  33.7%  p50    157 p99   1115 ms  n 243168  lag 3 ms
+http.s_ewma1.adaptive_concurrency.ewma_controller.rq_blocked: 97629
+http.s_ewma2.adaptive_concurrency.ewma_controller.rq_blocked: 97859
+http.s_ewmatrace.adaptive_concurrency.ewma_controller.rq_blocked: 92953
+http.s_gradient.adaptive_concurrency.gradient_controller.rq_blocked: 2198

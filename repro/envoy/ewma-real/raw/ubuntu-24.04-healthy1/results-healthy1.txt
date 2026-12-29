@@ -1,0 +1,68 @@
+Unable to find image 'envoyproxy/envoy:dev-8e992fc377eeabe40b5e70ae770b85c925113321' locally
+dev-8e992fc377eeabe40b5e70ae770b85c925113321: Pulling from envoyproxy/envoy
+8e8df94085bf: Already exists
+cdcad953f15c: Pulling fs layer
+f3443f5b954e: Pulling fs layer
+4d78f72b29a2: Pulling fs layer
+7d375396a680: Pulling fs layer
+505fc254436b: Pulling fs layer
+483c85bd391a: Pulling fs layer
+8d937081ed24: Pulling fs layer
+72e5007b2183: Pulling fs layer
+9bfb2931b8d1: Pulling fs layer
+505fc254436b: Waiting
+483c85bd391a: Waiting
+8d937081ed24: Waiting
+72e5007b2183: Waiting
+9bfb2931b8d1: Waiting
+7d375396a680: Waiting
+f3443f5b954e: Download complete
+cdcad953f15c: Verifying Checksum
+cdcad953f15c: Download complete
+4d78f72b29a2: Verifying Checksum
+4d78f72b29a2: Download complete
+505fc254436b: Verifying Checksum
+505fc254436b: Download complete
+7d375396a680: Verifying Checksum
+7d375396a680: Download complete
+483c85bd391a: Verifying Checksum
+483c85bd391a: Download complete
+8d937081ed24: Verifying Checksum
+8d937081ed24: Download complete
+72e5007b2183: Download complete
+9bfb2931b8d1: Verifying Checksum
+9bfb2931b8d1: Download complete
+cdcad953f15c: Pull complete
+f3443f5b954e: Pull complete
+4d78f72b29a2: Pull complete
+7d375396a680: Pull complete
+505fc254436b: Pull complete
+483c85bd391a: Pull complete
+8d937081ed24: Pull complete
+72e5007b2183: Pull complete
+9bfb2931b8d1: Pull complete
+Digest: sha256:ebae68f34172444c2549c8f8d77ece04a1167e1d099a1c2366331f13f688187b
+Status: Downloaded newer image for envoyproxy/envoy:dev-8e992fc377eeabe40b5e70ae770b85c925113321
+/bin/bash: line 2: ulimit: open files: cannot modify limit: Operation not permitted
+
+envoy  version: 8e992fc377eeabe40b5e70ae770b85c925113321/1.41.0-dev/Clean/RELEASE/BoringSSL
+
+[2026-12-28 22:38:37.245][8][info][main] [source/server/server.cc:1109] runtime: {}
+[2026-12-28 22:38:37.245][8][info][config] [source/server/configuration_impl.cc:185] loading tracing configuration
+[2026-12-28 22:38:37.245][8][info][config] [source/server/configuration_impl.cc:136] loading 0 static secret(s)
+[2026-12-28 22:38:37.245][8][info][config] [source/server/configuration_impl.cc:142] loading 4 cluster(s)
+[2026-12-28 22:38:37.246][8][info][config] [source/server/configuration_impl.cc:152] loading 4 listener(s)
+[2026-12-28 22:38:37.250][8][info][config] [source/server/configuration_impl.cc:168] loading stats configuration
+configuration '/w/envoy-healthy1.json' OK
+h_FME                          load 0.7  503  12.12%  timeouts  0.00%  served/capacity  61.5%  p50     66 p99    199 ms  n 83302  lag 8 ms
+h_FME                          load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    200 ms  n 402743  lag 8 ms
+h_XkZ                          load 0.7  503  12.30%  timeouts  0.00%  served/capacity  61.4%  p50     66 p99    213 ms  n 84615  lag 7 ms
+h_z23                          load 0.7  503  12.04%  timeouts  0.00%  served/capacity  61.6%  p50     67 p99    351 ms  n 84193  lag 8 ms
+h_XkZ                          load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    214 ms  n 403231  lag 7 ms
+h_z23                          load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    351 ms  n 404120  lag 8 ms
+h_KLH                          load 0.7  503  14.40%  timeouts  0.00%  served/capacity  59.9%  p50     20 p99    939 ms  n 83766  lag 8 ms
+h_KLH                          load 0.7  503   0.00%  timeouts  0.00%  served/capacity  70.0%  p50     20 p99    911 ms  n 403324  lag 8 ms
+http.h_FME.adaptive_concurrency.ewma_controller.rq_blocked: 24662
+http.h_KLH.adaptive_concurrency.ewma_controller.rq_blocked: 26854
+http.h_XkZ.adaptive_concurrency.ewma_controller.rq_blocked: 24856
+http.h_z23.adaptive_concurrency.ewma_controller.rq_blocked: 24627

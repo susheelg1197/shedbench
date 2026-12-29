@@ -1,0 +1,29 @@
+ubuntu-24.04: arms 18 of 18, worst lag ms {'healthy0': 3, 'healthy1': 8, 'step': 3, 'over': 37, 'slow': 7} 
+  P1 held   {'h_z83': 0.0, 'h_O5m': 0.0, 'h_snP': 0.0, 'h_Kra': 0.0, 'h_FME': 0.0, 'h_XkZ': 0.0, 'h_z23': 0.0, 'h_KLH': 0.0}
+    step: loss % 600-900 s, seconds to settle, limit before, limit 60 s after: {'s_ewma1': (88.0, 460, 86, 3), 's_ewma2': (88.2, 460, 86, 3), 's_ewmatrace': (85.2, 460, 86, 4), 's_gradient': (0.7, 1190, 1000, 1000)}
+  P2 held   [88.0, 88.2]
+  P3 held   [460, 460]
+  P4 held   (85.2, 460, 86, 4)
+  P5 held   (0.7, 1190, 1000, 1000)
+    overload: limit at the end, median ms of admitted in the last 10 min, refused %: {'o_ewma1': (1000, 1258, 50.38), 'o_ewma2': (1000, 1258, 50.44), 'o_gradient': (94, 100, 52.07)}
+  P6 held   [1000, 1000]
+  P7 held   [1258, 1258]
+  P8 FAILED (161, 100)
+    slow service: refused % in the last 15 min, limit at 600 s, second when the limit reached 45, loss % in the first 10 min: {'l_ewmatrace': (0.0, 127, 120, 14.7), 'l_ewma1': (0.0, 130, 117, 14.2), 'l_ewma2': (0.0, 131, 116, 14.1)}
+  P9 held   {'l_ewmatrace': 0.0, 'l_ewma1': 0.0, 'l_ewma2': 0.0}
+
+ubuntu-24.04-arm: arms 18 of 18, worst lag ms {'healthy0': 2, 'healthy1': 8, 'step': 2, 'over': 19, 'slow': 1} 
+  P1 held   {'h_O5m': 0.0, 'h_z83': 0.0, 'h_snP': 0.0, 'h_Kra': 0.0, 'h_FME': 0.0, 'h_XkZ': 0.0, 'h_z23': 0.0, 'h_KLH': 0.0}
+    step: loss % 600-900 s, seconds to settle, limit before, limit 60 s after: {'s_ewmatrace': (87.2, 490, 86, 4), 's_gradient': (0.6, 1180, 1000, 1000), 's_ewma1': (88.0, 460, 86, 3), 's_ewma2': (88.3, 460, 86, 3)}
+  P2 held   [88.0, 88.3]
+  P3 held   [460, 460]
+  P4 held   (87.2, 490, 86, 4)
+  P5 held   (0.6, 1180, 1000, 1000)
+    overload: limit at the end, median ms of admitted in the last 10 min, refused %: {'o_ewma2': (1000, 1258, 50.44), 'o_gradient': (82, 101, 51.79), 'o_ewma1': (1000, 1257, 50.37)}
+  P6 held   [1000, 1000]
+  P7 held   [1257, 1258]
+  P8 FAILED (160, 101)
+    slow service: refused % in the last 15 min, limit at 600 s, second when the limit reached 45, loss % in the first 10 min: {'l_ewmatrace': (0.0, 129, 111, 13.0), 'l_ewma1': (0.0, 130, 117, 14.2), 'l_ewma2': (0.0, 132, 116, 14.1)}
+  P9 held   {'l_ewmatrace': 0.0, 'l_ewma1': 0.0, 'l_ewma2': 0.0}
+
+held on both machines: 8 of 9
