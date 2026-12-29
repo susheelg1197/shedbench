@@ -37,3 +37,5 @@ Written December 29, 2026, 12:32, before any run. The service time rises in a st
 - U3 (80%): D = 10 minutes: more than 5% rejected in the first ten or the second ten minutes.
 
 Run: `go run ./repro/paperoverload -shift -ramp 3600` (1800, 600).
+
+**Outcome:** all three held ([shift-ramp.txt](shift-ramp.txt)). Over 60 and over 30 minutes nothing was rejected in any period, at every sigma. Over 10 minutes, 10.3% in the first ten minutes and 6.5% in the second (10.0 to 11.2% and 6.5 to 6.8% across the three spreads).
