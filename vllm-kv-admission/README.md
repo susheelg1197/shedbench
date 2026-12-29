@@ -22,8 +22,10 @@ Output tokens per second against vLLM's default (watermark 0). The first five ro
 | CPU server, steady at 1.2 times capacity ([results](gpu/around-capacity/timed/RESULTS.md)) | **on** | +3.0% | +3.1% | +5.0% | +6.4% |
 | CPU server that only writes answers, prompts delivered ready-made, bursts ([results](gpu/decode-only/RESULTS.md); with caching off +26.2% and +19.9%) | **on** | | +9.0% | | +12.7% |
 | GPU, bursts ([chat](RESULTS-GPU-TRACE.md), [long](RESULTS-GPU.md)) | off | | +6.4% | | +5.5% |
-| GPU, steady chat at 1.4 times capacity ([results](gpu/steady/RESULTS-CHAT.md)) | off | +15.4% (3.2 to 27.7%) | +15.1% (zero not ruled out) | | |
+| GPU, steady chat at 1.4 times capacity ([results](gpu/steady/RESULTS-CHAT.md)) | off | +15.4% (3.2 to 27.7%), probably high* | +15.1% (zero not ruled out) | | |
 | GPU, steady chat at 0.85 of capacity ([results](gpu/steady/RESULTS-CHAT.md)) | off | | no measurable change | | |
+
+\* These three request sets are favourable ones. In a replay with modelled times the 2% gain is 17.6% on them and 11.0% over eight sets ([table](gpu/prefix-caching/BLOCK-SIZE.md)). The bursts and the long answers do not show this ([twelve other sets](gpu/prefix-caching/STAIRS.md)).
 
 - **The price.** In the GPU bursts with caching on, the median first token on long answers came after 14.6 s by default, 16.6 s with 2% and 18.0 s with 5%. On chat, 2% lengthened the longest pause from 3.4 to 4.0 s.
 - **Reserving the full `max_tokens`**, GPU bursts, caching off: 5.6% slower on chat and 25.6% slower on long answers when the limit is loose.
