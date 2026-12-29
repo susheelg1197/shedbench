@@ -27,9 +27,14 @@ func (h *evh) Push(x any)        { *h = append(*h, x.(ev)) }
 func (h *evh) Pop() any          { o := *h; x := o[len(o)-1]; *h = o[:len(o)-1]; return x }
 
 const (
-	mean    = 0.08
-	workers = 64
-	seeds   = 10
+	mean  = 0.08
+	seeds = 10
+)
+
+// The library's settings and the server; -rate changes them one at a time.
+var (
+	workers, allowance, longWindow = 64, 4, 600
+	smoothing, overLoad            = 0.2, 1.5
 )
 
 // The overload lasts from start to stop. Phases, in seconds; the first one is the healthy period before it.
@@ -58,7 +63,7 @@ type cell struct{ rej, work, p50, p99, lim float64 }
 // sim: mode 0 no limiter, 1 fed the minimum, 2 fed the mean. halve: the overload is a loss of half the workers.
 func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) []cell {
 	r := rand.New(rand.NewPCG(seed, 4))
-	g, _ := limit.NewGradient2LimitWithRTTTolerance("g", 20, limCap, 20, func(int) int { return 4 }, 0.2, 600, tol,
+	g, _ := limit.NewGradient2LimitWithRTTTolerance("g", 20, limCap, 20, func(int) int { return allowance }, smoothing, longWindow, tol,
 		limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
 	draw := func() float64 { return mean * math.Exp(sigma*r.NormFloat64()-sigma*sigma/2) }
 	ph := make([]phase, len(names))
@@ -116,9 +121,9 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 	for t < secs {
 		load := 0.7
 		if over(t) && !halve {
-			load = 1.5
+			load = overLoad
 		}
-		t += r.ExpFloat64() / (load * workers / mean)
+		t += r.ExpFloat64() / (load * float64(workers) / mean)
 		for h.Len() > 0 && (*h)[0].t <= t {
 			complete(heap.Pop(h).(ev))
 		}
@@ -153,7 +158,12 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 func main() {
 	short := flag.Bool("short", false, "the schedule of ../paperoverload-server: 5 min at 70%, 20 min of overload, 5 min at 70%")
 	drift := flag.Float64("drift", 0, "hours: print only the mean-fed limiter at tolerance 1, cap 1000, in ten-minute slices of an overload this long")
+	rate := flag.Bool("rate", false, "how fast the limit climbs, against the formula in DRIFT-PREDICTIONS.md")
 	flag.Parse()
+	if *rate {
+		rates()
+		return
+	}
 	if *short {
 		start, stop, secs = 300, 1500, 1800
 		edges = []float64{120, start, start + 30, start + 120, start + 600, stop, stop + 120, secs}
@@ -217,5 +227,61 @@ func main() {
 				}
 			}
 		}
+	}
+}
+
+// rates measures the climb of the mean-fed limit over hours 1 to 3 of an overload at tolerance 1, and the time from a
+// limit of 100 to 500 above it, at sigma 0.25 and cap 5000. T is the lag of the long average, in windows of one second.
+func rates() {
+	type set struct {
+		name                     string
+		workers, allowance, long int
+		smooth, load, tol        float64
+	}
+	for _, c := range []set{
+		{"defaults", 64, 4, 600, 0.2, 1.5, 1}, {"allowance 8", 64, 8, 600, 0.2, 1.5, 1}, {"long window 1200", 64, 4, 1200, 0.2, 1.5, 1},
+		{"long window 300", 64, 4, 300, 0.2, 1.5, 1}, {"smoothing 0.1", 64, 4, 600, 0.1, 1.5, 1}, {"128 workers", 128, 4, 600, 0.2, 1.5, 1},
+		{"load 200%", 64, 4, 600, 0.2, 2, 1}, {"tolerance 1.2", 64, 4, 600, 0.2, 1.5, 1.2}, {"tolerance 1.5", 64, 4, 600, 0.2, 1.5, 1.5},
+	} {
+		workers, allowance, longWindow, smoothing, overLoad = c.workers, c.allowance, c.long, c.smooth, c.load
+		start, stop, secs = 1800, 1800+3*3600, 1800+3*3600+60
+		edges, names = []float64{600}, []string{"before"}
+		for t := start; t < stop; t += 60 {
+			edges, names = append(edges, t), append(names, "")
+		}
+		edges, names = append(edges, stop, secs), append(names, "after")
+		var res [seeds][]cell
+		var wg sync.WaitGroup
+		for s := range res {
+			wg.Add(1)
+			go func() { defer wg.Done(); res[s] = sim(0.25, 2, 5000, c.tol, false, uint64(s)) }()
+		}
+		wg.Wait()
+		T, q, s := float64(c.long-1)/2, float64(c.allowance), c.smooth
+		lo, hi, sum := math.Inf(1), 0.0, 0.0
+		for _, x := range res {
+			var v float64
+			if c.tol == 1 { // places per hour, from the minute after hour 1 to the last minute of hour 3
+				v = (x[180].lim - x[61].lim) / 119 * 60
+			} else { // minutes from 100 to 500
+				a, b := -1, -1
+				for i := 1; i <= 180; i++ {
+					if a < 0 && x[i].lim >= 100 {
+						a = i
+					}
+					if b < 0 && x[i].lim >= 500 {
+						b = i
+					}
+				}
+				v = float64(b - a)
+			}
+			lo, hi, sum = math.Min(lo, v), math.Max(hi, v), sum+v
+		}
+		want, unit := 3600*s*q/(1+s*T), "places an hour"
+		if c.tol > 1 {
+			k := c.tol - 1
+			want, unit = (1+s*c.tol*T)/(s*k)*math.Log((q+k*500)/(q+k*100))/60, "minutes from 100 to 500"
+		}
+		fmt.Printf("%-17s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
 	}
 }
