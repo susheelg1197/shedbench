@@ -15,8 +15,8 @@ refused about 100 of 560 requests per second after 30 seconds (lognormal latency
 - Reported upstream. v1.0.3 adds an opt-in constructor that uses the average
   ([#274](https://github.com/platinummonkey/go-concurrency-limits/pull/274)). The old default is unchanged.
 - The paper is under review. A [preprint](paper/paper.pdf) and the scripts for its numbers are here.
-- [envoy-check](envoy-check) has tests of Envoy's adaptive concurrency filter, including simulations of the
-  second controller, merged on December 28 in [envoy#47989](https://github.com/envoyproxy/envoy/pull/47989).
+- [envoy-check](envoy-check): Envoy's adaptive concurrency filter refused at least 2% of healthy requests on all 19
+  services tested with its defaults. The page shows the settings that brought that to at most 0.17%, and their limits.
 - [vllm-kv-admission](vllm-kv-admission) is a separate study: how much memory an LLM server (vLLM) should hold
   back when it starts requests, on a CPU and on a GPU, with predictions published before the runs.
 
