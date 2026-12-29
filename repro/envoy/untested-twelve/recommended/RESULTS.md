@@ -4,7 +4,7 @@
 
 All six predictions, written first ([PREDICTIONS.md](PREDICTIONS.md)), held on both machines.
 
-- **R1, R4:** together with the paper's eight services, these settings have now been tried on 17 of its 19, and none lost more than 0.17% at 70% load.
+- **R1, R4:** together with the paper's eight services, these settings have now been tried on 17 of its 19, and none lost more than 0.17% at 70% load. The last two followed the same evening, with the same result: [last-two](last-two/RESULTS.md).
 - **R2:** with the median instead of the 90th percentile, at most 0.31% was refused.
 - **R3, R5:** on T01, whose response times rise steeply right at the median, the median is the worse choice, as the rule said. At 70% load the difference is tiny (0.12 against 0.10 and 0.07%). Under overload it is 4 to 5 points of useful work.
 - With the median, admitted requests were often faster under overload (T00: about 90 against 130 ms), at up to 5 points less useful work.
