@@ -107,9 +107,12 @@ effect. End to end, with the real `DefaultLimiter` at its defaults and 64 worker
 reproducer still rejects 98 of 560 requests per second after 30 s (lognormal, sigma 0.5).
 
 The library's maintainer merged an opt-in fix ([#274](https://github.com/platinummonkey/go-concurrency-limits/pull/274)). The Java
-original does not have this problem: its limiters pass every single latency to the limit
+original does not pass the minimum: its limiters pass every single latency to the limit
 ([AbstractLimiter](https://github.com/Netflix/concurrency-limits/blob/78a74b9878d38c4c048b0304ce12a162ab7b7222/concurrency-limits-core/src/main/java/com/netflix/concurrency/limits/limiter/AbstractLimiter.java)), and its
 [WindowedLimit](https://github.com/Netflix/concurrency-limits/blob/78a74b9878d38c4c048b0304ce12a162ab7b7222/concurrency-limits-core/src/main/java/com/netflix/concurrency/limits/limit/WindowedLimit.java) passes the window's average by default.
+That does not make it safe in every setup. In [our simulation](repro/java-overload) with the library's own classes and no
+`WindowedLimit`, Gradient2 still refused 21% (sigma 0.5) and 54% (sigma 1) of requests at 70% load. Inside `WindowedLimit` it
+refused less than 0.1%.
 
 ### 1b. Context from the larger-service runs (not defects)
 
@@ -172,13 +175,12 @@ failure and the effect does not appear.
   long jobs makes `none` look good (82%); with lognormal times it drops to 72%. Rankings that depend on the
   distribution are reported per distribution.
 - **Defaults only.** Every library can be configured out of 1b and 2 (initial limit, window, minimum limit).
-- **No tuned baseline** and no comparison with the Java original.
+- **No tuned baseline.** The Java original is compared only in a [separate simulation](repro/java-overload), not in these runs.
 - **Capacity reference is an estimate**, not a strict limit.
 - **Small samples at the larger service** (4 to 6 runs, wide intervals for `failsafe` and `gcl-gradient2`).
 - **Statistics are unpaired** and not corrected for multiple comparisons.
-- **Not yet done:** a reproducer for each finding that uses only the library and a few lines of code, without
-  this harness; a check of each library's documentation and issue tracker for whether the behaviour is known
-  or intended; a second machine.
+- **Not yet done:** a reproducer without this harness for sections 1b and 2 (section 1 has [one](repro/gradient2/main.go)), and
+  these 982 runs on a second machine.
 
 Related work and positioning: [RELATED_WORK.md](RELATED_WORK.md). Old in-process model results are kept in
 `results/v0-model` for reference only.
