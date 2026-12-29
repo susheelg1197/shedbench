@@ -43,7 +43,7 @@ It runs vLLM's real scheduler with 0, 2, 5 and 10% held back and prints stops, r
 
 - One small model and one older GPU. A cache made small on purpose creates the shortage that larger models meet.
 - Steady traffic on the GPU with caching on: only the first of three request sets is done, which is too little to judge ([rows](gpu/prefix-caching/results_caching.jsonl)).
-- Not every load gains. Other people's measurements, for and against, are in [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
+- Not every load gains. Other people's measurements, for and against, are in [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md). Which values public setups use, vLLM's own recipes among them: [PUBLIC-SETTINGS.md](PUBLIC-SETTINGS.md).
 
 ## More
 
