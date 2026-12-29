@@ -1,0 +1,12 @@
+F5_medlow                      load 0.7  503   1.60%  timeouts  0.00%  served/capacity  68.9%  p50     19 p99    453 ms  n 84193  lag 7 ms
+F5_medlow                      load 0.7  503   3.20%  timeouts  0.00%  served/capacity  67.8%  p50     19 p99    448 ms  n 319826  lag 7 ms
+F5_medlow                      load 1.5  503  53.34%  timeouts  0.00%  served/capacity  70.0%  p50     57 p99    460 ms  n 324228  lag 7 ms
+F3_rec                         load 0.7  503   0.11%  timeouts  0.00%  served/capacity  69.9%  p50     42 p99   1268 ms  n 83766  lag 8 ms
+F3_rec                         load 0.7  503   0.24%  timeouts  0.01%  served/capacity  69.8%  p50     42 p99   1254 ms  n 319304  lag 8 ms
+F3_rec                         load 1.5  503  38.08%  timeouts  0.01%  served/capacity  92.9%  p50     67 p99   1289 ms  n 323802  lag 8 ms
+F1_med                         load 0.7  503   0.05%  timeouts  0.00%  served/capacity  70.0%  p50     61 p99    256 ms  n 84615  lag 7 ms
+F1_med                         load 0.7  503   0.05%  timeouts  0.01%  served/capacity  70.0%  p50     61 p99    249 ms  n 319449  lag 7 ms
+F1_med                         load 1.5  503  34.56%  timeouts  0.01%  served/capacity  98.1%  p50     88 p99    272 ms  n 324450  lag 7 ms
+F7_med                         load 0.7  503   0.02%  timeouts  0.01%  served/capacity  70.0%  p50     16 p99   1019 ms  n 83302  lag 8 ms
+F7_med                         load 0.7  503   0.06%  timeouts  0.02%  served/capacity  69.9%  p50     16 p99    980 ms  n 318870  lag 8 ms
+F7_med                         load 1.5  503  39.13%  timeouts  0.01%  served/capacity  91.3%  p50     25 p99   1004 ms  n 325017  lag 8 ms
