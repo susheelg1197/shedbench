@@ -1,0 +1,4 @@
+ubuntu-24.04-arm-tw1         T01  refused  68654   measuring 14.6%  edge  2.7%  between 82.7%   of these with a low baseline  99.7%   low baseline, share of all 82.5%
+ubuntu-24.04-arm-tw4         T10  refused  75743   measuring 16.0%  edge  3.2%  between 80.8%   of these with a low baseline  98.9%   low baseline, share of all 79.9%
+ubuntu-24.04-tw1             T01  refused  42513   measuring 23.3%  edge  3.7%  between 73.0%   of these with a low baseline  99.4%   low baseline, share of all 72.6%
+ubuntu-24.04-tw4             T10  refused  82249   measuring 14.4%  edge  3.6%  between 82.1%   of these with a low baseline  98.8%   low baseline, share of all 81.1%
