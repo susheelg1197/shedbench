@@ -12,6 +12,9 @@ if os.environ.get("TEST") == "limits2":     # LIMITS-PLAN-2.md
     SETTINGS = [("default", True), ("wm0.05", True), ("seqs24", True), ("seqs32", True)]
 if os.environ.get("TEST") == "limits-equal":
     SETTINGS = [("default", True), ("wm0.05", True), ("seqs25", True), ("seqs23", True)]
+if os.environ.get("TEST") == "both":        # LIMIT-AND-WATERMARK.md: a limit about 8 too high, alone and with the watermark
+    q = "seqs40" if sys.argv[1:] and "long" in " ".join(sys.argv[1:3]) else "seqs32"
+    SETTINGS = [("default", True), (q, True), (f"{q}+wm0.05", True), ("wm0.05", True)]
 DECODE = os.environ.get("DECODE") == "1"      # ../decode-only: every prompt arrives ready-made through vLLM's DecodeBenchConnector, once
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 PATCH = [
@@ -49,9 +52,9 @@ def one(case, setting, caching, out, order):
     B = {"__name__": "bench", "__file__": os.path.join(HERE, "bench.py"), "CACHING": caching}
     exec(compile(text, "bench.py", "exec"), B)
     timed = case.startswith("steady-")
-    mark = float(setting[2:]) if setting.startswith("wm") else 0.0
-    seqs = int(setting[4:]) if setting.startswith("seqs") else 256
-    cases = os.environ.get("CASES") or ("cases_limits2.json" if os.environ.get("TEST") == "limits2" else "cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
+    mark = next((float(x[2:]) for x in setting.split("+") if x.startswith("wm")), 0.0)
+    seqs = next((int(x[4:]) for x in setting.split("+") if x.startswith("seqs")), 256)
+    cases = os.environ.get("CASES") or ("cases_both.json" if os.environ.get("TEST") == "both" else "cases_limits2.json" if os.environ.get("TEST") == "limits2" else "cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
     both = os.environ.get("ASYNC") == "1"       # vLLM's own default; every test before gpu/async/timed had it off
     c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
     if DECODE and case != "trial":
