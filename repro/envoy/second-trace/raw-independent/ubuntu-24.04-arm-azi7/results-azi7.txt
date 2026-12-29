@@ -1,0 +1,4 @@
+F4_def                         load 0.7  503   2.34%  timeouts  0.00%  served/capacity  68.4%  p50     55 p99    250 ms  n 502770  lag 6 ms
+F8_docs                        load 0.7  503  23.56%  timeouts  0.00%  served/capacity  53.5%  p50     43 p99    673 ms  n 503851  lag 6 ms
+F6_off                         load 0.7  503   0.00%  timeouts  0.06%  served/capacity  70.0%  p50     41 p99    197 ms  n 505047  lag 7 ms
+F2_rec                         load 0.7  503   0.39%  timeouts  0.00%  served/capacity  69.7%  p50     24 p99    802 ms  n 504375  lag 7 ms

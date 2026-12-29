@@ -1,0 +1,31 @@
+ubuntu-24.04: 40 of 40, worst lag 5 ms
+      def  calculated   docs   n500    rec    off
+  F1   8.15     7.31     0.02   0.08   0.06   0.00
+  F2  10.20    10.11    12.14   2.45   0.22   0.00
+  F3   4.86     5.50     9.62   0.14   0.08   0.00
+  F4   2.23     2.30     2.50   0.10   0.08   0.00
+  F5   9.03     2.46     7.02   0.09   0.06   0.00
+  F6  11.91    11.73     0.01   0.07   0.05   0.00
+  F7   6.88     9.80    30.87  13.50   2.13   0.00
+  F8   3.67     3.78    23.48   9.23   1.39   0.00
+  B1 FAILED 6 of 8 within 25%
+  B2 held   lowest of the six 2.5, higher of F1 and F6 0.02
+  B3 FAILED lower of F7 and F8 9.23, highest of the others 2.45
+  B4 held   lower of F7 and F8 1.39, highest of the others 0.22
+  B5 held   5
+
+ubuntu-24.04-arm: 40 of 40, worst lag 7 ms
+      def  calculated   docs   n500    rec    off
+  F1   7.84     7.31     0.02   0.09   0.06   0.00
+  F2  10.30    10.11    14.80   1.50   0.39   0.00
+  F3   4.80     5.50     6.75   0.15   0.06   0.00
+  F4   2.34     2.30     6.75   0.08   0.08   0.00
+  F5  12.48     2.46     3.71   0.10   0.10   0.00
+  F6  10.84    11.73     0.01   0.15   0.09   0.00
+  F7   7.70     9.80    31.07  14.39   2.53   0.00
+  F8   3.96     3.78    23.56   9.13   1.12   0.00
+  B1 held   7 of 8 within 25%
+  B2 held   lowest of the six 3.71, higher of F1 and F6 0.02
+  B3 FAILED lower of F7 and F8 9.13, highest of the others 1.5
+  B4 held   lower of F7 and F8 1.12, highest of the others 0.39
+  B5 held   7

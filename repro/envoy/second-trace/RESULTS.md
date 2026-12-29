@@ -1,6 +1,31 @@
-# A second company's response times: results so far
+# A second company's response times: results
 
-**First test, calls in recorded order: four of seven predictions failed** ([PREDICTIONS.md](PREDICTIONS.md), written first). Requests refused, %, x86 / ARM:
+**In short.** With the server never over capacity, the paper's findings carry over to Microsoft's functions, with two limits. Envoy's defaults and the documentation's example refuse healthy requests here too. The paper's settings bring the loss to at most 0.4% on six of eight functions, but not on F7 and F8, where they still refuse 1.1 to 2.5%.
+
+## The fair test: calls drawn independently
+
+Predictions B1 to B5 were written first ([PREDICTIONS-independent.md](PREDICTIONS-independent.md)). B2, B4 and B5 held on both machines, B3 failed on both, and B1 failed on x86 and held on ARM. Requests refused, %, x86 / ARM:
+
+| Function | defaults | calculated | documentation's example | only 500 samples | 500 and both limits 51 | filter off |
+|---|---|---|---|---|---|---|
+| F1 | 8.2 / 7.8 | 7.3 | 0.02 / 0.02 | 0.08 / 0.09 | 0.06 / 0.06 | 0 |
+| F2 | 10.2 / 10.3 | 10.1 | 12.1 / 14.8 | 2.5 / 1.5 | 0.22 / 0.39 | 0 |
+| F3 | 4.9 / 4.8 | 5.5 | 9.6 / 6.8 | 0.14 / 0.15 | 0.08 / 0.06 | 0 |
+| F4 | 2.2 / 2.3 | 2.3 | 2.5 / 6.8 | 0.10 / 0.08 | 0.08 / 0.08 | 0 |
+| F5 | 9.0 / 12.5 | 2.5 | 7.0 / 3.7 | 0.09 / 0.10 | 0.06 / 0.10 | 0 |
+| F6 | 11.9 / 10.8 | 11.7 | 0.01 / 0.01 | 0.07 / 0.15 | 0.05 / 0.09 | 0 |
+| F7 | 6.9 / 7.7 | 9.8 | 30.9 / 31.1 | 13.5 / 14.4 | 2.1 / 2.5 | 0 |
+| F8 | 3.7 / 4.0 | 3.8 | 23.5 / 23.6 | 9.2 / 9.1 | 1.4 / 1.1 | 0 |
+
+- **B1 (defaults within 25% of the calculation on seven of eight):** six on x86, seven on ARM. F5 is far off on both, F7 only on x86 (0.70 of the calculated value, against 0.79). A possible reason for F5, found after seeing the result, is being tested on services where it was not seen: [untested-twelve](../untested-twelve/PREDICTIONS.md).
+- **B3 (only F7 and F8 lose more than 1% with 500 samples alone):** F2 does too. By the calculation it was just barely below the threshold (0.96), and we expected it to be fine.
+- **F7 and F8** have rare calls that are very long. Even 500 samples leave the baseline too low there. Whether reading the median helps is being tested: [median](median/PREDICTIONS.md).
+
+Raw output is in `raw-independent/`, the judge's output in `judged-independent.txt`.
+
+## The first test: calls in recorded order
+
+**Four of seven predictions failed** ([PREDICTIONS.md](PREDICTIONS.md), written first). Requests refused, %, x86 / ARM:
 
 | Function | defaults | calculated | documentation's example | only 500 samples | 500 and both limits 51 | server over capacity without a filter, % of the time |
 |---|---|---|---|---|---|---|
@@ -15,6 +40,6 @@
 
 The calculation missed seven of eight functions, and the settings recommended for Alibaba's services refused up to 18%.
 
-**Read this before using the table.** The test was not fair to the filter on all functions. In recorded order, two weeks of calls pass in minutes, and on five functions the server is over its capacity for part of the time; there some refusals are right. On F5, F7 and F8 it never is, and the losses there are real. The rerun that keeps the server below capacity throughout is under way: [PREDICTIONS-independent.md](PREDICTIONS-independent.md).
+**Read this before using the table.** The test was not fair to the filter on all functions. In recorded order, two weeks of calls pass in minutes, and on five functions the server is over its capacity for part of the time; there some refusals are right. On F5, F7 and F8 it never is, and the losses there are real. The fair test above keeps the server below capacity throughout.
 
 Raw output is in `raw/`, the judge's output in `judged-order.txt`.
