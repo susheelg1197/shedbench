@@ -27,6 +27,9 @@ The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull reques
 | [vLLM #69418](https://github.com/vllm-project/vllm/issues/69418) (123123213weqw) | RTX 4090 D, Qwen3.5-4B, short bursts, caching off | 20% | -13.4% | 10 |
 | same | 96-token control load | 20% | -25.8% | not given |
 
+## A request limit did as well in the one test that compared them
+In TorchTitan #5216 (one seed, prompts of 256 tokens, answers of 400 to 9,000), lowering `max_num_seqs` from 400 to 288 gained 12% and to 256 gained 10%, against 11% for the 3% watermark. The author preferred the watermark because the number of requests that fits moved between 253 and 337 within one run. This was missing here until Dec 29, 2026. The descriptions of the other tests above give no such comparison.
+
 ## What the rows say together
 - **2 to 5%, with many stops: faster in all twelve rows**, by 1 to 20% (one row gives no stop count). With no stops it changed nothing measurable (three rows).
 - **6%:** still faster than none, but slower than 3% on the same three loads. HyperQwen now ships 3% by default in its mode for many streams. The price was a first token 0.6 to 0.8 s later.
