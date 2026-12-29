@@ -18,6 +18,8 @@ The server stays fully used throughout, and the median returns to normal once th
 
 This is for response times that vary little: simulated climbs at sigma 0.25 were within 3% of it in all 20 settings tried. On the [real server](../paperoverload-server) the limit gained 46.0 and 46.7 places an hour at sigma 0.5 and tolerance 1, but 42.7 and 44.0 at sigma 1.0. The gradient cannot exceed 1, so noise in the readings can only slow the climb. In 48 simulated hours it ended at a limit of 240 at sigma 1.0 and 595 at sigma 0.5, 3.8 and 9.3 times the number of workers ([the fixed point derived in the preprint puts it 4 to 10% lower](DRIFT-NOISE-PREDICTIONS.md)). Getting there took four rounds of predictions, and five of the 19 predictions made in the three clean ones failed: [DRIFT-PREDICTIONS.md](DRIFT-PREDICTIONS.md). [Netflix/concurrency-limits#244](https://github.com/Netflix/concurrency-limits/issues/244) (carrollco) had already described that the baseline learns the overload and that a limit whose gradient is 1 gains s q per update. The speed before that point is what is added.
 
+At tolerance 2.0, fed the mean, the limit is at its cap within 30 minutes, whether that is 200 or 1000 (median 239 and 1241 ms at sigma 0.5, against 71 ms unloaded). Fed the minimum it gets there within the hour: [tolerance-2.txt](tolerance-2.txt) (`-drift 1 -tol 2 -cap 200 -fed mean`).
+
 Averages over the hour, arrivals at 150% of capacity, lognormal service times:
 
 | Sigma | Fed the | Useful work, 10-60 min | Median response, 2-10 min | Median response, 10-60 min | Unloaded median |

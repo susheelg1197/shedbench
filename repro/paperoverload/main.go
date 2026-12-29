@@ -166,7 +166,10 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 
 func main() {
 	short := flag.Bool("short", false, "the schedule of ../paperoverload-server: 5 min at 70%, 20 min of overload, 5 min at 70%")
-	drift := flag.Float64("drift", 0, "hours: print only the mean-fed limiter at tolerance 1, cap 1000, in ten-minute slices of an overload this long")
+	tol := flag.Float64("tol", 1, "with -drift: tolerance")
+	most := flag.Int("cap", 1000, "with -drift: largest limit")
+	fed := flag.String("fed", "mean", "with -drift: mean or min")
+	drift := flag.Float64("drift", 0, "hours: print only one limiter, by default fed the mean at tolerance 1 with a cap of 1000, in ten-minute slices of an overload this long")
 	rate := flag.Bool("rate", false, "how fast the limit climbs, against the formula in DRIFT-PREDICTIONS.md")
 	level := flag.Bool("level", false, "where the limit settles when response times vary, against DRIFT-NOISE-PREDICTIONS.md")
 	flag.Parse()
@@ -199,7 +202,7 @@ func main() {
 				var wg sync.WaitGroup
 				for s := range res {
 					wg.Add(1)
-					go func() { defer wg.Done(); res[s] = sim(sigma, 2, 1000, 1, halve, uint64(s)) }()
+					go func() { defer wg.Done(); res[s] = sim(sigma, map[string]int{"min": 1, "mean": 2}[*fed], *most, *tol, halve, uint64(s)) }()
 				}
 				wg.Wait()
 				for i, n := range names {

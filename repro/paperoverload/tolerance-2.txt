@@ -1,0 +1,76 @@
+### fed mean tol 2 cap 200
+== arrivals at 150%, sigma 0.25, unloaded median 78 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  147
+  0-10 min     rejected  33.3%  work 100.0%  median   240 ms, 3.10 times unloaded  limit  193
+  20-30 min    rejected  33.3%  work 100.0%  median   245 ms, 3.17 times unloaded  limit  200
+  50-60 min    rejected  33.3%  work 100.0%  median   245 ms, 3.17 times unloaded  limit  200
+  after        rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  200
+== arrivals at 150%, sigma 0.50, unloaded median 71 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  146
+  0-10 min     rejected  33.4%  work 100.0%  median   232 ms, 3.29 times unloaded  limit  192
+  20-30 min    rejected  33.3%  work 100.0%  median   239 ms, 3.38 times unloaded  limit  200
+  50-60 min    rejected  33.4%  work 100.0%  median   239 ms, 3.38 times unloaded  limit  200
+  after        rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  200
+== arrivals at 150%, sigma 1.00, unloaded median 49 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  147
+  0-10 min     rejected  33.4%  work 100.0%  median   211 ms, 4.35 times unloaded  limit  191
+  20-30 min    rejected  33.3%  work 100.0%  median   219 ms, 4.51 times unloaded  limit  200
+  50-60 min    rejected  33.3%  work 100.0%  median   218 ms, 4.50 times unloaded  limit  200
+  after        rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  200
+### fed mean tol 2 cap 1000
+== arrivals at 150%, sigma 0.25, unloaded median 78 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  147
+  0-10 min     rejected  33.3%  work 100.0%  median   412 ms, 5.31 times unloaded  limit  336
+  20-30 min    rejected  33.3%  work 100.0%  median  1246 ms, 16.07 times unloaded  limit 1000
+  50-60 min    rejected  33.3%  work 100.0%  median  1246 ms, 16.07 times unloaded  limit 1000
+  after        rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit 1000
+== arrivals at 150%, sigma 0.50, unloaded median 71 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  146
+  0-10 min     rejected  33.3%  work 100.0%  median   404 ms, 5.72 times unloaded  limit  331
+  20-30 min    rejected  33.3%  work 100.0%  median  1241 ms, 17.57 times unloaded  limit 1000
+  50-60 min    rejected  33.4%  work 100.0%  median  1241 ms, 17.57 times unloaded  limit 1000
+  after        rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit 1000
+== arrivals at 150%, sigma 1.00, unloaded median 49 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  147
+  0-10 min     rejected  33.3%  work 100.0%  median   378 ms, 7.78 times unloaded  limit  316
+  20-30 min    rejected  33.3%  work 100.0%  median  1227 ms, 25.29 times unloaded  limit 1000
+  50-60 min    rejected  33.3%  work 100.0%  median  1226 ms, 25.26 times unloaded  limit 1000
+  after        rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit 1000
+### fed min tol 2 cap 200
+== arrivals at 150%, sigma 0.25, unloaded median 78 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  147
+  0-10 min     rejected  33.3%  work 100.0%  median   227 ms, 2.92 times unloaded  limit  172
+  20-30 min    rejected  33.3%  work 100.0%  median   245 ms, 3.17 times unloaded  limit  200
+  50-60 min    rejected  33.3%  work 100.0%  median   245 ms, 3.17 times unloaded  limit  200
+  after        rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  200
+== arrivals at 150%, sigma 0.50, unloaded median 71 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  146
+  0-10 min     rejected  33.4%  work 100.0%  median   161 ms, 2.28 times unloaded  limit  136
+  20-30 min    rejected  33.3%  work 100.0%  median   239 ms, 3.38 times unloaded  limit  200
+  50-60 min    rejected  33.4%  work 100.0%  median   239 ms, 3.38 times unloaded  limit  200
+  after        rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  200
+== arrivals at 150%, sigma 1.00, unloaded median 49 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  144
+  0-10 min     rejected  33.5%  work  99.9%  median    59 ms, 1.22 times unloaded  limit   74
+  20-30 min    rejected  33.3%  work 100.0%  median   198 ms, 4.08 times unloaded  limit  178
+  50-60 min    rejected  33.3%  work 100.0%  median   218 ms, 4.50 times unloaded  limit  200
+  after        rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  200
+### fed min tol 2 cap 1000
+== arrivals at 150%, sigma 0.25, unloaded median 78 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit  147
+  0-10 min     rejected  33.3%  work 100.0%  median   254 ms, 3.27 times unloaded  limit  225
+  20-30 min    rejected  33.3%  work 100.0%  median  1240 ms, 15.99 times unloaded  limit  990
+  50-60 min    rejected  33.3%  work 100.0%  median  1246 ms, 16.07 times unloaded  limit 1000
+  after        rejected   0.0%  work  70.0%  median    78 ms, 1.00 times unloaded  limit 1000
+== arrivals at 150%, sigma 0.50, unloaded median 71 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit  146
+  0-10 min     rejected  33.4%  work 100.0%  median   161 ms, 2.28 times unloaded  limit  139
+  20-30 min    rejected  33.3%  work 100.0%  median  1172 ms, 16.60 times unloaded  limit  909
+  50-60 min    rejected  33.4%  work 100.0%  median  1241 ms, 17.57 times unloaded  limit 1000
+  after        rejected   0.0%  work  70.0%  median    71 ms, 1.00 times unloaded  limit 1000
+== arrivals at 150%, sigma 1.00, unloaded median 49 ms, mean of 10 seeds
+  before       rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit  144
+  0-10 min     rejected  33.5%  work  99.9%  median    59 ms, 1.22 times unloaded  limit   74
+  20-30 min    rejected  33.3%  work 100.0%  median   262 ms, 5.40 times unloaded  limit  230
+  50-60 min    rejected  33.3%  work 100.0%  median  1226 ms, 25.26 times unloaded  limit 1000
+  after        rejected   0.0%  work  70.0%  median    49 ms, 1.00 times unloaded  limit 1000
