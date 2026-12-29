@@ -1,0 +1,4 @@
+(() => { const m = monaco.editor.getModels().map(x => x.getValue()).filter(t => t.startsWith('{"') && t.includes('"load": "burst')); if (!m.length) return 'no results file open';
+const F = 'phase setting work load seed rep order place machine at tok_per_s arrived ttft_mean ttft_p50 ttft_p99 gap_p50 pause_max recomputed_tokens recomputed_pct computed_tokens end sent completed lengths_ok ledger_ok ledger_gap peak_pool_pct preemptions_run preemptions_vllm_metric scheduled_tokens_run steps_run'.split(' ');
+const R = m.sort((a, b) => b.length - a.length)[0].split('\n').filter(l => l.trim().endsWith('}')).map(JSON.parse);
+return ['BURSTROWS ' + F.join(' ') + ' gpu prefix_caching async_scheduling watermark'].concat(R.map(r => JSON.stringify(F.map(f => r[f] ?? null).concat([r.env.gpu, r.env.running_settings.prefix_caching, r.env.running_settings.async_scheduling, r.env.running_settings.watermark])))); })()
