@@ -32,4 +32,8 @@ N1, N3, N4, N5 and N6 held; **N2 failed** ([levels.txt](levels.txt)).
 | N5 | sigma 1.0, smoothing 0.1 | 216 | 245 | +13% |
 | N6 | sigma 0.5 | 532 | 595 | +12% |
 
-So the climb does end when response times vary, the long window and the smoothing do not move the level, and the formula finds it 9 to 18% too low each time. We did not look for the cause of that difference. The level is no protection: at sigma 1.0 it is 3.8 times the number of workers, at sigma 0.5 more than nine times.
+So the climb does end when response times vary, the long window and the smoothing do not move the level, and the formula finds it 9 to 18% too low each time. 
+
+**Not a new formula** (added the same day). It is the fixed point E* = q / E[1 - g] of section 4 of the preprint, written there for a service that is not overloaded, with normal noise put in. It carries over because on a full server the recent value and the baseline are both proportional to the limit, so the proportion cancels in the gradient. Computed from the real distribution of the mean of n lognormal values instead of a normal one, it gives 230 for N1, N4 and N5, 461 for N2, 319 for N3 and 543 for N6. The simulated levels are 4 to 10% above that; the cause of the rest was not looked for.
+
+ The level is no protection: at sigma 1.0 it is 3.8 times the number of workers, at sigma 0.5 more than nine times.
