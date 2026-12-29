@@ -1,4 +1,7 @@
 # What is the most any admission rule could gain, prefix caching on?
+
+**Withdrawn as a limit on Dec 29, 2026.** The bound below assumes that a step costs a fixed part plus a part per token. The T4's recorded steps do not follow that line: a step with 40 running requests takes hardly longer than one with 25. A rule that runs very uneven batches is then not excluded by this argument. The same bound with the recorded times allows gains of about 90% on chat and 75% on long answers over a 5% watermark, which says nothing. The counts of steps and blocks below stay right; the percentages hold only for the straight-line clock.
+
 Dec 28, 2026. Bursts of 128 requests, cache of 1,024 blocks of 32 tokens. **Nothing here is timed.** Seconds are modelled with the step costs of our T4 runs, raised as in the sensitivity check of the caching replay. Predictions written before each script: [PREDICTIONS.md](PREDICTIONS.md).
 
 **The ceiling.** A running request must hold its cache, so the work has a volume: blocks times steps. No rule that keeps running requests' caches on the GPU can finish in fewer steps than volume divided by the pool, nor in fewer than the longest answer, nor compute fewer tokens than prompts plus answers. `ceiling.py` adds this up. The limit cannot always be reached, so the true room is smaller.

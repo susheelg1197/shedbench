@@ -1,4 +1,27 @@
 # vLLM's asynchronous scheduling and the watermark: results
+
+**Repeated on Dec 29, 2026 with step times read off the T4's records** ([STAIRS.md](../prefix-caching/STAIRS.md), `replay_stairs.py`). The finding stays: asynchronous scheduling moved the mean gain by at most 0.08 points with caching on and 0.54 with caching off. The gains themselves change. With both defaults on, 2% gained **1.1% on chat and 2.5% on long answers**, 5% gained 0.4 and 2.1%, and reserving the exact length lost 2.6 and 13.9%. F4 (same order of settings) now fails with caching off on chat, where 2% and 5% are 0.1 points apart. These numbers replace the older ones further down:
+
+| Workload | Caching | Setting | Stops, async off / on | Modelled tokens/s against the default, async off | async on | Difference |
+|---|---|---|---|---|---|---|
+| chat | off | default | 25.0 / 24.2 | - | - | +0.00 |
+| chat | off | wm0.02 | 4.0 / 4.0 | +6.8% (+6.1 to +7.5) | +6.3% (+5.5 to +7.0) | -0.54 |
+| chat | off | wm0.05 | 0.8 / 0.7 | +6.7% (+5.8 to +7.5) | +6.2% (+5.3 to +7.0) | -0.49 |
+| chat | off | full | 0.0 / 0.0 | +3.6% (+2.7 to +4.4) | +3.1% (+2.3 to +3.9) | -0.48 |
+| chat | on | default | 25.0 / 24.2 | - | - | +0.00 |
+| chat | on | wm0.02 | 4.0 / 4.0 | +1.1% (+0.8 to +1.4) | +1.1% (+0.8 to +1.3) | -0.08 |
+| chat | on | wm0.05 | 0.8 / 0.7 | +0.4% (-0.0 to +0.8) | +0.4% (+0.0 to +0.8) | +0.03 |
+| chat | on | full | 0.0 / 0.0 | -2.6% (-3.0 to -2.3) | -2.6% (-3.0 to -2.3) | +0.03 |
+| long | off | default | 78.8 / 79.4 | - | - | +0.00 |
+| long | off | wm0.02 | 19.9 / 21.0 | +4.9% (+4.7 to +5.2) | +4.9% (+4.7 to +5.1) | -0.07 |
+| long | off | wm0.05 | 4.1 / 4.0 | +4.9% (+4.6 to +5.2) | +4.9% (+4.6 to +5.2) | +0.01 |
+| long | off | full | 0.0 / 0.0 | -11.5% (-12.4 to -10.7) | -11.5% (-12.3 to -10.6) | +0.07 |
+| long | on | default | 78.8 / 79.4 | - | - | +0.00 |
+| long | on | wm0.02 | 19.9 / 21.0 | +2.6% (+2.5 to +2.7) | +2.5% (+2.4 to +2.7) | -0.06 |
+| long | on | wm0.05 | 4.1 / 4.0 | +2.1% (+1.8 to +2.3) | +2.1% (+1.8 to +2.4) | -0.00 |
+| long | on | full | 0.0 / 0.0 | -13.9% (-14.8 to -13.1) | -13.9% (-14.7 to -13.1) | +0.06 |
+
+## First version, straight-line clock
 1,152 replays, four of four predictions held ([PREDICTIONS.md](PREDICTIONS.md), published first). vLLM's scheduler, no model; modelled time with the T4's step costs.
 
 **In short.** Asynchronous scheduling, a vLLM default that nearly all our tests had switched off, hardly changes what a watermark is worth. With prefix caching on it moved the mean gain by at most 0.05 points, with caching off by at most 0.43. With both defaults on, a 2% watermark gained 1.5% on chat and 2.0% on long answers in bursts; reserving the exact length lost 0.3 and 8.1%.

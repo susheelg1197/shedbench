@@ -1,4 +1,7 @@
 # Tokens per step: 2,048 against 8,192
+
+**Note, Dec 29, 2026:** this page uses the older straight-line clock. The gains with caching on are smaller on chat than it says ([STAIRS.md](STAIRS.md)).
+
 Written 2026-12-28 06:44 before any of these runs. `vllm serve` allows 8,192 tokens per step on cards with 70 GB or more, and 2,048 on smaller ones such as our T4. Our runs used 8,192. Same replay as in README.md, modelled seconds, steady load 1.4 and the bursts, with 2,048.
 - T1 (75%): with caching on, the 5% watermark's mean gain stays between 0 and 4% on all four workloads.
 - T2 (70%): no mean gain moves by more than 1.5 points against 8,192, caching on.
