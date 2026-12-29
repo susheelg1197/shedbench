@@ -26,3 +26,5 @@ The time model runs low against the GPU. Matched to it, the gains with caching o
 With a shared start of the prompt the gain is 1.5 to 3.3%, or zero where the burst then fits in memory ([table](SHARED-PROMPTS.md)).
 
 Limits: synchronous scheduling.
+
+**Checked on a newer version (Dec 28, 2026).** vLLM #66680, which the "full" rows use, changed how it counts shared blocks (472fc08515). The change is for sliding-window models. On this full-attention model the 60 replays of caching.py and the 72 of shared_prompts.py came out identical.
