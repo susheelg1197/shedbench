@@ -41,3 +41,13 @@ The same replay priced with the T4's recorded step times ([gpu_clock.py](gpu_clo
 | Decode only, this clock | on | +3.2 to +4.3% (+3.1 to +4.0%) | +2.7 to +5.1% (+3.7 to +5.9%) |
 
 So the CPU should overstate it: on this GPU, chat would gain clearly more on a decode-only server and long answers about the same. Nothing here is timed on a decode-only GPU server yet.
+
+## A GPU test, planned December 29, 2:35 PM, not run yet
+Chat bursts only, prefix caching off, default against 5%, the same three request sets, two passes in opposite order: 12 runs on a free T4 ([gpu_decode.py](gpu_decode.py)). It starts after the runs that were already waiting for this card.
+
+| | Prediction | Probability |
+|---|---|---|
+| G1 | The mean gain is above the 6.4% timed on the ordinary server | 85% |
+| G2 | It lies between 8.5 and 14.5% (the clock says 11.5%) | 70% |
+
+Fewer than 12 usable runs: numbers are shown, nothing is judged.
