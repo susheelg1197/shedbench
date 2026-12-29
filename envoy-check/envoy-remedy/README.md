@@ -1,5 +1,7 @@
 # Real Envoy 1.40.2: overload, recovery, repeats, and a formula for the bias (Dec 16, 2026)
 
+**Note, December 29, 2026:** every "filter off" row under overload here had Envoy's request limits raised from 1,024 to 10,000. With Envoy's own limits at most 0.24% timed out and the server did 98 to 100% of its possible work, at a median of about 2.5 s ([results](../../repro/envoy/default-cap/RESULTS.md)).
+
 Setup: as in `../envoy-trace` (64 workers, mean 80 ms, Poisson arrivals, one machine). Settings differ only where named:
 docs = Envoy's current documentation example (50 samples, default 25% buffer); rc200/rc500 = 200/500 samples; buf50 = 50% buffer; off = filter off.
 

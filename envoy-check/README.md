@@ -17,6 +17,7 @@ Envoy's gradient controller learns what "normal" latency is by holding traffic b
 ## Before you change anything
 
 - **Look first.** `min_rtt_calculation_active`, `rq_blocked` and `concurrency_limit` under the filter's `gradient_controller` statistics show whether refusals come during probes or after them.
+- **Ask what you need it for.** In our test at 150% load, Envoy's ordinary request limits alone kept the server fully useful with almost no timeouts, but calls took about 2.5 s; with the filter about 0.1 s ([results](../repro/envoy/default-cap/RESULTS.md)).
 - **You need to know the server's size.** 80% of capacity is only useful if you know the capacity. Once you do, a well-chosen fixed limit does nearly as well.
 - **It does not always work.** On a second company's trace (Microsoft), two of eight functions, with rare and very long calls, still lost 1 to 2.5% ([results](../repro/envoy/second-trace/RESULTS.md)).
 - **A high minimum limit has its own risk.** [envoy#50182](https://github.com/envoyproxy/envoy/issues/50182) (not ours) shows in simulation that a minimum limit above the level the limit settles at under overload can cost about 30% of throughput.
