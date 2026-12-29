@@ -63,3 +63,6 @@ Written December 29, 2026, 12:07, before the runs, on settings not used so far. 
 | G2 | tolerance 1.5, allowance 2 | 242 | 25.0 | 90% |
 | G3 | tolerance 1.3, smoothing 0.1 | 403 | 25.6 | 88% |
 | G4 | tolerance 2.0, long window 1200, allowance 6 | 725 | 11.3 | 85% |
+
+## Outcome of the fourth round
+All four held, within 2% ([rates.txt](rates.txt)). The count over the rounds: 7 of 8, then a round that was not a clean test, then 3 of 7, then 4 of 4.

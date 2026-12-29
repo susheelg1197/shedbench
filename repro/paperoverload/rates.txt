@@ -1,0 +1,20 @@
+defaults             formula   47.3   simulated   46.6 (46.4-46.8)   places an hour, off by -1%
+allowance 8          formula   94.6   simulated   93.7 (93.3-94.1)   places an hour, off by -1%
+long window 1200     formula   23.8   simulated   23.4 (23.2-23.6)   places an hour, off by -2%
+long window 300      formula   93.2   simulated   91.2 (90.7-91.8)   places an hour, off by -2%
+smoothing 0.1        formula   46.5   simulated   45.8 (45.6-46.0)   places an hour, off by -1%
+128 workers          formula   47.3   simulated   46.9 (46.8-47.1)   places an hour, off by -1%
+load 200%            formula   47.3   simulated   46.9 (46.8-47.0)   places an hour, off by -1%
+tolerance 1.2        formula   26.9   simulated   27.6 (27.5-27.6)   minutes from 300 to 900, off by +3%
+tolerance 1.5        formula   13.5   simulated   13.7 (13.7-13.7)   minutes from 300 to 900, off by +2%
+tol 1.1              formula   51.7   simulated   53.0 (52.9-53.1)   minutes from 300 to 900, off by +2%
+tol 2.0              formula   12.5   simulated   12.5 (12.5-12.5)   minutes from 300 to 900, off by +0%
+tol 1.5, long 1200   formula   21.9   simulated   22.3 (22.3-22.4)   minutes from 300 to 900, off by +2%
+tol 1.5, long 300    formula   12.5   simulated   12.5 (12.5-12.5)   minutes from 300 to 900, off by +0%
+tol 1.3              formula   18.3   simulated   18.9 (18.8-18.9)   minutes from 300 to 900, off by +3%
+tol 1.5, smooth 0.1  formula   25.0   simulated   25.0 (25.0-25.0)   minutes from 300 to 900, off by +0%
+tol 1.5, 128 workers formula   13.5   simulated   13.6 (13.6-13.7)   minutes from 300 to 900, off by +1%
+tol 1.5, allow 8     formula   10.9   simulated   11.0 (11.0-11.1)   minutes from 300 to 900, off by +1%
+tol 1.5, allow 2     formula   25.0   simulated   25.0 (25.0-25.0)   minutes from 300 to 900, off by +0%
+tol 1.3, smooth 0.1  formula   25.6   simulated   26.0 (26.0-26.0)   minutes from 300 to 900, off by +1%
+tol 2, 1200, allow 6 formula   11.3   simulated   11.5 (11.5-11.5)   minutes from 300 to 900, off by +2%

@@ -11,6 +11,13 @@
 
 The server stays fully used throughout, and the median returns to normal once the overload ends. If an overload can last for hours, a cap near what the server can run at once is needed at tolerance 1 too. Every ten minutes: [drift-1h.txt](drift-1h.txt), [drift-6h.txt](drift-6h.txt) (`go run ./repro/paperoverload -drift 6`).
 
+**How fast it climbs can be calculated.** With smoothing s, queue allowance q, tolerance k and T = (longWindow - 1) / 2, per update while the server is full:
+
+- tolerance 1: the limit gains s q / (1 + s T), about 2q / longWindow. With the defaults that is 47 places an hour, whatever the load, the number of workers or the service time.
+- tolerance above 1: it grows exponentially at a rate close to (k - 1) / T, until it gains s q per update, and from then on by that amount. At tolerance 1.5 it doubles in about seven minutes, up to 48 places a minute.
+
+Simulated climbs were within 3% of this in all 20 settings tried. Getting there took four rounds of predictions, and five of the 19 predictions made in the three clean ones failed: [DRIFT-PREDICTIONS.md](DRIFT-PREDICTIONS.md). That the baseline learns the overload was described before, in the Netflix issue linked below; the speed is what is added.
+
 Averages over the hour, arrivals at 150% of capacity, lognormal service times:
 
 | Sigma | Fed the | Useful work, 10-60 min | Median response, 2-10 min | Median response, 10-60 min | Unloaded median |
