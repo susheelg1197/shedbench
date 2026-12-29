@@ -42,6 +42,7 @@ The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull reques
 ## Limits
 - People report gains more often than losses, so the 2 to 5% rows probably look better than the truth.
 - Most rows are one or two runs. Five of the twelve rows at 2 to 5% are gains of 1 to 5%.
+- **Most of the gains are not from dense models with caching on.** Qwen3.5 is a hybrid model (vime #508 says so), which covers TorchTitan #5951 and vime's rows except Qwen3-4B; vLLM #44594 and HyperQwen had caching off. The two dense models with many stops gained 5% (#44594, caching off) and 1% (vime, Qwen3-4B).
 - The vime rows compare the time of whole training steps, which end with the last answer, so they are only roughly throughput.
 - Models, cards and loads all differ; do not average the rows.
 - 2% was not tried on the #5760 load. Our [replay with modelled time](gpu/long-prompts/RESULTS.md) lost 3.6% at 10%; at 2% it showed no measurable change (within about 1%).
