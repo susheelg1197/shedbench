@@ -12,6 +12,8 @@ Dec 28, 2026. Bursts of 128 requests, cache of 1,024 blocks of 32 tokens. **Noth
 | Long answers | 2.8% | **14.1%** (8.4 to 17.7) |
 | Code-like, bursts of 512, five sets | -0.1% | 2.5% (0.8 to 3.7) |
 
+**Redone on Dec 29 with recorded step times: [STAIRS-ORDER.md](STAIRS-ORDER.md).** Longest first gains 12.3% on long answers and 2.9% on chat. The paragraph below is the older estimate.
+
 **Where the rest is.** `order.py` replays the same bursts through vLLM's scheduler with the longest answers first. With the 5% watermark that gained 8.1% on long answers (3.6 to 12.4) and 2.8% on chat (1.8 to 3.8) over the order as sent. Shuffling the order ten times moved the time by 6 to 13% on long answers and 2 to 4% on chat, more than the watermark's own gain on long answers; the watermark still gained in all 60 shuffles.
 
 | | Prediction | Probability given | Outcome |

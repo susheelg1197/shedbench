@@ -24,5 +24,9 @@ for w in ("chat", "long"):
         x = [st.mean(G[w, s, d]) for d in range(3)]; M[w, s] = st.mean(x); h = 4.303 * st.stdev(x) / 3 ** .5
         print(f"{w} {s}: mean {M[w, s]:+.1f}%, sets {', '.join(f'{y:+.1f}' for y in x)}, 95% interval {M[w, s] - h:+.1f} to {M[w, s] + h:+.1f}")
 if bad: sys.exit("B5 FAILED: nothing else is judged before the cause is known")
-V = {"B1": -1.5 <= M["chat", "wm0.05"] <= 1.5, "B2": .5 <= M["long", "wm0.05"] <= 3.5, "B3": M["chat", "wm0.02"] > M["chat", "wm0.05"], "B4": 0 < M["chat", "wm0.02"] <= 3, "B5": True}
+sign = lambda w, s: [st.mean(G[w, s, d][k] for d in range(3)) for k in range(len(P))]
+for w in ("chat", "long"):
+    for s in S[1:]:
+        x = sign(w, s); print(f"{w} {s}: mean of each pass {', '.join(f'{y:+.1f}' for y in x)}:", "one pass only, UNDECIDED" if len(x) < 2 else "GAINS in both passes" if min(x) > 0 else "DOES NOT GAIN in either pass" if max(x) <= 0 else "UNDECIDED, the passes disagree")
+V = {"B1": -.5 <= M["chat", "wm0.05"] <= 2.5, "B2": .5 <= M["long", "wm0.05"] <= 4.5, "B3": M["chat", "wm0.02"] > M["chat", "wm0.05"], "B4": 0 < M["chat", "wm0.02"] <= 4, "B5": True}
 print(" | ".join(f"{k} {'HELD' if v else 'FAILED'}" for k, v in V.items()))

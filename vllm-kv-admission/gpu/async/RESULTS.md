@@ -1,5 +1,7 @@
 # vLLM's asynchronous scheduling and the watermark: results
 
+**Note, Dec 29, 2026:** the recorded-step clock used here leaves out the cost of cached context, so the watermarks' gains with caching on are probably too low, on chat by 1 to 2 points ([STAIRS.md](../prefix-caching/STAIRS.md)). Not priced again yet.
+
 **Repeated on Dec 29, 2026 with step times read off the T4's records** ([STAIRS.md](../prefix-caching/STAIRS.md), `replay_stairs.py`). The finding stays: asynchronous scheduling moved the mean gain by at most 0.08 points with caching on and 0.54 with caching off. The gains themselves change. With both defaults on, 2% gained **1.1% on chat and 2.5% on long answers**, 5% gained 0.4 and 2.1%, and reserving the exact length lost 2.6 and 13.9%. F4 (same order of settings) now fails with caching off on chat, where 2% and 5% are 0.1 points apart. These numbers replace the older ones further down:
 
 | Workload | Caching | Setting | Stops, async off / on | Modelled tokens/s against the default, async off | async on | Difference |

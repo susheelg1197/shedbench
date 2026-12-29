@@ -21,10 +21,10 @@ def bursts_patched(text):
 
 
 def bursts_jobs(n):
-    """Pass 1: default, 5%, 2%. Pass 2: the reverse, so that a slow drift of the card does not favour one setting."""
-    s = ("default", "wm0.05", "wm0.02")
-    return [dict(phase="bursts", setting=x, rep=n, order=i, cells=[dict(work=c["work"], load=f"burst{n}", seed=c["seed"], place=k, grace=400, requests=c["requests"])
-                                                                  for k, c in enumerate(BURST_CASES)]) for i, x in enumerate(s if n == 1 else s[::-1])]
+    """One engine start per setting and workload, so that one slow start does not touch both. Pass 2 is in the reverse order."""
+    J = [(w, s) for w in ("chat", "long") for s in ("default", "wm0.05", "wm0.02")]
+    return [dict(phase="bursts", setting=s, rep=f"{n}-{w}", order=i, cells=[dict(work=w, load=f"burst{n}", seed=c["seed"], place=k, grace=400, requests=c["requests"])
+                                                                          for k, c in enumerate(x for x in BURST_CASES if x["work"] == w)]) for i, (w, s) in enumerate(J if n == 1 else J[::-1])]
 
 
 def bursts_run(n):

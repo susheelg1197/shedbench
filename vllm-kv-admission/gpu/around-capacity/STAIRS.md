@@ -1,4 +1,6 @@
 # The near-capacity replay with recorded step times
+
+**Note, Dec 29, 2026:** the recorded-step clock used here leaves out the cost of cached context, so the watermarks' gains with caching on are probably too low, on chat by 1 to 2 points ([STAIRS.md](../prefix-caching/STAIRS.md)). Not priced again yet.
 Written 2026-12-29 03:15, before the runs. [RESULTS.md](RESULTS.md) says that its clock runs up to 9.9% fast and that the first tokens come up to 46% too early. The clock in [../prefix-caching/STAIRS.md](../prefix-caching/STAIRS.md) reads the step times off the T4's own records. The same 864 replays are repeated with it. Loads stay defined as before.
 
 Expected: (T1) against the 15 GPU runs at 0.85 and 1.0, tokens per second within 5% in every run, 75%; (T2) 2% still costs no throughput on average (no mean change below -0.3%) at any load on either workload, 80%; (T3) at 1.0, 2% delays the mean first token of long answers by more than 0.015 s, the old figure, 60%.

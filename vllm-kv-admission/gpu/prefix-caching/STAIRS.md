@@ -1,4 +1,15 @@
 # The GPU clock with the recorded steps instead of a straight line
+
+**Corrected 2026-12-29 03:53: the gains with caching on, below, are too low, on chat by 1 to 2 points.** An independent check found a cost we had left out. The clock charges a resumed request for its new tokens only. With caching on, those tokens sit on top of blocks that were found again (on chat under the default, on average 322 new tokens on 679 cached), and each new token also has to look at the cached ones. The one small recorded chat step of this kind (198 new tokens on 766 cached, 28 running) took 132 ms; this clock says 80, one with the missing cost 119. [context_clock.py](context_clock.py) joins the recorded steps to vLLM's scheduler, fits that cost in three forms and prices the bursts again:
+
+| Bursts, caching on, modelled | Request sets | 2% | 5% | The table below said |
+|---|---|---|---|---|
+| Chat | the 3 timed ones | +2.2 to +2.7% | +1.2 to +1.8% | +1.1%, +0.1% |
+| | 12 others | +2.1 to +2.5% | +1.3 to +1.8% | +1.2%, +0.2% |
+| Long answers | the 3 timed ones | +2.6 to +4.2% | +2.0 to +3.9% | +2.5%, +1.7% |
+| | 12 others | +2.8 to +4.2% | +2.6 to +4.3% | +2.5%, +2.3% |
+
+Ranges are the means of three forms of the model, not confidence intervals. Only 41 and 43 recorded steps sit on cached context, so treat every mean with caching on as good to about 1 point on chat and 1.5 on long answers. **So: about 1 to 4% on average in this cache, 2% not below 5% on chat, the two level on long answers.** The same cost is missing in the caching-on rows of [shared prompts](stairs_shared.py), [cache sizes](stairs_pools.py), [tokens per step](TOKENS-PER-STEP.md), [near capacity](../around-capacity/STAIRS.md), [both defaults on](../async/RESULTS.md) and [the order of requests](../ceiling/STAIRS-ORDER.md): those gains are probably too low as well. The rows with caching off are hardly touched.
 Written 2026-12-29 03:07 before the first run. The straight-line clock misses jumps in the T4's step time (near 12, 16, 20 and 24 running requests). Expected with a clock read off the recorded steps: (S1) measured caching-off gains of 5% (5.5 long burst, 6.4 chat burst, 15.1 steady chat) come back within 1.5 points on the two bursts, 70%; (S2) with caching on both bursts stay between 1 and 5%, 80%; (S3) steady chat, caching on, stays between 1 and 6%, 65%. If S2 or S3 fails, the article's "about 1 to 5%" changes.
 
 **S1 held for the bursts, S3 held, S2 failed:** with caching on, the chat burst gains 0.1%, not 1% or more.
@@ -28,7 +39,7 @@ The older pages here use a time model with one cost per step and one per token. 
 | | 12 others | +1.8% (-0.5 to +5.2) | +0.5% (-1.7 to +5.0) | -1.1% |
 | At capacity, chat | the 3 timed ones | +0.8% | +0.3% | -1.2% |
 
-The clock comes from the runs of the same workload. Swapping the clocks between workloads moves the burst means by at most 0.5 points for the watermarks. The 12 other chat sets for steady traffic overlap in their second part, so they are not fully independent.
+The clock comes from the runs of the same workload. Swapping the clocks between workloads moves the burst means by up to 2.3 points (12 other sets, 5%: long answers +2.3% with their own clock, +0.4% with the chat clock; chat +0.2% and +2.5%). An earlier version of this page said at most 0.5, which is true only between the two chat clocks. The 12 other chat sets for steady traffic overlap in their second part, so they are not fully independent.
 
 With the first 256 or 512 prompt tokens shared (15 sets, bursts): long answers +2.5% at both settings with 256 shared, 0 with 512, where the burst fits in memory. Chat +1.4% (2%) and +1.2% (5%) with 256, +2.5% at both with 512.
 
@@ -49,8 +60,8 @@ With the first 256 or 512 prompt tokens shared (15 sets, bursts): long answers +
 | chat | 65,536 | off | +10.4% (+10.6, +9.9, +10.5) | +10.8% (+9.4, +11.2, +11.6) | 22% |
 | chat | 65,536 | on | +2.5% (+3.0, +2.2, +2.4) | +2.5% (+1.9, +2.7, +2.9) | 22% |
 
-**Reading.** On this card, with caching on, expect 2 to 4% on long answers and 0 to 2% on chat. 2% does as well as 5% or better. The older figure of "1 to 5%" is withdrawn. Our CPU server gained more, 4 to 9% timed: there, reading a prompt again is dearer compared with a step.
+**Reading.** See the correction at the top: about 1 to 4% on average. The clock also misses with caching off: 18.6% against 15.1% timed in steady overload, and full reservation comes out 3 points too slow on long answers (-11.9% against -8.5% timed). Our CPU server gained more, 4 to 9% timed: there, reading a prompt again is dearer compared with a step.
 
-**For the GPU test that is still to come** ([PLAN-GPU.md](PLAN-GPU.md)): its predictions stay as written. By this clock C1 (chat, 5%, ahead in all three runs) is now less likely than the 70% given there, about 50%.
+**For the GPU test that is still to come** ([PLAN-GPU.md](PLAN-GPU.md)): its predictions stay as written. The first version of this page lowered C1 to about 50%; with the correction there is no reason for that.
 
 Run, in `vllm-kv-admission` after `run.sh`: `python gpu/prefix-caching/stairs_gpu.py work/src gpu/prefix-caching/stairs_fit.json OUT.json`; shared prompts: `stairs_shared.py`; steady traffic: `stairs_steady.py`; cache sizes: `stairs_pools.py`.
