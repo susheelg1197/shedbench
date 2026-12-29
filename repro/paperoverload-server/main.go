@@ -65,7 +65,10 @@ func phase(s float64) int {
 }
 
 // serverStats holds, per phase, the mean limit and the share of busy workers, sampled every 10 ms.
-type serverStats struct{ Limit, Work []float64 }
+type serverStats struct {
+	Limit, Work []float64
+	Minutes     []float64 // mean limit in each minute since the server started
+}
 
 func serve(args []string) {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
@@ -74,11 +77,13 @@ func serve(args []string) {
 	tol := fs.Float64("tol", 1.0, "Gradient2 rtt tolerance")
 	seed := fs.Uint64("seed", 1, "seed for service times")
 	limCap := fs.Int("cap", 200, "largest limit")
+	allowance := fs.Int("q", 4, "queue allowance")
+	long := fs.Int("long", 600, "long window, in updates")
 	fs.Parse(args)
 
 	// Same Gradient2 settings as the simulation: start 20, floor 20,
 	// queue size 4, smoothing 0.2, long window 600.
-	g, err := limit.NewGradient2LimitWithRTTTolerance("g", 20, *limCap, 20, func(int) int { return 4 }, 0.2, 600, *tol,
+	g, err := limit.NewGradient2LimitWithRTTTolerance("g", 20, *limCap, 20, func(int) int { return *allowance }, 0.2, *long, *tol,
 		limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
 	if err != nil {
 		panic(err)
@@ -100,6 +105,7 @@ func serve(args []string) {
 		pool        = make(chan struct{}, workers)
 		cur         atomic.Int64 // phase set by the client, -1 before the first
 		lim, wrk, n = make([]float64, len(names)), make([]float64, len(names)), make([]float64, len(names))
+		minutes     []float64
 	)
 	work := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		pool <- struct{}{} // wait for a worker; blocked senders are served first come, first served
@@ -112,7 +118,15 @@ func serve(args []string) {
 	})
 	cur.Store(-1)
 	go func() {
+		begin, sum, k := time.Now(), 0.0, 0.0
 		for range time.Tick(10 * time.Millisecond) {
+			if time.Since(begin) >= time.Duration(len(minutes)+1)*time.Minute {
+				mu.Lock()
+				minutes = append(minutes, sum/k)
+				mu.Unlock()
+				sum, k = 0, 0
+			}
+			sum, k = sum+float64(l.EstimatedLimit()), k+1
 			if p := cur.Load(); p >= 0 {
 				mu.Lock()
 				lim[p] += float64(l.EstimatedLimit())
@@ -132,7 +146,7 @@ func serve(args []string) {
 	mux.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
-		s := serverStats{make([]float64, len(names)), make([]float64, len(names))}
+		s := serverStats{make([]float64, len(names)), make([]float64, len(names)), minutes}
 		for i := range names {
 			s.Limit[i], s.Work[i] = lim[i]/n[i], wrk[i]/n[i]
 		}
@@ -153,8 +167,11 @@ func run(args []string) {
 	dist := fs.String("dist", "ln0.5", "ln<sigma> or exp")
 	tol := fs.Float64("tol", 1.0, "Gradient2 rtt tolerance")
 	limCap := fs.Int("cap", 200, "largest limit")
+	allowance := fs.Int("q", 4, "queue allowance")
+	long := fs.Int("long", 600, "long window, in updates")
 	scale := fs.Float64("scale", 1, "shortens the schedule, for a trial")
 	seed := fs.Uint64("seed", 1, "seed")
+	perMinute := fs.Bool("minutes", false, "print the limit minute by minute instead of the phases")
 	fs.Parse(args)
 	for i := range edges {
 		edges[i] *= *scale
@@ -162,7 +179,8 @@ func run(args []string) {
 
 	self, _ := os.Executable()
 	cmd := exec.Command(self, "serve", "-feed", *feed, "-dist", *dist,
-		"-tol", strconv.FormatFloat(*tol, 'f', -1, 64), "-seed", strconv.FormatUint(*seed, 10), "-cap", strconv.Itoa(*limCap))
+		"-tol", strconv.FormatFloat(*tol, 'f', -1, 64), "-seed", strconv.FormatUint(*seed, 10), "-cap", strconv.Itoa(*limCap),
+		"-q", strconv.Itoa(*allowance), "-long", strconv.Itoa(*long))
 	cmd.Stderr = os.Stderr
 	stdin, _ := cmd.StdinPipe()
 	stdout, _ := cmd.StdoutPipe()
@@ -252,6 +270,18 @@ func run(args []string) {
 	wg.Wait()
 	var st serverStats
 	json.Unmarshal(get("/stats"), &st)
+	if *perMinute {
+		errs, lag := 0, time.Duration(0)
+		for _, c := range ph {
+			errs, lag = errs+c.other, max(lag, c.lag)
+		}
+		fmt.Printf("%s,%s,%.1f,%d,%d,%d,%d,%.1f,%d", *dist, *feed, *tol, *limCap, *allowance, *long, *seed, float64(lag)/1e6, errs)
+		for _, m := range st.Minutes {
+			fmt.Printf(",%.1f", m)
+		}
+		fmt.Println()
+		return
+	}
 	// dist,feed,tol,cap,seed,phase,requests,rejected%,work%,limit,p50 ms,p99 ms,max client lag ms,errors
 	for i, c := range ph {
 		sort.Float64s(c.lat)
