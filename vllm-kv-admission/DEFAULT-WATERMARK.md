@@ -15,6 +15,7 @@ Asynchronous scheduling, vLLM's other default, was off in our T4 and CPU rows. N
 | same, steady arrivals above capacity | chat / long answers | 0.05 | +5.3 / +9.0% |
 | same, arrivals at 1.2 times capacity, 12 request sets each | chat / long answers | 0.02 | +3.0 (1.6 to 4.4) / +5.0% (2.9 to 7.1); mean first token 3.1 and 2.8 s sooner |
 | same | chat / long answers | 0.05 | +3.1 (2.0 to 4.2) / +6.4% (4.1 to 8.8) |
+| CPU build, server that only writes answers, prompts delivered ready-made, 128-request bursts | chat / long answers | 0.05 | +9.0 (2.6 to 15.4) / +12.7% (9.0 to 16.5); more than the ordinary server on chat, not certainly on long answers ([runs](gpu/decode-only/RESULTS.md)) |
 | pytorch/torchtitan#5951, H100, 9B model | caching not stated, asked | 0.03 / 0.1 | +10.5 / +9.3% (published as 9.5 / 8.6% less wall time) |
 | llm-d/llm-d-router#5760 (ZeXi0308), two RTX 4090s, 7B, 0.34.0, prompts of 6,000 to 24,000 tokens, 1 to 4 preemptions per run | multi-turn, three runs | 0.1 | **-3.8 to -5.3%**, end-to-end P90 +7 to +15%, no preemptions |
 | same, answers of 1,024 to 4,096 tokens, 3 and 15 preemptions | two runs | 0.1 | +1.1 / -2.2% |
@@ -27,6 +28,8 @@ The CPU numbers show direction, not GPU size: extra steps are cheap there and re
 | Source | Watermark | Output tokens/s against 0 |
 |---|---|---|
 | #44594, 7B, GB200 | 0.02 / 0.05 | +4.8 / +5.1% |
+| CPU build, 0.5B, bursts, chat / long answers, ordinary server | 0.05 | +13.4 / +14.7% |
+| same, server that only writes answers | 0.05 | +26.2 / +19.9% |
 | T4, 1.5B, bursts, long answers / chat | 0.05 | +5.5 / +6.4% |
 | T4, chat at 1.4x capacity, three runs | 0.02 / 0.05 | +15.4 / +15.1% (95% intervals 3.2 to 27.7 / -0.4 to 30.7) |
 | T4, chat at 0.85x capacity | 0.05 | no measurable change |
