@@ -10,6 +10,8 @@ Replay of the load in [llm-d router #5760](https://github.com/llm-d/llm-d-router
 
 **Against their GPUs.** ZeXi0308 measured -4.3, -3.8 and -5.3% at 10%, and 7 to 15% longer 90th-percentile times. The replay gives a similar, slightly smaller loss and a smaller change in request time.
 
+**2% on their GPUs, Dec 29.** After these results were posted, ZeXi0308 [ran 0.02](https://github.com/llm-d/llm-d-router/issues/5760#issuecomment-8181705874) on the two RTX 4090s (vLLM 0.35.0, 1,039 requests, a related load with two shared 16k-token prompts): preemptions 33 to 0, output 437 to 435 tokens per second. That is the replay's answer for 2%: the stops go, throughput stays. The first token did not improve (within 5 s for 429 and 435 requests); holding requests in the router did that (908).
+
 **With a faster clock** (20 traces; first token, request time and preemptions are closer to theirs): 2% -0.4% (-1.2 to +0.4), 5% -1.2% (-2.2 to -0.2), 10% -3.1% (-4.4 to -1.8). Same order.
 
 | Prediction | Result |

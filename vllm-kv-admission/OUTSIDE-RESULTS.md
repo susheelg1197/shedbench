@@ -1,5 +1,5 @@
 # What others measured with vLLM's `--watermark`
-The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull requests and comments of all projects). None is ours. Change is output tokens per second against `--watermark 0`; where a source gives run time, time saved is turned into throughput. "Stops" are preemptions without the watermark.
+The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull requests and comments of all projects), and one of Dec 29 that its author ran after [we asked about 2%](https://github.com/llm-d/llm-d-router/issues/5760#issuecomment-8164307323). None is ours. Change is output tokens per second against `--watermark 0`; where a source gives run time, time saved is turned into throughput. "Stops" are preemptions without the watermark.
 
 | Source | Setup | Watermark | Change | Stops at 0 |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull reques
 | same | Qwen3-4B | 5% | +1.3% | 3,319 |
 | [llm-d router #5760](https://github.com/llm-d/llm-d-router/issues/5760) (ZeXi0308) | two RTX 4090s, Qwen2.5-7B, caching on, prompts of 6,000 to 24,000 tokens, three runs | 10% | -5.3 to -3.8% | 1 to 4 |
 | same | answers of 1,024 to 4,096 tokens, two runs | 10% | -2.2, +1.1% | 15, 3 |
+| [same author, Dec 29](https://github.com/llm-d/llm-d-router/issues/5760#issuecomment-8181705874) | two RTX 4090s, vLLM 0.35.0, 85% requests on two shared 16k-token prompts and 15% documents of 12,000 to 24,000 tokens, 1,039 requests, one table | 2% | -0.5% (437 to 435) | 33 |
 | [HyperQwen #544](https://github.com/syv-ai/HyperQwen/pull/544) (mhenrichsen) | RTX 3090, Qwen4-35B-A3B, caching off, one start per value, 96 streams, 440-token prompts | 3% | +5.4% | 55 |
 | same | 444-token prompts, 120 s | 3% | +3.0% | 87 |
 | same | 844-token prompts | 3% | +4.2% | 68 |
@@ -31,7 +32,7 @@ The outside tests found by searching GitHub on Dec 28, 2026 (issues, pull reques
 In TorchTitan #5216 (one seed, prompts of 256 tokens, answers of 400 to 9,000), lowering `max_num_seqs` from 400 to 288 gained 12% and to 256 gained 10%, against 11% for the 3% watermark. The author preferred the watermark because the number of requests that fits moved between 253 and 337 within one run. This was missing here until Dec 29, 2026. The descriptions of the other tests above give no such comparison.
 
 ## What the rows say together
-- **2 to 5%, with many stops: faster in all twelve rows**, by 1 to 20% (one row gives no stop count). With no stops it changed nothing measurable (three rows).
+- **2 to 5%, with many stops: faster in all twelve rows**, by 1 to 20% (one row gives no stop count). With no stops it changed nothing measurable (three rows). With few stops (33 in 1,039 requests, the row of Dec 29) 2% removed all of them and throughput stayed the same; the first token came no sooner (90% within 35.5 s instead of 35.1 s).
 - **6%:** still faster than none, but slower than 3% on the same three loads. HyperQwen now ships 3% by default in its mode for many streams. The price was a first token 0.6 to 0.8 s later.
 - **10%: mixed.** Faster in two sources with many stops, slower in four of five runs with few stops.
 - **20%: slower** in both rows.
@@ -48,5 +49,5 @@ In TorchTitan #5216 (one seed, prompts of 256 tokens, answers of 400 to 9,000), 
 - **Most of the gains are not from dense models with caching on.** Qwen3.5 is a hybrid model (vime #508 says so), which covers TorchTitan #5951 and vime's rows except Qwen3-4B; vLLM #44594 and HyperQwen had caching off. The two dense models with many stops gained 5% (#44594, caching off) and 1% (vime, Qwen3-4B).
 - The vime rows compare the time of whole training steps, which end with the last answer, so they are only roughly throughput.
 - Models, cards and loads all differ; do not average the rows.
-- 2% was not tried on the #5760 load. Our [replay with modelled time](gpu/long-prompts/RESULTS.md) lost 3.6% at 10%; at 2% it showed no measurable change (within about 1%).
+- Our [replay with modelled time](gpu/long-prompts/RESULTS.md) of the first #5760 load lost 3.6% at 10% and showed no measurable change at 2% (within about 1%). The 2% run of Dec 29 on a related load agrees.
 - We may have missed tests outside GitHub. Corrections are welcome as an issue here.
