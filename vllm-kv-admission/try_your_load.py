@@ -10,6 +10,7 @@ step = BASE + ROW x (requests that got a token) + PROMPT x (prompt tokens comput
 Give your own with --clock BASE,ROW,PROMPT; the built-in one was fitted to a 1.5B model on a Tesla T4.
 Checked: stops and steps equal 24 of 24 earlier runs of ours. The modelled gain of 5% in timed GPU bursts was
 6.1% on chat (measured 6.4%) and 7.3% on long answers (measured 5.5%), so read it as rough.
+Near a server's capacity that clock ran up to 10% too fast against our GPU runs, so real waits were longer (gpu/around-capacity).
 Limits: every prompt is treated as different, no draft tokens, full attention, synchronous scheduling,
 and clients that do not wait for one answer before sending the next request."""
 import argparse, csv, json, os, sys
