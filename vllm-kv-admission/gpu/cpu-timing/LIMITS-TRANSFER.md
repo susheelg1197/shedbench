@@ -1,4 +1,7 @@
 # Does a request limit tuned on one set of requests suit the next?
+
+**Note, 2026-12-29 04:08:** both clocks on this page are too hard on limits near 24. Timed, 24 gained 2 to 5 points more than the clock with jumps says ([RESULTS-LIMITS-2.md](RESULTS-LIMITS-2.md)). Do not use the comparisons with the watermark below as evidence.
+
 Replay of vLLM's scheduler, Dec 29, 2026: prefix caching on, blocks of 32 tokens, bursts of 128 requests, 12 fresh sets per workload (chat from the Azure trace, long answers synthetic). **Time is modelled, not measured.** For each set the best request limit between 16 and 60 (steps of 2) was found and then used on every other set. The 5% watermark was not tuned. [Script](limits_transfer.py), [every run](limits_transfer.json).
 
 | Gain over the default, mean of sets | Chat | Long answers |

@@ -1,0 +1,18 @@
+jobs per processor: {'Neoverse-N2': 24, 'Neoverse-V3': 4}
+112 runs planned, 112 there. Missing: none. Differ from the replay, or wrong lengths: none
+chat wm0.05, gain over the default in %: +4.4, sets +2.9, +5.1, +5.1, 95% interval +1.2 to +7.5, jobs +1.8 to +5.9, above zero in 12 of 12
+chat seqs24, gain over the default in %: +5.0, sets +1.9, +7.9, +5.1, 95% interval -2.4 to +12.4, jobs +1.2 to +10.1, above zero in 12 of 12
+chat seqs32, gain over the default in %: +2.3, sets +2.1, +2.5, +2.2, 95% interval +1.8 to +2.7, jobs +1.2 to +4.0, above zero in 12 of 12
+long wm0.05, gain over the default in %: +8.1, sets +7.9, +7.7, +8.8, 95% interval +6.8 to +9.5, jobs +2.7 to +10.4, above zero in 12 of 12
+long seqs24, gain over the default in %: +4.4, sets +3.8, +3.4, +6.1, 95% interval +0.7 to +8.1, jobs +0.3 to +10.2, above zero in 12 of 12
+long seqs32, gain over the default in %: +7.7, sets +8.6, +7.2, +7.1, 95% interval +5.6 to +9.7, jobs +5.7 to +11.3, above zero in 12 of 12
+equal wm0.05, gain over the default in %: +7.7, sets +7.7 (one set: no interval), jobs +6.4 to +8.6, above zero in 4 of 4
+equal seqs24, gain over the default in %: +13.4, sets +13.4 (one set: no interval), jobs +12.3 to +15.7, above zero in 4 of 4
+equal seqs32, gain over the default in %: +9.2, sets +9.2 (one set: no interval), jobs +8.7 to +10.5, above zero in 4 of 4
+chat: 5% ahead of seqs24, points: -0.6, sets +1.0, -2.7, -0.1, 95% interval -5.4 to +4.2, jobs -4.3 to +1.5, above zero in 6 of 12
+chat: 5% ahead of seqs32, points: +2.1, sets +0.8, +2.6, +2.9, 95% interval -0.7 to +4.9, jobs -0.6 to +4.4, above zero in 10 of 12
+long: 5% ahead of seqs24, points: +3.7, sets +4.1, +4.4, +2.7, 95% interval +1.4 to +6.0, jobs -0.1 to +5.3, above zero in 11 of 12
+long: 5% ahead of seqs32, points: +0.5, sets -0.7, +0.5, +1.7, 95% interval -2.4 to +3.4, jobs -3.8 to +2.8, above zero in 8 of 12
+equal: 5% ahead of seqs24, points: -5.6, sets -5.6 (one set: no interval), jobs -7.2 to -4.3, above zero in 0 of 4
+equal: 5% ahead of seqs32, points: -1.5, sets -1.5 (one set: no interval), jobs -2.6 to -0.3, above zero in 0 of 4
+N1 HELD | N2 FAILED | N3 HELD | N4 HELD | N5 HELD
