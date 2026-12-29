@@ -35,7 +35,8 @@ const (
 var (
 	workers, allowance, longWindow = 64, 4, 600
 	smoothing, overLoad            = 0.2, 1.5
-	keepTimes                      = true // response times, for the percentiles
+	keepTimes                      = true     // response times, for the percentiles
+	baseLoad, slower               = 0.7, 1.0 // -shift: service times are longer by this factor in place of the overload
 )
 
 // The overload lasts from start to stop. Phases, in seconds; the first one is the healthy period before it.
@@ -66,7 +67,13 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 	r := rand.New(rand.NewPCG(seed, 4))
 	g, _ := limit.NewGradient2LimitWithRTTTolerance("g", 20, limCap, 20, func(int) int { return allowance }, smoothing, longWindow, tol,
 		limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
-	draw := func() float64 { return mean * math.Exp(sigma*r.NormFloat64()-sigma*sigma/2) }
+	draw := func(t float64) float64 {
+		m := mean
+		if over(t) {
+			m *= slower
+		}
+		return m * math.Exp(sigma*r.NormFloat64()-sigma*sigma/2)
+	}
 	ph := make([]phase, len(names))
 	h := &evh{}
 	var queue []float64
@@ -97,7 +104,7 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 				queue, head = append([]float64(nil), queue[head:]...), 0
 			}
 			busy++
-			heap.Push(h, ev{t + draw(), s})
+			heap.Push(h, ev{t + draw(t), s})
 		}
 	}
 	complete := func(e ev) {
@@ -123,8 +130,8 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 		fill(e.t)
 	}
 	for t < secs {
-		load := 0.7
-		if over(t) && !halve {
+		load := baseLoad
+		if over(t) && !halve && slower == 1 {
 			load = overLoad
 		}
 		t += r.ExpFloat64() / (load * float64(workers) / mean)
@@ -172,7 +179,12 @@ func main() {
 	drift := flag.Float64("drift", 0, "hours: print only one limiter, by default fed the mean at tolerance 1 with a cap of 1000, in ten-minute slices of an overload this long")
 	rate := flag.Bool("rate", false, "how fast the limit climbs, against the formula in DRIFT-PREDICTIONS.md")
 	level := flag.Bool("level", false, "where the limit settles when response times vary, against DRIFT-NOISE-PREDICTIONS.md")
+	shift := flag.Bool("shift", false, "requests become 1.4 times longer for an hour without any overload, see SHIFT-PREDICTIONS.md")
 	flag.Parse()
+	if *shift {
+		shifts()
+		return
+	}
 	if *level {
 		levels()
 		return
@@ -202,7 +214,10 @@ func main() {
 				var wg sync.WaitGroup
 				for s := range res {
 					wg.Add(1)
-					go func() { defer wg.Done(); res[s] = sim(sigma, map[string]int{"min": 1, "mean": 2}[*fed], *most, *tol, halve, uint64(s)) }()
+					go func() {
+						defer wg.Done()
+						res[s] = sim(sigma, map[string]int{"min": 1, "mean": 2}[*fed], *most, *tol, halve, uint64(s))
+					}()
 				}
 				wg.Wait()
 				for i, n := range names {
@@ -351,5 +366,34 @@ func levels() {
 			sum += (x[6].lim + x[7].lim) / 2 / seeds
 		}
 		fmt.Printf("   last 12 h %.0f, off by %+.0f%%\n", sum, 100*(sum/want-1))
+	}
+}
+
+// shifts: load 50%, then service times 1.4 times as long for an hour (load 70%), then as before.
+func shifts() {
+	baseLoad, slower = 0.5, 1.4
+	edges = []float64{600, start, start + 600, start + 1200, stop, stop + 600, secs}
+	names = []string{"before", "0-10 min", "10-20 min", "20-60 min", "back 0-10", "back 10-30"}
+	for _, sigma := range []float64{0.25, 0.5, 1} {
+		for _, tol := range []float64{1, 1.5, 2} {
+			for mode, fed := range map[int]string{1: "min", 2: "mean"} {
+				var res [seeds][]cell
+				var wg sync.WaitGroup
+				for s := range res {
+					wg.Add(1)
+					go func() { defer wg.Done(); res[s] = sim(sigma, mode, 200, tol, false, uint64(s)) }()
+				}
+				wg.Wait()
+				fmt.Printf("sigma %.2f tolerance %.1f fed %-4s rejected%% (limit):", sigma, tol, fed)
+				for i, n := range names {
+					rej, lim := 0.0, 0.0
+					for _, x := range res {
+						rej, lim = rej+x[i].rej/seeds, lim+x[i].lim/seeds
+					}
+					fmt.Printf("  %s %.1f (%.0f)", n, rej, lim)
+				}
+				fmt.Println()
+			}
+		}
 	}
 }
