@@ -67,6 +67,7 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 	r := rand.New(rand.NewPCG(seed, 4))
 	g, _ := limit.NewGradient2LimitWithRTTTolerance("g", 20, limCap, 20, func(int) int { return allowance }, smoothing, longWindow, tol,
 		limit.NoopLimitLogger{}, core.EmptyMetricRegistryInstance)
+	over := func(t float64) bool { return t >= start && t < stop }
 	draw := func(t float64) float64 {
 		m := mean
 		if over(t) {
@@ -81,7 +82,6 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 	busy, inflight, maxIn := 0, 0, 0
 	lo, sum, cnt := math.Inf(1), 0.0, 0
 	next, t, last := 1.0, 0.0, 0.0
-	over := func(t float64) bool { return t >= start && t < stop }
 	cur := func(t float64) int {
 		if halve && over(t) {
 			return workers / 2
