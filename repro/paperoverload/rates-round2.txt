@@ -1,0 +1,14 @@
+defaults            formula   47.3   simulated   46.6 (46.4-46.8)   places an hour, off by -1%
+allowance 8         formula   94.6   simulated   93.7 (93.3-94.1)   places an hour, off by -1%
+long window 1200    formula   23.8   simulated   23.4 (23.2-23.6)   places an hour, off by -2%
+long window 300     formula   93.2   simulated   91.2 (90.7-91.8)   places an hour, off by -2%
+smoothing 0.1       formula   46.5   simulated   45.8 (45.6-46.0)   places an hour, off by -1%
+128 workers         formula   47.3   simulated   46.9 (46.8-47.1)   places an hour, off by -1%
+load 200%           formula   47.3   simulated   46.9 (46.8-47.0)   places an hour, off by -1%
+tolerance 1.2       formula   37.3   simulated   38.0 (38.0-38.0)   minutes from 100 to 500, off by +2%
+tolerance 1.5       formula   15.8   simulated   16.0 (16.0-16.0)   minutes from 100 to 500, off by +1%
+tol 1.1             formula   68.6   simulated   70.0 (70.0-70.0)   minutes from 100 to 500, off by +2%
+tol 2.0             formula    8.1   simulated    8.9 (8.0-9.0)   minutes from 100 to 500, off by +9%
+tol 1.5, long 1200  formula   31.3   simulated   31.0 (31.0-31.0)   minutes from 100 to 500, off by -1%
+tol 1.5, long 300   formula    8.1   simulated   10.0 (10.0-10.0)   minutes from 100 to 500, off by +24%
+tol 1.5, allow 8    formula   15.3   simulated   15.0 (15.0-15.0)   minutes from 100 to 500, off by -2%

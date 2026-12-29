@@ -23,3 +23,30 @@ One update a second here. "Holds" means the mean of ten seeds is within 10% of t
 | D8 | tolerance 1.5: minutes from 100 to 500 | 23.4 | 60% |
 
 Run: `go run ./repro/paperoverload -rate`. Lognormal service times, sigma 0.25, mean 80 ms, three hours of overload. A simulation.
+
+## Outcome of the first round
+D1 to D7 held, D8 failed ([rates-round1.txt](rates-round1.txt)). At tolerance 1 all seven runs, the known one included, were within 2% of the formula. At tolerance 1.2 the time was 15% shorter than calculated, just inside the line; at 1.5 it was 32% shorter. Cause: the argument took the lag of the long average as that of a steady climb, and at a tolerance above 1 the climb is exponential.
+
+## The corrected formula
+Without that shortcut the two equations are linear while the server is full and the gradient is below 1. With L the long average expressed as a limit:
+
+l' = s (q + k L - l),   L' = (l - L) / T
+
+- k = 1: the same v = s q / (1 + s T) as before.
+- k > 1: l + q/(k - 1) grows as exp(r t), with r = [ sqrt((s + 1/T)^2 + 4 s (k - 1) / T) - (s + 1/T) ] / 2. For a long window this is close to (k - 1) / T: at the defaults and tolerance 1.5 the limit doubles about every seven minutes.
+
+## Second round: not a clean test
+The program with this formula was pushed at 12:03 (commit 9809c17) and then run, but this page was not updated before the run as intended. Time from a limit of 100 to 500 ([rates-round2.txt](rates-round2.txt)): four of five new settings were within 10% of the formula. The fifth, a long window of 300, took 10 minutes against 8.1 (+24%). Times were read in whole minutes and included the start of the overload, when the limit is not yet on this curve.
+
+## Third round
+Written December 29, 2026, 12:04, before the runs. Measured from a limit of 300 to 900, interpolated between minutes, so that neither the start nor the rounding plays a part. F1 to F4 repeat settings of the second round; F5 to F7 are new. "Holds" means within 10%.
+
+| | Setting | Formula, minutes from 300 to 900 | Confidence |
+|---|---|---|---|
+| F1 | tolerance 1.1 | 51.7 | 88% |
+| F2 | tolerance 2.0 | 5.6 | 72% |
+| F3 | tolerance 1.5, long window 1200 | 21.9 | 88% |
+| F4 | tolerance 1.5, long window 300 | 5.7 | 72% |
+| F5 | tolerance 1.3 | 18.2 | 88% |
+| F6 | tolerance 1.5, smoothing 0.1 | 11.3 | 80% |
+| F7 | tolerance 1.5, 128 workers | 11.1 | 85% |

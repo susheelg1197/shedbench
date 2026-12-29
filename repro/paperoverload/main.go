@@ -231,7 +231,7 @@ func main() {
 }
 
 // rates measures the climb of the mean-fed limit over hours 1 to 3 of an overload at tolerance 1, and the time from a
-// limit of 100 to 500 above it, at sigma 0.25 and cap 5000. T is the lag of the long average, in windows of one second.
+// limit of 300 to 900 above it, at sigma 0.25 and cap 5000. T is the lag of the long average, in windows of one second.
 func rates() {
 	type set struct {
 		name                     string
@@ -243,7 +243,7 @@ func rates() {
 		{"long window 300", 64, 4, 300, 0.2, 1.5, 1}, {"smoothing 0.1", 64, 4, 600, 0.1, 1.5, 1}, {"128 workers", 128, 4, 600, 0.2, 1.5, 1},
 		{"load 200%", 64, 4, 600, 0.2, 2, 1}, {"tolerance 1.2", 64, 4, 600, 0.2, 1.5, 1.2}, {"tolerance 1.5", 64, 4, 600, 0.2, 1.5, 1.5},
 		{"tol 1.1", 64, 4, 600, 0.2, 1.5, 1.1}, {"tol 2.0", 64, 4, 600, 0.2, 1.5, 2}, {"tol 1.5, long 1200", 64, 4, 1200, 0.2, 1.5, 1.5},
-		{"tol 1.5, long 300", 64, 4, 300, 0.2, 1.5, 1.5}, {"tol 1.5, allow 8", 64, 8, 600, 0.2, 1.5, 1.5},
+		{"tol 1.5, long 300", 64, 4, 300, 0.2, 1.5, 1.5}, {"tol 1.3", 64, 4, 600, 0.2, 1.5, 1.3}, {"tol 1.5, smooth 0.1", 64, 4, 600, 0.1, 1.5, 1.5}, {"tol 1.5, 128 workers", 128, 4, 600, 0.2, 1.5, 1.5},
 	} {
 		workers, allowance, longWindow, smoothing, overLoad = c.workers, c.allowance, c.long, c.smooth, c.load
 		start, stop, secs = 1800, 1800+3*3600, 1800+3*3600+60
@@ -265,17 +265,16 @@ func rates() {
 			var v float64
 			if c.tol == 1 { // places per hour, from the minute after hour 1 to the last minute of hour 3
 				v = (x[180].lim - x[61].lim) / 119 * 60
-			} else { // minutes from 100 to 500
-				a, b := -1, -1
-				for i := 1; i <= 180; i++ {
-					if a < 0 && x[i].lim >= 100 {
-						a = i
+			} else { // minutes from 300 to 900, interpolated between the averages of whole minutes
+				reach := func(l float64) float64 {
+					for i := 2; i <= 180; i++ {
+						if x[i].lim >= l {
+							return float64(i) - (x[i].lim-l)/(x[i].lim-x[i-1].lim)
+						}
 					}
-					if b < 0 && x[i].lim >= 500 {
-						b = i
-					}
+					return math.NaN()
 				}
-				v = float64(b - a)
+				v = reach(900) - reach(300)
 			}
 			lo, hi, sum = math.Min(lo, v), math.Max(hi, v), sum+v
 		}
@@ -284,8 +283,8 @@ func rates() {
 			k := c.tol - 1
 			b := s + 1/T
 			grow := (math.Sqrt(b*b+4*s*k/T) - b) / 2
-			want, unit = math.Log((500+q/k)/(100+q/k))/grow/60, "minutes from 100 to 500"
+			want, unit = math.Log((900+q/k)/(300+q/k))/grow/60, "minutes from 300 to 900"
 		}
-		fmt.Printf("%-19s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
+		fmt.Printf("%-20s formula %6.1f   simulated %6.1f (%.1f-%.1f)   %s, off by %+.0f%%\n", c.name, want, sum/seeds, lo, hi, unit, 100*(sum/seeds/want-1))
 	}
 }
