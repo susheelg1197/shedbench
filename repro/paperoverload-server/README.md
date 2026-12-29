@@ -23,7 +23,7 @@ From 10 to 20 minutes into the overload, both seeds, simulated value in brackets
 
 The drift at tolerance 1.5 was reported before: Netflix/concurrency-limits [#244](https://github.com/Netflix/concurrency-limits/issues/244) and [#137](https://github.com/Netflix/concurrency-limits/issues/137).
 
-How fast the limit climbs was then calculated for eight settings and measured with new runs: all within 5% ([predictions and outcome](DRIFT-PREDICTIONS.md)).
+How fast the limit climbs was then calculated for eight settings and measured with new runs: all within 5% ([predictions and outcome](DRIFT-PREDICTIONS.md), [figure](climb.pdf) by drift_plot.py).
 
 Limits: one laptop, loopback, sleeping workers whose speed does not depend on load, a step in arrivals, two seeds.
 
