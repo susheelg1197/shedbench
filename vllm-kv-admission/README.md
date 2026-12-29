@@ -121,4 +121,6 @@ One deterministic run, added after the grid to be fair to the PR. Full table in 
 - Not every load gains. An independent test on two RTX 4090s with long prompts and 1 to 15 preemptions per run ([llm-d router #5760](https://github.com/llm-d/llm-d-router/issues/5760)) measured -5.3 to +1.1% output tok/s with a watermark of 0.1. 0.02 was not tried there. We replayed that load without a GPU, with modelled time ([results](gpu/long-prompts/RESULTS.md)): 0.1 lost 3.6% and 0.02 showed no measurable change. All outside tests we found, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
 
 
+The CPU rounds are 2,186 runs, 1,045 of them different: the default and the watermark ignore `max_tokens`, and some rounds repeat cells ([count_runs.py](count_runs.py)).
+
 Run: `bash run.sh` (needs git and uv, about 1 GB of disk and 7 minutes on an M4). Written with an AI assistant, which also ran the tests.
