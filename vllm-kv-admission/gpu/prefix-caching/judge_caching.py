@@ -1,4 +1,4 @@
-"""Judge C1-C5 of PLAN-GPU.md. usage: python judge_caching.py results_caching.jsonl RESULTS_WITH_CACHING_OFF.jsonl"""
+"""Judge C1-C9 of PLAN-GPU.md. usage: python judge_caching.py results_caching.jsonl RESULTS_WITH_CACHING_OFF.jsonl"""
 import json, sys
 load = lambda p: [json.loads(x) for x in open(p) if x.strip()]
 ok = lambda r: r["lengths_ok"] and r["ledger_ok"] and r["preemptions_run"] == r["preemptions_vllm_metric"] and "T4" in r["env"]["gpu"]
@@ -42,3 +42,11 @@ if ("long", "wm0.05") in G:
 if len(G) == 6:
     x = [abs(mean(G[w, "wm0.02"]) - mean(G[w, "wm0.05"])) for w in ("chat", "long")]
     say("C5", "the watermarks are within 2 points on both", max(x) <= 2, f(x))
+# added Dec 29, before the runs
+if ("chat", "wm0.05") in G:
+    say("C6", "chat: the mean gain of 5% is 0 to 6%", 0 <= mean(G["chat", "wm0.05"]) <= 6, f"{mean(G['chat', 'wm0.05']):+.1f}")
+    say("C7", "chat: the mean gain of 2% is 1 to 7%", 1 <= mean(G["chat", "wm0.02"]) <= 7, f"{mean(G['chat', 'wm0.02']):+.1f}")
+    x = [100 * (on["chat", "default", d]["tok_per_s"] / m - 1) for d, m in enumerate((396, 366, 355.5))]     # middle of the three forms
+    say("C9", "chat: the default is within 8% of the modelled speed in every run", max(map(abs, x)) <= 8, f(x))
+if ("long", "wm0.05") in G:
+    say("C8", "long: the mean gain of 5% is 2.5 to 8%", 2.5 <= mean(G["long", "wm0.05"]) <= 8, f"{mean(G['long', 'wm0.05']):+.1f}")
