@@ -8,6 +8,8 @@ if os.environ.get("TEST") == "default":     # DEFAULT-PLAN.md: caching on, the d
     SETTINGS = [("default", True), ("wm0.02", True), ("default-again", True), ("wm0.05", True)]
 if os.environ.get("TEST") == "limits":      # LIMITS-PLAN.md: a request limit against the watermark, caching on
     SETTINGS = [("default", True), ("wm0.05", True), ("seqs26", True), ("seqs32", True)]
+if os.environ.get("TEST") == "limits2":     # LIMITS-PLAN-2.md
+    SETTINGS = [("default", True), ("wm0.05", True), ("seqs24", True), ("seqs32", True)]
 if os.environ.get("TEST") == "limits-equal":
     SETTINGS = [("default", True), ("wm0.05", True), ("seqs25", True), ("seqs23", True)]
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -44,7 +46,7 @@ def one(case, setting, caching, out, order):
     timed = case.startswith("steady-")
     mark = float(setting[2:]) if setting.startswith("wm") else 0.0
     seqs = int(setting[4:]) if setting.startswith("seqs") else 256
-    cases = os.environ.get("CASES") or ("cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
+    cases = os.environ.get("CASES") or ("cases_limits2.json" if os.environ.get("TEST") == "limits2" else "cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
     both = os.environ.get("ASYNC") == "1"       # vLLM's own default; every test before gpu/async/timed had it off
     c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
     blocks = c.get("blocks", 1024)

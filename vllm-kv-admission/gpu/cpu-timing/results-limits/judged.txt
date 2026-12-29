@@ -1,0 +1,18 @@
+jobs per processor: {'Neoverse-N2': 21, 'Neoverse-V3': 7}
+112 runs planned, 112 there. Missing: none. Differ from the replay, or wrong lengths: none
+chat wm0.05, gain over the default in %: +5.0, sets +3.4, +4.7, +6.9, 95% interval +0.6 to +9.4, jobs +2.5 to +11.3, above zero in 12 of 12
+chat seqs26, gain over the default in %: +1.8, sets -0.6, +2.4, +3.6, 95% interval -3.5 to +7.1, jobs -1.0 to +8.3, above zero in 8 of 12
+chat seqs32, gain over the default in %: +2.0, sets +2.0, +2.4, +1.4, 95% interval +0.7 to +3.2, jobs -0.6 to +4.1, above zero in 11 of 12
+long wm0.05, gain over the default in %: +8.3, sets +7.9, +9.2, +7.8, 95% interval +6.4 to +10.2, jobs +7.0 to +10.3, above zero in 12 of 12
+long seqs26, gain over the default in %: +0.6, sets +1.1, +1.1, -0.3, 95% interval -1.4 to +2.6, jobs -1.8 to +3.9, above zero in 6 of 12
+long seqs32, gain over the default in %: +7.7, sets +7.7, +8.5, +6.8, 95% interval +5.5 to +9.8, jobs +3.1 to +11.8, above zero in 12 of 12
+equal wm0.05, gain over the default in %: +7.6, sets +7.6 (one set: no interval), jobs +5.9 to +10.3, above zero in 4 of 4
+equal seqs25, gain over the default in %: +4.6, sets +4.6 (one set: no interval), jobs +3.5 to +5.2, above zero in 4 of 4
+equal seqs23, gain over the default in %: +8.6, sets +8.6 (one set: no interval), jobs +7.7 to +9.4, above zero in 4 of 4
+chat: 5% ahead of seqs26, points: +3.2, sets +4.0, +2.3, +3.3, 95% interval +1.0 to +5.4, jobs +1.9 to +5.1, above zero in 12 of 12
+chat: 5% ahead of seqs32, points: +3.0, sets +1.4, +2.3, +5.5, 95% interval -2.3 to +8.3, jobs +0.6 to +11.9, above zero in 12 of 12
+long: 5% ahead of seqs26, points: +7.7, sets +6.8, +8.1, +8.1, 95% interval +5.8 to +9.6, jobs +5.6 to +10.4, above zero in 12 of 12
+long: 5% ahead of seqs32, points: +0.7, sets +0.2, +0.7, +1.1, 95% interval -0.4 to +1.7, jobs -2.4 to +4.6, above zero in 8 of 12
+equal: 5% ahead of seqs25, points: +3.0, sets +3.0 (one set: no interval), jobs +1.4 to +5.3, above zero in 4 of 4
+equal: 5% ahead of seqs23, points: -1.0, sets -1.0 (one set: no interval), jobs -2.2 to +1.4, above zero in 1 of 4
+L1 HELD | L2 HELD | L3 FAILED | L4 HELD | L5 FAILED | L6 HELD

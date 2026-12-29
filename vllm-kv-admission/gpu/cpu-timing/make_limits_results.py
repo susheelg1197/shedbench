@@ -41,4 +41,12 @@ for w in J.SETS:
     for s in J.S[w]:
         g = [100 * (C[c, n, s]["ttft_mean"] / C[c, n, "default"]["ttft_mean"] - 1) for c, n in {k[:2] for k in C} if c in J.SETS[w] and (c, n, s) in C and (c, n, "default") in C]
         if g: t += f"| {w} | {s.replace('wm0.05', '5% watermark').replace('seqs', 'limit ')} | {sum(g) / len(g):+.1f}% | {min(g):+.1f} to {max(g):+.1f} |\n"
+t += """
+## Why L3 and L5 failed (looked at afterwards)
+The limits 25 and 26 were chosen by a time model with one fixed cost per step. On this processor a step takes 7 to 13 ms longer each time the number of running requests passes a multiple of 8: about 86 ms with 24 running, 96 ms with 25, in the equal burst on Neoverse-N2. So 25 and 26 sit just behind a jump, and 23 just before one. That is why 23 beat 25 although it needs 1,000 steps more.
+
+A clock with these jumps, fitted on the recorded steps ([stairs.py](stairs.py)), gives back all nine measured gains within 1.5 points. It names 24 as the best limit for chat and for the equal burst, and 32 for long answers. The number 24 was not timed here; [LIMITS-PLAN-2.md](LIMITS-PLAN-2.md) does that.
+
+**What stands.** On this machine no limit that was timed was clearly ahead of an untuned 5% watermark; 23 on the equal burst came closest, 1.0 point ahead in one set of requests. A limit can look good or bad by one or two requests, for a reason that has nothing to do with the cache. **What does not:** L1 and L2 held, but chat's limit was handicapped by the jump, so the size of L1 is too large.
+"""
 open("RESULTS-LIMITS.md", "w").write(t); print(t)

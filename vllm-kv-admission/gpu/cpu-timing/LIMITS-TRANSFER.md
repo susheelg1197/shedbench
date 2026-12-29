@@ -15,6 +15,15 @@ Replay of vLLM's scheduler, Dec 29, 2026: prefix caching on, blocks of 32 tokens
 
 Four predictions were written down before the replay, but not published first: moved limits 0.5 to 3 points behind on average (75%), at least one case 4 or more behind (70%), chat's limits 3 or more behind on long answers (80%; it was 4.3), 5% never more than 0.5% slower than the default (85%). All four held.
 
-**Where a limit wins.** On 120 equal requests with 1,000 answer tokens each, the same model puts the best limit (25) ahead of 5%, +10.2 against +7.4%: when all requests are alike, the right number does not move. Timed runs of this and of the tuned limits: [LIMITS-PLAN.md](LIMITS-PLAN.md).
+**Corrected 2026-12-29 03:04, after the timed runs ([RESULTS-LIMITS.md](RESULTS-LIMITS.md)).** The time model above has one fixed cost per step. The real machine has jumps at multiples of 8 running requests. With a clock that has them ([stairs.py](stairs.py), [runs](stairs.json)):
+
+| Gain over the default, mean of sets | Chat | Long answers |
+|---|---|---|
+| 5% watermark | +2.7% | +7.7% |
+| Best limit, tuned on the same set | +2.3% | +5.9% |
+| Limit from another set of the same workload, points against 5% | -1.9 (-4.7 to +1.0) | -2.7 (-5.5 to -0.1) |
+| Limit from the other workload, points against 5% | -2.0 (-4.5 to +0.5) | -5.3 (-9.0 to -0.1) |
+
+The conclusion stays: a limit from another set of the same workload is ahead of 5% in 18 of 264 cases. **One claim falls:** this page said that on 120 equal requests with long answers the best limit (25) is ahead of 5%, +10.2 against +7.4%. Timed, 25 gained 4.6% and 5% gained 7.6%. A limit of 23 gained 8.6%.
 
 **Not covered.** Steady arrivals, a GPU's cost per step, sets larger than 128 requests.
