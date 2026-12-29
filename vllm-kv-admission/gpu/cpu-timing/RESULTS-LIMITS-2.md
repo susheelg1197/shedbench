@@ -80,7 +80,8 @@ Change against the default in the same job; below zero means sooner. Only the me
 
 ## Reading
 - **A request limit tuned to the traffic does about as well as an untuned 5% watermark:** 24 on chat (+5.0% against +4.4%) and 32 on long answers (+7.7% against +8.1%).
+- **It is fragile:** in the first test, an hour earlier, 26 gained 1.8% on chat (24 here: 5.0%). On equal long answers 23, 24 and 25 gained 8.6, 13.4 and 4.6%; 23 is the number that really fits in full.
 - **On other traffic it cost about half of the gain, less than we predicted (N2).** Chat's limit gained 4.4% on long answers, where 5% gained 8.1%, and there it delayed the mean first token by 18%, while 5% brought it 6% sooner. The other way, 32 on chat gained 2.3% against 4.4%.
-- **When all answers have the same length, the limit won clearly:** 24, about as many as fit in full, gained 13.4% against 7.7%. It then runs requests in groups, and the mean first token came 45% later. One set of requests only.
+- **When all answers have the same length, the limit won clearly:** 24, one more than fit in full, gained 13.4% against 7.7%. It then runs requests in groups, and the mean first token came 45% later. One set of requests only.
 - **Our clock with jumps underrates 24.** It said +2.9, +0.7 and +8.7% for the three workloads; timed were +5.0, +4.4 and +13.4%. For 5% and 32 it was within 1.1 points. The replay in [LIMITS-TRANSFER.md](LIMITS-TRANSFER.md) uses that clock, so its "ahead in 18 of 264 cases" is too hard on limits near 24.
 - The limits were tuned on the requests they were tested on; the watermark was not tuned. The first test ([RESULTS-LIMITS.md](RESULTS-LIMITS.md)) used 25 and 26, which sit just behind a jump in this processor's step time, and made limits look worse than they are.

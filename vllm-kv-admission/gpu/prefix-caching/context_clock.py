@@ -65,8 +65,8 @@ if __name__ == "__main__":
             if form == FORMS[0]: print(f"\n{w}: {len(M)} recorded steps with prompt work, {len(hit)} of them on top of cached context")
             for c, S in ((False, range(3)), (True, range(3)), (True, range(100, 112))):
                 b = {d: sec(T[c, w, "default", d]) for d in S}; o = []
-                for s in ("wm0.02", "wm0.05"):
-                    g = [100 * (b[d] / sec(T[c, w, s, d]) - 1) for d in S]; out[f"{w}|{form}|{'on' if c else 'off'}|{len(g)}|{s}"] = g; o.append(f"{s[2:]}: {st.mean(g):+.1f} ({min(g):+.1f} to {max(g):+.1f})")
+                for s in ("wm0.02", "wm0.05") + (("full",) if len(b) == 3 else ()):          # full: reservation with the exact limit
+                    g = [100 * (b[d] / sec(T[c, w, s, d]) - 1) for d in S]; out[f"{w}|{form}|{'on' if c else 'off'}|{len(g)}|{s}"] = g; o.append(f"{s}: {st.mean(g):+.1f} ({min(g):+.1f} to {max(g):+.1f})")
                 print(f"  {form:16} caching {'on ' if c else 'off'} {len(b):2} sets", "  ".join(o))
         for n, p, t in [x for x in hit if sum(v for v, _ in x[1]) < 400]: print("  small step on cached context:", n, "running, (new, cached)", p, f"recorded {1e3 * t:.0f} ms, by bends {1e3 * sec([(n, p)]):.0f} ms")
     json.dump(out, open("gpu/prefix-caching/context_clock.json", "w"), indent=0)
