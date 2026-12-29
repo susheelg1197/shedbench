@@ -27,4 +27,13 @@ All five held ([shift.txt](shift.txt)). The first published version of the progr
 | 1.0 | mean | 26.3% | 0.0% | 0.0% |
 | 1.0 | minimum | 56.6% | 24.8% | 1.1% |
 
-So the reason given in the pull request is right, and feeding the mean does not remove it: at tolerance 1 a change in the work itself looks like queueing until the baseline has learned it. After ten minutes the mean-fed limiter rejects nothing. The tolerance has to be larger than the shifts to be expected, and then the cap has to bound the queue in a real overload. A sudden shift is the hard case; one that builds up over hours is learned on the way.
+So the reason given in the pull request is right, and feeding the mean does not remove it: at tolerance 1 a change in the work itself looks like queueing until the baseline has learned it. After ten minutes the mean-fed limiter rejects nothing. The tolerance has to be larger than the shifts to be expected, and then the cap has to bound the queue in a real overload. A sudden shift is the hard case. (This page also said that a slow one is learned on the way. That had not been tested; the next section does.)
+
+## A shift that builds up: predictions
+Written December 29, 2026, 12:32, before any run. The service time rises in a straight line to 1.4 times over D seconds and stays there until the hour is over. The baseline then trails by about 0.4 T / D of the old service time, with T = 300 s, so the limit goes to about q D m / (0.4 T), m being the service time in multiples of the old one. Requests are rejected once that is below the 55 to 60 places that peaks need, which is the case for D under about 23 minutes. Fed the mean, tolerance 1, sigma 0.5:
+
+- U1 (85%): D = 60 minutes: under 0.5% rejected in every period.
+- U2 (65%): D = 30 minutes: under 2% rejected in every period.
+- U3 (80%): D = 10 minutes: more than 5% rejected in the first ten or the second ten minutes.
+
+Run: `go run ./repro/paperoverload -shift -ramp 3600` (1800, 600).

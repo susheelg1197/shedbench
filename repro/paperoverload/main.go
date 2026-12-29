@@ -36,6 +36,7 @@ var (
 	workers, allowance, longWindow = 64, 4, 600
 	smoothing, overLoad            = 0.2, 1.5
 	keepTimes                      = true     // response times, for the percentiles
+	ramp                           = 0.0      // seconds over which -shift builds up
 	baseLoad, slower               = 0.7, 1.0 // -shift: service times are longer by this factor in place of the overload
 )
 
@@ -71,7 +72,7 @@ func sim(sigma float64, mode, limCap int, tol float64, halve bool, seed uint64) 
 	draw := func(t float64) float64 {
 		m := mean
 		if over(t) {
-			m *= slower
+			m *= 1 + (slower-1)*math.Min(1, (t-start+1e-9)/math.Max(ramp, 1e-9))
 		}
 		return m * math.Exp(sigma*r.NormFloat64()-sigma*sigma/2)
 	}
@@ -180,6 +181,7 @@ func main() {
 	rate := flag.Bool("rate", false, "how fast the limit climbs, against the formula in DRIFT-PREDICTIONS.md")
 	level := flag.Bool("level", false, "where the limit settles when response times vary, against DRIFT-NOISE-PREDICTIONS.md")
 	shift := flag.Bool("shift", false, "requests become 1.4 times longer for an hour without any overload, see SHIFT-PREDICTIONS.md")
+	flag.Float64Var(&ramp, "ramp", 0, "with -shift: seconds over which the requests become longer")
 	flag.Parse()
 	if *shift {
 		shifts()
