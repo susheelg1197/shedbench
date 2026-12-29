@@ -1,8 +1,8 @@
 # The same requests with prefix caching on
 
-**Replaced on Dec 29, 2026 by [STAIRS.md](STAIRS.md)**, which reads the time of each step off the GPU's own records. With caching on it gives 2 to 4% on long answers and 0 to 2% on chat, less than this page.
+**Replaced on Dec 29, 2026 by [STAIRS.md](STAIRS.md)**, which reads the time of each step off the GPU's own records. **Timed on the GPU since:** in bursts with caching on a 5% watermark gained 2.5% on long answers and 1.2% on chat ([results](bursts/RESULTS.md)); steady traffic is being timed.
 
-All our GPU runs had prefix caching off. vLLM turns it on by default, so this replays the same requests both ways through vLLM's real scheduler (9766401f19) on a CPU. **Seconds are modelled**, with constants fitted to the GPU runs with caching off. They leave out the cost of looking up blocks. No GPU run with caching on has been made yet.
+The GPU runs up to Dec 28 had prefix caching off. vLLM turns it on by default, so this replays the same requests both ways through vLLM's real scheduler (9766401f19) on a CPU. **Seconds are modelled**, with constants fitted to the GPU runs with caching off. They leave out the cost of looking up blocks.
 
 **Result.** Stops hardly change, but a stopped request finds part of its blocks again, so there is less to save.
 

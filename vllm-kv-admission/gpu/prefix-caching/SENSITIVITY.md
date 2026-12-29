@@ -18,4 +18,4 @@ One pair of costs fitted to both workloads together gives larger gains in the bu
 
 At 1.0 times capacity with caching on and the unmatched model the gain is +0.3% on chat and 0.0% on long answers.
 
-**Reading:** with caching on, a gain of about 1 to 5% is plausible where requests queue. It is not a measurement. PLAN-GPU.md describes the timed test.
+**Reading:** with caching on, a gain of about 1 to 5% is plausible where requests queue. It is not a measurement. Timed since, Dec 29: 2.5% on long answers and 1.2% on chat in bursts ([results](bursts/RESULTS.md)).
