@@ -5,19 +5,19 @@
 
 LOAD.csv has a header and one line per request: arrival_s,prompt_tokens,output_tokens
 --cache-tokens is the "GPU KV cache size" in tokens that vLLM logs when it starts.
-Stops and repeated work come from vLLM's real scheduler. Times are MODELLED:
+Stops and repeated work come from vLLM's real scheduler. Times are MODELLED. The built-in clock is a table of recorded
+step times of a 1.5B model on a Tesla T4 (t4_steps.json). For your own server give --clock BASE,ROW,PROMPT:
 step = BASE + ROW x (requests that got a token) + PROMPT x (prompt tokens computed), in ms.
-Give your own with --clock BASE,ROW,PROMPT; the built-in one was fitted to a 1.5B model on a Tesla T4.
-Checked: stops and steps equal 24 of 24 earlier runs of ours. The modelled gain of 5% in timed GPU bursts was
-6.1% on chat (measured 6.4%) and 7.3% on long answers (measured 5.5%), so read it as rough.
-Near a server's capacity that clock ran up to 10% too fast against our GPU runs, so real waits were longer (gpu/around-capacity).
+Checked: stops and steps equal 24 of 24 earlier runs of ours. The modelled gain of 5% in the timed GPU bursts
+(caching off) is 6.5% on chat (measured 6.4%) and 6.8% on long answers (measured 5.5%), so read it as rough.
+A straight-line clock can be wrong by several points: real step times have jumps, and short recomputes are cheap.
 Limits: every prompt is treated as different, no draft tokens, full attention, synchronous scheduling,
 and clients that do not wait for one answer before sending the next request."""
 import argparse, csv, json, os, sys
 from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-T4 = (15.38, 1.205, 0.287)
+T4 = json.load(open(os.path.join(HERE, "t4_steps.json")))
 MARKS = (0, 0.02, 0.05, 0.1)
 
 
@@ -27,7 +27,7 @@ def options():
     p.add_argument("--no-prefix-caching", action="store_true", help="if your server runs with caching off")
     p.add_argument("--max-num-seqs", type=int, default=256)
     p.add_argument("--max-num-batched-tokens", type=int, default=8192)
-    p.add_argument("--clock", default=",".join(map(str, T4)), help="BASE,ROW,PROMPT in ms")
+    p.add_argument("--clock", help="BASE,ROW,PROMPT in ms; without it: recorded T4 steps")
     p.add_argument("--vllm", default=os.path.join(HERE, "work", "src"), help=argparse.SUPPRESS)
     p.add_argument("--json", help="also write the numbers to this file")
     return p.parse_args()
@@ -48,6 +48,18 @@ def read(path):
     return [(t - t0, p, o) for t, p, o in rows]
 
 
+def cost(clock, one, rest):
+    """Seconds of a step. clock: (base, row, prompt), or ("t4", times the fixed part, times the prompt part)."""
+    if clock[0] != "t4": return (clock[0] + clock[1] * one + clock[2] * rest) / 1000
+    F, G = T4["running"], T4["prompt"]; top = len(F) - 1
+    ms = (F[one] if one <= top else F[top] + (F[top] - F[top - 50]) / 50 * (one - top)) + (clock[1] - 1) * F[1]
+    if rest:
+        for (x0, y0), (x1, y1) in zip(G, G[1:]):
+            if rest <= x1: break
+        ms += clock[2] * (y0 + (y1 - y0) * (rest - x0) / (x1 - x0))
+    return ms / 1000
+
+
 def quiet():
     os.dup2(os.open(os.devnull, os.O_WRONLY), 2)      # vLLM's start-up warnings; errors still reach the main program
 
@@ -62,7 +74,6 @@ def replay(job):
     s = A.build(f"wm{mark}" if mark else "default", blocks, max(longest, A.MAX_LEN), not o["no_prefix_caching"])
     s.max_num_scheduled_tokens = o["max_num_batched_tokens"]; s.max_num_running_reqs = o["max_num_seqs"]
     A.init_none_hash(A.sha256); hasher = A.get_request_block_hasher(A.BLOCK, A.sha256)
-    base, row, prompt = (x / 1000 for x in clock)
     now = 0.0; i = 0; live, first, last, gap, stops, work, queued, steps = {}, {}, {}, {}, 0, 0, 0, 0
     while i < len(reqs) or live:
         if not live: now = max(now, reqs[i][0])
@@ -78,7 +89,7 @@ def replay(job):
             r = live[rid]
             toks.append([] if r.is_prefill_chunk else [A.EOS_TOKEN_ID if r.num_output_tokens + 1 == reqs[int(rid)][2] else 7 + (int(rid) * 31 + r.num_output_tokens * 7919) % 40000])
         made = sum(map(len, toks)); total = sum(n.values()); work += total; steps += 1; queued += bool(len(s.waiting))
-        now += base + row * made + prompt * (total - made)
+        one = made if clock[0] != "t4" else sum(x == 1 for x in n.values()); now += cost(clock, one, total - one)
         s.update_from_output(out, A.ModelRunnerOutput(req_ids=ids, sampled_token_ids=toks, logprobs=None, prompt_logprobs_dict={}, pooler_output=[]))
         for rid, t in zip(ids, toks):
             if t:
@@ -93,10 +104,12 @@ def replay(job):
 def main():
     o = vars(options()); reqs = read(o["load"])
     if not os.path.isdir(o["vllm"]): sys.exit("run `SETUP_ONLY=1 bash run.sh` first")
-    try: mine = tuple(float(x) for x in o["clock"].split(",")); assert len(mine) == 3 and min(mine) >= 0 and sum(mine) > 0
-    except (ValueError, AssertionError): sys.exit("--clock needs three numbers, for example 15.38,1.205,0.287")
+    if o["clock"]:
+        try: mine = tuple(float(x) for x in o["clock"].split(",")); assert len(mine) == 3 and min(mine) >= 0 and sum(mine) > 0
+        except (ValueError, AssertionError): sys.exit("--clock needs three numbers, for example 15.38,1.205,0.287")
     if o["cache_tokens"] < max(p + n for _, p, n in reqs) + 32: sys.exit("the longest request alone does not fit in --cache-tokens")
-    clocks = {"your clock" if mine != T4 else "T4 clock": mine, "steps cost 3x": (3 * mine[0], *mine[1:]), "prompt tokens cost 3x": (*mine[:2], 3 * mine[2])}
+    if o["clock"]: clocks = {"your clock": mine, "steps cost 3x": (3 * mine[0], *mine[1:]), "prompt tokens cost 3x": (*mine[:2], 3 * mine[2])}
+    else: clocks = {"recorded T4 steps": ("t4", 1, 1), "steps cost 3x": ("t4", 3, 1), "prompt tokens cost 3x": ("t4", 1, 3)}
     with Pool(min(6, os.cpu_count() or 1), initializer=quiet) as pool:
         R = pool.map(replay, [(m, c, o, reqs) for c in clocks.values() for m in MARKS], chunksize=1)
     G = {(r["clock"], r["watermark"]): r for r in R}; name, c0 = next(iter(clocks.items())); d = G[c0, 0]
