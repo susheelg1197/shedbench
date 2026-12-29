@@ -9,8 +9,8 @@ Stops and repeated work come from vLLM's real scheduler. Times are MODELLED. The
 step times of a 1.5B model on a Tesla T4 (t4_steps.json). For your own server give --clock BASE,ROW,PROMPT:
 step = BASE + ROW x (requests that got a token) + PROMPT x (prompt tokens computed), in ms.
 Checked: stops and steps equal 24 of 24 earlier runs of ours. The modelled gain of 5% in the timed GPU bursts
-(caching off) is 6.5% on chat (measured 6.4%) and 6.8% on long answers (measured 5.5%), so read it as rough.
-With caching on, the clock leaves out the cost of looking at cached tokens again, so gains come out 1 to 2 points too low.
+(caching off) is 6.2% on chat (measured 6.4%) and 4.5% on long answers (measured 5.5%), so read it as rough.
+With caching on the times are not checked against a GPU yet.
 A straight-line clock can be wrong by several points: real step times have jumps, and short recomputes are cheap.
 Limits: every prompt is treated as different, no draft tokens, full attention, synchronous scheduling,
 and clients that do not wait for one answer before sending the next request."""
@@ -49,15 +49,15 @@ def read(path):
     return [(t - t0, p, o) for t, p, o in rows]
 
 
-def cost(clock, one, rest):
-    """Seconds of a step. clock: (base, row, prompt), or ("t4", times the fixed part, times the prompt part)."""
+def cost(clock, one, rest, pieces=()):
+    """Seconds of a step. clock: (base, row, prompt), or ("t4", times the fixed part, times the prompt part).
+    pieces: (new tokens, tokens already in the cache before them) of every request that has more than one new token."""
     if clock[0] != "t4": return (clock[0] + clock[1] * one + clock[2] * rest) / 1000
-    F, G = T4["running"], T4["prompt"]; top = len(F) - 1
+    F, P = T4["running"], T4["prompt_cost"]; top = len(F) - 1
     ms = (F[one] if one <= top else F[top] + (F[top] - F[top - 50]) / 50 * (one - top)) + (clock[1] - 1) * F[1]
-    if rest:
-        for (x0, y0), (x1, y1) in zip(G, G[1:]):
-            if rest <= x1: break
-        ms += clock[2] * (y0 + (y1 - y0) * (rest - x0) / (x1 - x0))
+    if pieces:
+        looks = sum(v * v / 2 + v * c for v, c in pieces) / 1000; big = one + rest > 128
+        ms += clock[2] * max(0, P[0] * rest + P[1] * looks + P[2] * len(pieces) + big * (P[3] + P[4] * one))
     return ms / 1000
 
 
@@ -90,7 +90,7 @@ def replay(job):
             r = live[rid]
             toks.append([] if r.is_prefill_chunk else [A.EOS_TOKEN_ID if r.num_output_tokens + 1 == reqs[int(rid)][2] else 7 + (int(rid) * 31 + r.num_output_tokens * 7919) % 40000])
         made = sum(map(len, toks)); total = sum(n.values()); work += total; steps += 1; queued += bool(len(s.waiting))
-        one = made if clock[0] != "t4" else sum(x == 1 for x in n.values()); now += cost(clock, one, total - one)
+        one = made if clock[0] != "t4" else sum(x == 1 for x in n.values()); now += cost(clock, one, total - one, [(x, live[k].num_computed_tokens - x) for k, x in n.items() if x > 1])
         s.update_from_output(out, A.ModelRunnerOutput(req_ids=ids, sampled_token_ids=toks, logprobs=None, prompt_logprobs_dict={}, pooler_output=[]))
         for rid, t in zip(ids, toks):
             if t:
