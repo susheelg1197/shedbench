@@ -17,3 +17,5 @@ Written December 28, 2026, 20:19 (US Eastern), before these runs.
 | N6 | At 1.0, 5% delays the mean first token more than 2% does, both workloads | 72% |
 
 **Consequences.** If N1, N2, N3 or N4 fails, the cost goes into the proposal to vLLM and into the article, beside the gains. If N3 fails clearly, no default is proposed.
+
+**Changed December 28, 2026, 20:23, before any result was seen.** The first start stopped with an error and wrote no results: four of the 40 chat sets had too few answer tokens for the highest load. Now 36 sets per workload, chat sets of 487 consecutive requests, 864 runs. No prediction or confidence was changed.

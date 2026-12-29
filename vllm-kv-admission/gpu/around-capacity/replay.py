@@ -5,13 +5,13 @@ import csv, json, os, sys
 from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__)); CPU = os.path.join(HERE, "..", "cpu-timing"); sys.path[:0] = [CPU, os.getcwd()]
 if __name__ == "__main__":
-    os.environ["XA"] = json.dumps([sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 40])
+    os.environ["XA"] = json.dumps([sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 36])
 SRC, CSV, OUT, SETS = json.loads(os.environ["XA"]); sys.argv = ["x", "steady", SRC, "-"]
 text = open(os.path.join(CPU, "predict_steady.py")).read().split('if __name__ == "__main__":')[0]
 for a, b in (('"above"', "NOW[0]"), ('json.load(open(os.path.join(HERE, "chat_windows.json")))', "WINDOWS")):
     assert text.count(a) == 1; text = text.replace(a, b)
 R = [(int(r["ContextTokens"]), int(r["GeneratedTokens"])) for r in csv.DictReader(open(CSV))]
-R = [x for x in R if x[1] > 0 and x[0] <= 3000]; SIZE = 400
+R = [x for x in R if x[1] > 0 and x[0] <= 3000]; SIZE = 487
 WINDOWS = {str(k): R[k * SIZE:(k + 1) * SIZE] for k in range(SETS)}; assert all(len(v) == SIZE for v in WINDOWS.values())   # consecutive, no overlap
 exec(text)
 NOW = [None]; LOADS = (.85, 1.0, 1.1, 1.2); W = ("default", "wm0.02", "wm0.05")

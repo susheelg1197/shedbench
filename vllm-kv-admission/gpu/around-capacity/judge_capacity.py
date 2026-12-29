@@ -2,7 +2,7 @@
 import json, math, statistics as st, sys
 G = {(r["load"], r["work"], r["seed"], r["setting"]): r for r in json.load(open(sys.argv[1]))}
 sets = sorted({k[2] for k in G}); n = len(sets); assert len(G) == 4 * 2 * n * 3
-t = {40: 2.023}.get(n, 2.1); R = {}
+t = {36: 2.030}[n]; R = {}
 print("| Load | Workload | Watermark | Sets with stops: default, watermark | Stops per set | Same schedule | Tokens/s | Mean first token, s | Median first token, s | Longest pause, s |\n|---|---|---|---|---|---|---|---|---|---|")
 for l in (.85, 1.0, 1.1, 1.2):
     for w in ("chat", "long"):
