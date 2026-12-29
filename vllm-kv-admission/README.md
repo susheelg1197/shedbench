@@ -5,6 +5,7 @@ vLLM starts a request before it knows how long the answer will be. If memory run
 **Short answer.** Look at `vllm:num_preemptions_total` and `vllm:num_requests_waiting` while the server is busy.
 - **No preemptions, or only a few:** leave the default. A large margin can cost throughput.
 - **Many preemptions and a queue, mixed answer lengths:** try `--watermark 0.02`, then `0.05` if preemptions continue. Time it with your own requests, and check the median first token, which can get worse.
+- **The same, and your traffic hardly changes:** a lower `--max-num-seqs` can do as well. In the one outside test we found that compared them (TorchTitan #5216, one seed) it gained 12% and a 3% watermark 11%. We have only modelled it: a limit tuned on chat fell 13 to 36% behind on short answers, depending on the assumed cost of a step ([request limits](RESULTS-CAP.md)).
 - **Clients send large `max_tokens`:** do not reserve by them.
 
 With prefix caching on, which is vLLM's default, we have timed this only on a CPU server, not yet on a GPU. Other people's measurements, for and against: [OUTSIDE-RESULTS.md](OUTSIDE-RESULTS.md).
