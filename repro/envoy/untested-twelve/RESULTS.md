@@ -18,6 +18,8 @@ So T1 and T2 held, but the number behind them picked the right services for the 
 
 **What this changes in the paper.** The statement that the calculation agrees with Envoy's defaults holds for 17 of the 19 services. It leaves out the loss from baselines that are low by chance.
 
+**What helps.** 500 samples and both limits at 51, read at the 90th percentile: at most 0.12% refused on all twelve ([results](recommended/RESULTS.md)).
+
 One run per cell and machine. Response times are from a public trace, scaled to a mean of 80 ms, 64 workers, 70% load.
 
 ```

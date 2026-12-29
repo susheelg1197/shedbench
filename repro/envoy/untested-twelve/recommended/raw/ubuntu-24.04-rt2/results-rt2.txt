@@ -1,0 +1,12 @@
+T02_med                        load 0.7  503   0.09%  timeouts  0.00%  served/capacity  69.9%  p50     78 p99    159 ms  n 83302  lag 7 ms
+T02_med                        load 0.7  503   0.10%  timeouts  0.00%  served/capacity  69.9%  p50     78 p99    159 ms  n 318870  lag 7 ms
+T02_rec                        load 0.7  503   0.08%  timeouts  0.00%  served/capacity  69.9%  p50     78 p99    159 ms  n 83766  lag 7 ms
+T02_med                        load 1.5  503  35.30%  timeouts  0.00%  served/capacity  97.0%  p50    111 p99    217 ms  n 325017  lag 7 ms
+T02_rec                        load 0.7  503   0.11%  timeouts  0.00%  served/capacity  69.9%  p50     78 p99    159 ms  n 319304  lag 7 ms
+T02_rec                        load 1.5  503  34.83%  timeouts  0.00%  served/capacity  97.8%  p50    118 p99    258 ms  n 323802  lag 7 ms
+T08_med                        load 0.7  503   0.07%  timeouts  0.00%  served/capacity  70.0%  p50     67 p99    351 ms  n 84193  lag 7 ms
+T08_rec                        load 0.7  503   0.10%  timeouts  0.00%  served/capacity  69.9%  p50     67 p99    351 ms  n 84615  lag 7 ms
+T08_med                        load 0.7  503   0.10%  timeouts  0.00%  served/capacity  69.9%  p50     67 p99    351 ms  n 319826  lag 7 ms
+T08_rec                        load 0.7  503   0.08%  timeouts  0.00%  served/capacity  69.9%  p50     67 p99    351 ms  n 319449  lag 7 ms
+T08_med                        load 1.5  503  35.01%  timeouts  0.00%  served/capacity  97.5%  p50     93 p99    381 ms  n 324228  lag 7 ms
+T08_rec                        load 1.5  503  35.85%  timeouts  0.00%  served/capacity  96.2%  p50    113 p99    413 ms  n 324450  lag 7 ms
