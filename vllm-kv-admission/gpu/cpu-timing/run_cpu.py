@@ -6,6 +6,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = [("default", False), ("wm0.05", True), ("wm0.05", False), ("default", True)]
 if os.environ.get("TEST") == "default":     # DEFAULT-PLAN.md: caching on, the default twice to show the noise
     SETTINGS = [("default", True), ("wm0.02", True), ("default-again", True), ("wm0.05", True)]
+if os.environ.get("TEST") == "limits":      # LIMITS-PLAN.md: a request limit against the watermark, caching on
+    SETTINGS = [("default", True), ("wm0.05", True), ("seqs26", True), ("seqs32", True)]
+if os.environ.get("TEST") == "limits-equal":
+    SETTINGS = [("default", True), ("wm0.05", True), ("seqs25", True), ("seqs23", True)]
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 PATCH = [
     ("    gc.collect()\n    assert meter.pool", "    gc.collect()\n    assert (not CACHING) or llm.reset_prefix_cache(), 'the prefix cache was not emptied'\n    assert meter.pool"),
@@ -39,7 +43,8 @@ def one(case, setting, caching, out, order):
     exec(compile(text, "bench.py", "exec"), B)
     timed = case.startswith("steady-")
     mark = float(setting[2:]) if setting.startswith("wm") else 0.0
-    cases = os.environ.get("CASES") or ("cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
+    seqs = int(setting[4:]) if setting.startswith("seqs") else 256
+    cases = os.environ.get("CASES") or ("cases_limits.json" if os.environ.get("TEST", "").startswith("limits") else "cases_default.json" if os.environ.get("TEST") == "default" else "cases.json")
     both = os.environ.get("ASYNC") == "1"       # vLLM's own default; every test before gpu/async/timed had it off
     c = trial() if case == "trial" else dict(expected={}) if timed else json.load(open(os.path.join(HERE, cases)))[case]
     blocks = c.get("blocks", 1024)
@@ -47,13 +52,13 @@ def one(case, setting, caching, out, order):
     from vllm import LLM
     t = time.time()
     llm = LLM(model=MODEL, dtype=os.environ.get("DTYPE", "bfloat16"), max_model_len=4096, block_size=32, num_gpu_blocks_override=blocks,
-              max_num_batched_tokens=8192, max_num_seqs=256, enable_prefix_caching=caching, disable_log_stats=False,
+              max_num_batched_tokens=8192, max_num_seqs=seqs, enable_prefix_caching=caching, disable_log_stats=False,
               async_scheduling=both, seed=0, **({"watermark": mark} if mark else {}))
     sched = llm.llm_engine.engine_core.engine_core.scheduler
     got = dict(watermark=sched.scheduler_config.watermark, blocks=sched.kv_cache_manager.block_pool.num_gpu_blocks, block_size=sched.block_size,
                caching=sched.kv_cache_manager.enable_caching, seqs=sched.scheduler_config.max_num_seqs, batch=sched.scheduler_config.max_num_batched_tokens,
                asynchronous=bool(sched.scheduler_config.async_scheduling))
-    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=256, batch=8192, asynchronous=both)
+    want = dict(watermark=mark, blocks=blocks, block_size=32, caching=caching, seqs=seqs, batch=8192, asynchronous=both)
     assert got == want, (got, want)
     start = time.time() - t
     eos, meter = llm.get_tokenizer().eos_token_id, B["Meter"](sched)
