@@ -1,0 +1,41 @@
+# Is a request limit as good as the watermark, with prefix caching on? 4 runs per job on one machine. Rules: vllm-kv-admission/gpu/cpu-timing/LIMITS-PLAN.md
+name: cpu-limits
+on:
+  push:
+    branches: [cpu-limits-run]
+permissions:
+  contents: read
+jobs:
+  burst:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [chat-0, chat-1, chat-2, long-0, long-1, long-2, equal-0]
+        rep: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install vLLM 0.36.0 for CPU
+        run: |
+          pip install -q uv
+          uv pip install --system -q "https://github.com/vllm-project/vllm/releases/download/v0.36.0/vllm-0.36.0+cpu-cp311-abi3-manylinux_2_39_$(uname -m).whl" --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+          pip freeze > vllm-kv-admission/gpu/cpu-timing/freeze.txt
+      - name: Four timed runs
+        env:
+          VLLM_CPU_KVCACHE_SPACE: "2"
+          TEST: ${{ startsWith(matrix.case, 'equal') && 'limits-equal' || 'limits' }}
+          REP: ${{ matrix.rep }}
+        run: |
+          cd vllm-kv-admission/gpu/cpu-timing
+          python run_cpu.py ${{ matrix.case }} out.jsonl $REP
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.case }}-${{ matrix.rep }}
+          path: |
+            vllm-kv-admission/gpu/cpu-timing/out.jsonl
+            vllm-kv-admission/gpu/cpu-timing/freeze.txt
