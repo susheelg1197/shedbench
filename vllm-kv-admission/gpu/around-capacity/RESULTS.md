@@ -12,6 +12,8 @@
 | N5 | At 1.2, 2% serves more tokens, 95% interval above zero | 62% | held |
 | N6 | At 1.0, 5% delays the mean first token more than 2% does | 72% | held |
 
+Code completion, the traffic with the least to gain, is in [RESULTS-CODE.md](RESULTS-CODE.md): no measurable loss of throughput at 2%.
+
 ## The judge's table
 36 request sets per workload. Changes are the watermark minus the default on the same requests, with 95% intervals.
 
