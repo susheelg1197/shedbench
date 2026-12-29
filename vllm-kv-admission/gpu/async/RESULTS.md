@@ -31,6 +31,8 @@ Bursts of 128 requests, 32,768-token cache, 36 separate request sets per workloa
 
 **How close the replay is.** With asynchronous scheduling off, 24 of 24 published runs came out equal. With it on, the default on the one chat burst that was timed on the T4 gives 14 stops and 13,418 repeated tokens; measured were 14 and 13,419.
 
+**No timed test yet.** vLLM 0.36.0's CPU build turns asynchronous scheduling off whatever the setting (tried on December 28, 2026), so the timed test announced in the predictions needs a GPU. It is planned for the next free one.
+
 **Limits.** Both kinds of scheduling use the same step costs here. What asynchronous scheduling saves by itself, by preparing the next step while the GPU works, is not in these numbers. Two steps in flight (the default depth), one model size, one cache size, bursts only.
 
 Rebuild: `python gpu/async/judge.py gpu/async/runs.json`
