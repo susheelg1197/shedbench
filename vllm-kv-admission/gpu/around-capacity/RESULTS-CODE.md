@@ -1,4 +1,6 @@
 # Code completion near capacity: results
+**Repeated on Dec 29, 2026 with recorded step times: [STAIRS.md](STAIRS.md).** The finding for 2% stays, 5% looks worse. Use the numbers there.
+
 132 of 132 planned replays, all five predictions held ([PREDICTIONS-CODE.md](PREDICTIONS-CODE.md), published first). vLLM's scheduler with prefix caching on and the T4's modelled clock; no model and no GPU.
 
 **In short.** This is the traffic with the least to gain: the default stopped 0.5 to 1.5 requests per 75 seconds. A 2% watermark changed the served tokens by -0.15 to +0.56% on average and made the mean first token at most 0.06 s later (0.6% of a 9.3 s wait). At 5% the delay was 0.02 to 0.14 s, at most 1.8%.

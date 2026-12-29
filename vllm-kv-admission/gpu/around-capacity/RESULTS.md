@@ -1,4 +1,6 @@
 # What a small watermark costs near capacity: results
+**Repeated on Dec 29, 2026 with recorded step times: [STAIRS.md](STAIRS.md).** The finding for 2% stays, 5% looks worse. Use the numbers there.
+
 864 of 864 planned replays. vLLM's scheduler with prefix caching on, seconds from a clock fitted to a Tesla T4. No model ran and no GPU, so these are decisions of the real scheduler with modelled times. Plan and predictions, published before the runs: [PREDICTIONS.md](PREDICTIONS.md).
 
 **In short.** A 2% watermark cost no throughput on average at any load from 0.85 to 1.2 times capacity. Its one average cost is a slightly later first token on long answers: 0.015 s later at 1.0 (8% of a 0.18 s wait) and 0.039 s at 1.1 (6%). The slowest requests feel it more: the 99th percentile there rose by 0.17 s (from 0.7) at 1.0 and 0.36 s (from 2.9) at 1.1. No prediction was made for that. A 5% watermark costs more there: 0.06 s (33%) at 1.0 and 0.20 s (32%) at 1.1. On chat 2% made the first token sooner from 1.0 on.
