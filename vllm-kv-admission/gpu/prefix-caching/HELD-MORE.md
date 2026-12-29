@@ -51,3 +51,31 @@ Written 2026-12-29 05:14. Prefix caching on, bursts of 128 requests, 15 request 
 | chat | 0 | 65,536 | attention | +2.3% (+0.1 to +4.3) | +2.7% (+0.5 to +5.5) |
 | chat | 0 | 65,536 | attention, free | +2.5% (+0.1 to +4.7) | +3.0% (+0.5 to +6.3) |
 | chat | 0 | 65,536 | bends | +2.2% (+0.1 to +4.2) | +2.7% (+0.4 to +5.4) |
+
+# Requests that keep arriving, on 12 other request sets
+Written 2026-12-29 05:19, before any steady GPU run with caching on. Same clock, prefix caching on, 1.4 times the default's capacity, 12 sets per workload; the chat sets are windows of the Azure trace that overlap neither each other nor the timed ones. Script: [held_steady_more.py](held_steady_more.py).
+
+- **Long answers:** 2% gained 4.3 to 6.5%, 5% gained 4.9 to 7.6%, ahead in 12 of 12 sets, and the first token came 0.8 to 2.2 s sooner. Reserving the exact length lost 10 to 12% and delayed it by about 16 s.
+- **Chat:** 2% gained 1.2 to 1.6% and lost in 1 or 2 of 12 sets; 5% gained 0.8 to 1.1% and lost in 3 or 4. First tokens came about 1 s sooner. Reservation: no clear change in tokens per second.
+- **What it means for the timed runs to come.** Three sets per workload can settle the long answers. They cannot settle chat: with a gain near 1% a losing set among three is to be expected.
+
+| Workload | Form | Setting | Tokens/s against the default (95% interval) | Sets slower | Mean first token, change (95% interval) |
+|---|---|---|---|---|---|
+| long | attention | wm0.02 | +5.5% (+4.7 to +6.3) | 0 of 12 | -1.8 s (-2.4 to -1.3) |
+| long | attention, free | wm0.02 | +6.5% (+5.5 to +7.6) | 0 of 12 | -2.2 s (-2.8 to -1.6) |
+| long | bends | wm0.02 | +4.3% (+3.5 to +5.0) | 0 of 12 | -1.3 s (-1.7 to -0.9) |
+| long | attention | wm0.05 | +6.4% (+5.6 to +7.3) | 0 of 12 | -1.4 s (-1.9 to -0.9) |
+| long | attention, free | wm0.05 | +7.6% (+6.5 to +8.8) | 0 of 12 | -1.9 s (-2.5 to -1.3) |
+| long | bends | wm0.05 | +4.9% (+4.2 to +5.6) | 0 of 12 | -0.8 s (-1.1 to -0.4) |
+| long | attention | full | -10.9% (-12.2 to -9.7) | 12 of 12 | +16.3 s (+14.9 to +17.6) |
+| long | attention, free | full | -9.9% (-11.2 to -8.6) | 12 of 12 | +15.8 s (+14.4 to +17.2) |
+| long | bends | full | -12.1% (-13.3 to -10.9) | 12 of 12 | +16.9 s (+15.5 to +18.3) |
+| chat | attention | wm0.02 | +1.4% (+0.6 to +2.1) | 1 of 12 | -1.1 s (-1.5 to -0.7) |
+| chat | attention, free | wm0.02 | +1.6% (+0.8 to +2.4) | 1 of 12 | -1.4 s (-1.8 to -0.9) |
+| chat | bends | wm0.02 | +1.2% (+0.4 to +1.9) | 2 of 12 | -1.0 s (-1.5 to -0.6) |
+| chat | attention | wm0.05 | +0.9% (+0.0 to +1.8) | 4 of 12 | -0.6 s (-0.9 to -0.2) |
+| chat | attention, free | wm0.05 | +1.1% (+0.2 to +2.1) | 3 of 12 | -0.8 s (-1.2 to -0.4) |
+| chat | bends | wm0.05 | +0.8% (-0.1 to +1.6) | 4 of 12 | -0.5 s (-0.8 to -0.1) |
+| chat | attention | full | -0.7% (-1.8 to +0.5) | 7 of 12 | +1.7 s (+1.3 to +2.1) |
+| chat | attention, free | full | -0.4% (-1.6 to +0.7) | 7 of 12 | +1.5 s (+1.1 to +1.9) |
+| chat | bends | full | -0.8% (-1.9 to +0.4) | 6 of 12 | +1.8 s (+1.4 to +2.2) |
