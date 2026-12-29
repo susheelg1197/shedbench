@@ -1,0 +1,42 @@
+# A 2% watermark under steady mild overload, caching on. Rules: vllm-kv-admission/gpu/around-capacity/timed/PLAN.md
+name: cpu-timed
+on:
+  push:
+    branches: [cpu-timed-run]
+permissions:
+  contents: read
+jobs:
+  burst:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [chat-100, chat-101, chat-102, chat-103, chat-104, chat-105, chat-106, chat-107, chat-108, chat-109, chat-110, chat-111, long-10, long-11, long-12, long-13, long-14, long-15, long-16, long-17, long-18, long-19, long-20, long-21]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install vLLM 0.36.0 for CPU
+        run: |
+          pip install -q uv
+          uv pip install --system -q "https://github.com/vllm-project/vllm/releases/download/v0.36.0/vllm-0.36.0+cpu-cp311-abi3-manylinux_2_39_$(uname -m).whl" --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+          pip freeze > vllm-kv-admission/gpu/cpu-timing/freeze.txt
+      - name: Four timed runs
+        env:
+          VLLM_CPU_KVCACHE_SPACE: "2"
+          TEST: default
+          LOAD: "1.2"
+          CHAT_SETS: ../around-capacity/timed/chat_sets.json
+          JOB: ${{ strategy.job-index }}
+        run: |
+          cd vllm-kv-admission/gpu/cpu-timing
+          REP=0 python run_cpu.py steady-${{ matrix.case }} out.jsonl $((JOB % 4))
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.case }}
+          path: |
+            vllm-kv-admission/gpu/cpu-timing/out.jsonl
+            vllm-kv-admission/gpu/cpu-timing/freeze.txt
