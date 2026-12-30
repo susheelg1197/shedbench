@@ -22,6 +22,8 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 
 - `default-cap/`: all runs above raised Envoy's own request limits from 1,024 to 10,000. With the default limits, Envoy without the filter does 98 to 100% of the possible work at 150% load and has almost no timeouts ([results](default-cap/RESULTS.md)).
 
+- `interval/`: how often Envoy should measure, 60 or 300 seconds, in normal traffic and after a slowdown ([results](interval/RESULTS.md)). With the defaults, 300 s and even response times, a server that became 1.8 times slower had 83% of requests refused for about four minutes; one that became 2.5 times slower recovered in seconds.
+
 ## Predictions
 `results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
 

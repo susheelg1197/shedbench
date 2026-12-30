@@ -1,0 +1,24 @@
+| 60 s | load 0.35, x1.5, even | over after 7 to 20 s, limit 1000 to 1000, lost 11.1 to 16.4 s | over after 3 to 3 s, limit 1000 to 1000, lost 10.0 to 10.7 s |
+| 60 s | load 0.35, x1.8, even | over after 8 to 21 s, limit 1000 to 1000, lost 15.5 to 26.3 s | over after 3 to 4 s, limit 1000 to 1000, lost 12.2 to 12.7 s |
+| 60 s | load 0.35, x2.5, even | over after 6 to 7 s, limit 1000 to 1000, lost 18.7 to 19.2 s | over after 5 to 5 s, limit 1000 to 1000, lost 17.2 to 17.7 s |
+| 60 s | load 0.35, x1.5, VMy | over after 1 to 21 s, limit 935 to 1000, lost 10.7 to 17.9 s | over after 3 to 7 s, limit 924 to 1000, lost 9.7 to 10.7 s |
+| 60 s | load 0.35, x1.8, VMy | over after 7 to 18 s, limit 1000 to 1000, lost 14.5 to 25.1 s | over after 3 to 4 s, limit 1000 to 1000, lost 12.2 to 15.1 s |
+| 60 s | load 0.35, x2.5, VMy | over after 6 to 7 s, limit 557 to 1000, lost 18.9 to 21.3 s | over after 4 to 5 s, limit 1000 to 1000, lost 19.8 to 28.2 s |
+| 300 s | load 0.35, x1.5, even | over after 228 to 279 s, limit 21 to 21, lost 93.2 to 116.0 s | over after 3 to 3 s, limit 1000 to 1000, lost 1.8 to 2.2 s |
+| 300 s | load 0.35, x1.8, even | over after 228 to 280 s, limit 7 to 7, lost 188.1 to 232.6 s | over after 3 to 4 s, limit 1000 to 1000, lost 2.2 to 2.6 s |
+| 300 s | load 0.35, x2.5, even | over after 6 to 7 s, limit 1000 to 1000, lost 4.7 to 5.2 s | over after 5 to 5 s, limit 1000 to 1000, lost 3.2 to 3.6 s |
+| 300 s | load 0.35, x1.5, VMy | over after 1 to 257 s, limit 5 to 1000, lost 2.7 to 145.5 s | over after 1 to 3 s, limit 31 to 1000, lost 1.9 to 110.8 s |
+| 300 s | load 0.35, x1.8, VMy | over after 6 to 53 s, limit 5 to 1000, lost 4.1 to 34.7 s | over after 3 to 15 s, limit 908 to 1000, lost 2.3 to 11.8 s |
+| 300 s | load 0.35, x2.5, VMy | over after 6 to 7 s, limit 866 to 1000, lost 4.7 to 5.5 s | over after 4 to 6 s, limit 881 to 1000, lost 3.4 to 6.0 s |
+| 60 s | load 2, x1, even | served 97.7 to 97.8% | served 95.7 to 95.9% |
+| 60 s | load 2, x1, VMy | served 94.8 to 95.8% | served 93.0 to 93.9% |
+| 300 s | load 2, x1, even | served 99.5 to 99.6% | served 99.0 to 99.2% |
+| 300 s | load 2, x1, VMy | served 95.8 to 97.5% | served 96.4 to 97.1% |
+| 60 s | load 0.7, x1, VMy | refused 2.18 to 2.30%, mean 2.22 | refused 2.18 to 2.30%, mean 2.22 |
+| 60 s | load 0.7, x1, snP | refused 2.47 to 2.73%, mean 2.58 | refused 2.62 to 3.07%, mean 2.81 |
+| 60 s | load 0.7, x1, T01 | refused 4.77 to 10.44%, mean 7.32 | refused 3.21 to 6.80%, mean 4.80 |
+| 60 s | load 0.7, x1, T10 | refused 11.80 to 18.91%, mean 14.67 | refused 3.29 to 5.81%, mean 4.43 |
+| 300 s | load 0.7, x1, VMy | refused 0.38 to 0.46%, mean 0.42 | refused 0.38 to 0.46%, mean 0.42 |
+| 300 s | load 0.7, x1, snP | refused 0.40 to 0.52%, mean 0.47 | refused 0.47 to 0.70%, mean 0.57 |
+| 300 s | load 0.7, x1, T01 | refused 0.65 to 7.32%, mean 4.30 | refused 0.75 to 3.34%, mean 1.81 |
+| 300 s | load 0.7, x1, T10 | refused 1.12 to 20.87%, mean 8.82 | refused 0.63 to 6.04%, mean 2.18 |

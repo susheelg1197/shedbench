@@ -1,0 +1,57 @@
+Unable to find image 'envoyproxy/envoy:v1.40.2' locally
+v1.40.2: Pulling from envoyproxy/envoy
+98c4455a9898: Pulling fs layer
+24f018f26592: Pulling fs layer
+ae6cb4c3bd4a: Pulling fs layer
+0b33c1ebbdcc: Pulling fs layer
+6439c78c1744: Pulling fs layer
+347b6fcff69a: Pulling fs layer
+16f746176d10: Pulling fs layer
+b1685d53c571: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+0b33c1ebbdcc: Waiting
+6439c78c1744: Waiting
+347b6fcff69a: Waiting
+16f746176d10: Waiting
+b1685d53c571: Waiting
+ae6cb4c3bd4a: Verifying Checksum
+ae6cb4c3bd4a: Download complete
+24f018f26592: Verifying Checksum
+24f018f26592: Download complete
+98c4455a9898: Verifying Checksum
+98c4455a9898: Download complete
+6439c78c1744: Download complete
+0b33c1ebbdcc: Verifying Checksum
+0b33c1ebbdcc: Download complete
+16f746176d10: Verifying Checksum
+16f746176d10: Download complete
+347b6fcff69a: Verifying Checksum
+347b6fcff69a: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+b1685d53c571: Verifying Checksum
+b1685d53c571: Download complete
+98c4455a9898: Pull complete
+24f018f26592: Pull complete
+ae6cb4c3bd4a: Pull complete
+0b33c1ebbdcc: Pull complete
+6439c78c1744: Pull complete
+347b6fcff69a: Pull complete
+16f746176d10: Pull complete
+b1685d53c571: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb
+Status: Downloaded newer image for envoyproxy/envoy:v1.40.2
+/bin/bash: line 2: ulimit: open files: cannot modify limit: Operation not permitted
+T01_60                         load 0.7  503  20.33%  timeouts  0.00%  served/capacity  55.8%  p50     67 p99    200 ms  n 167863  lag 3 ms
+T10_60                         load 0.7  503   7.74%  timeouts  0.00%  served/capacity  64.6%  p50     92 p99    135 ms  n 167033  lag 3 ms
+T10_300                        load 0.7  503   0.45%  timeouts  0.00%  served/capacity  69.7%  p50     92 p99    136 ms  n 168000  lag 4 ms
+T01_300                        load 0.7  503  18.40%  timeouts  0.00%  served/capacity  57.1%  p50     67 p99    200 ms  n 168663  lag 3 ms
+T01_60                         load 0.7  503   6.34%  timeouts  0.00%  served/capacity  65.6%  p50     67 p99    200 ms  n 1326454  lag 3 ms
+T10_60                         load 0.7  503  13.55%  timeouts  0.00%  served/capacity  60.5%  p50     92 p99    135 ms  n 1326651  lag 3 ms
+T10_300                        load 0.7  503   1.77%  timeouts  0.00%  served/capacity  68.8%  p50     92 p99    135 ms  n 1328153  lag 4 ms
+T01_300                        load 0.7  503   0.98%  timeouts  0.00%  served/capacity  69.3%  p50     67 p99    200 ms  n 1325996  lag 3 ms
+http.T01_300.adaptive_concurrency.gradient_controller.rq_blocked: 50578
+http.T01_60.adaptive_concurrency.gradient_controller.rq_blocked: 122158
+http.T10_300.adaptive_concurrency.gradient_controller.rq_blocked: 25228
+http.T10_60.adaptive_concurrency.gradient_controller.rq_blocked: 194490

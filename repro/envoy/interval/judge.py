@@ -6,7 +6,10 @@ for d in sorted(R.iterdir()):
     txt = next(d.glob("results-*.txt")).read_text(); lags = [float(x) for x in re.findall(r"lag (\d+) ms", txt)]
     if not lags or max(lags) > 300: void.append(d.name); continue
     if "healthy" in d.name:
-        for n, r in re.findall(r"^(\S+)\s+load 0\.7\s+503\s+([\d.]+)%", txt, re.M): healthy[n].append((d.name, float(r)))
+        # two lines per setting: 330 s of warm-up, left out as the plan says, then 40 minutes. Told apart by the number of requests.
+        # (Corrected Dec 29, 21:00, after a first look: the first version counted the warm-up as well, and I2 then looked held.)
+        for n, r, k in re.findall(r"^(\S+)\s+load 0\.7\s+503\s+([\d.]+)%.*?\bn (\d+)\b", txt, re.M):
+            if int(k) > 1_000_000: healthy[n].append((d.name, float(r)))
         continue
     S = collections.defaultdict(list)
     for l in next(d.glob("scrape-*.raw")).read_text().splitlines():
