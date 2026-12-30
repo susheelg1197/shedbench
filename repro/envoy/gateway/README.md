@@ -48,6 +48,15 @@ Plain Envoy, 2 workers, N routes that each enable their own filter and got 60 re
 
 The rounds differ by up to 70 µs per request, so a difference of 10 to 20 µs can't be told from chance. In a first version (`unused-routes-*.txt`) the filters had never served a request, and 2,000 of them used no extra idle CPU.
 
+## Translating the settings (`translation/`, four repeats each)
+Envoy Gateway's own benchmark, changed to one Gateway policy (`bench_test.go`). Average time for all routes, and the length of the listener printed as text.
+
+| Routes | Timeout only | One filter per policy | One filter per route | Listener text, characters: timeout / per policy / per route |
+|---|---|---|---|---|
+| 100 | 27 ms | 33 ms | 34 ms | 7,960 / 8,742 / 96,560 |
+| 1,000 | 303 ms | 358 ms | 377 ms | 7,960 / 8,742 / 893,960 |
+| 3,000 | 912 ms | 1,064 ms | 1,304 ms | 7,960 / 8,742 / 2,665,960 |
+
 ## Open WebSockets (`websocket/`, one run)
 Three open sockets, and 200 ordinary requests to the same route one after another: all 200 rejected with `{}`, none with 500 and 50. After the sockets closed: none of 100 in both.
 
