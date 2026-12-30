@@ -23,6 +23,18 @@ A filter per route changes the listener when a route is added, and Envoy starts 
 | after adding a route with the filter | 138 | 0, 0 |
 | again | 0 | 0, 0 |
 
+## An outage on another route (`outage/`, two runs each)
+The gateway answers 503 itself while a route has no ready pods. An earlier version left the filter out for such a route, which changed the listener. The other route is healthy: 100 ms, 100 requests/s.
+
+| Rejected of 990 requests on the healthy route, `{}` | Filter left out | Filter kept |
+|---|---|---|
+| first load | 138, 137 | 136, 138 |
+| again | 0, 0 | 0, 0 |
+| the other route has no pods | 136, 136 | 0, 0 |
+| its pods are back | 137, 136 | 0, 0 |
+
+Adding a route also ends open connections: an idle client connection was closed 49, 52, 56 and 61 s later, and stayed open for 100 s without a change.
+
 ## Open WebSockets (`websocket/`, one run)
 Three open sockets, and 200 ordinary requests to the same route one after another: all 200 rejected with `{}`, none with 500 and 50. After the sockets closed: none of 100 in both.
 
@@ -30,7 +42,7 @@ Three open sockets, and 200 ordinary requests to the same route one after anothe
 150 requests/s for 30 s: without a policy 0 of 4,480 rejected, `{}` 234, 500 and 50 0, `maxConcurrencyLimit: 2` 3,904.
 
 ## Forecasts
-Written before the runs (`PREDICTIONS*.md` in the folders). Two missed: the healthy route with a shared limit was expected to lose over 30%, and three requests held open by the backend were expected to block their route for 20 s; Envoy's 15 s route timeout ended them after about 10.
+Written before the runs (`PREDICTIONS*.md` in the folders). Three missed: one connection was closed after 49 s, one second before the forecast range; the healthy route with a shared limit was expected to lose over 30%, and three requests held open by the backend were expected to block their route for 20 s; Envoy's 15 s route timeout ended them after about 10.
 
 ## Limits
 Short runs that start with a measurement, so the percentages are not steady rates. One backend instance, one Envoy, even response times. The two sides of a comparison ran on different machines.

@@ -1,0 +1,66 @@
+== POLICIES
+all Accepted=True
+66f759bb083321b51631ba013822462a462fb602/1.41.0-dev/Clean/RELEASE/BoringSSL
+cluster.default/eg.update_rejected: 0
+cluster.httproute/default/fast/rule/0.update_rejected: 0
+cluster.httproute/default/slow/rule/0.update_rejected: 0
+cluster.httproute/default/stream/rule/0.update_rejected: 0
+cluster_manager.cds.update_rejected: 0
+http.http-10080.rds.default/eg/http.update_rejected: 0
+listener_manager.lds.update_rejected: 0
+listener_manager.listener_added: 3
+listener_manager.listener_create_failure: 0
+sds.xds_certificate.update_rejected: 0
+sds.xds_trusted_ca.update_rejected: 0
+== 1 first
+Code 200 : 852 (86.1 %)
+Code 503 : 138 (13.9 %)
+All done 990 calls (plus 30 warmup) 87.100 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 165
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:33:50
+== 2 again
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.923 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 165
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:34:00
+-- /slow answers: HTTP/1.1 200
+deployment.apps/second scaled
+pod/second-5c87f5bc5d-9mgqt condition met
+-- /slow answers: HTTP/1.1 503
+== 3 other route has no pods
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.908 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 165
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:34:16
+deployment.apps/second scaled
+deployment.apps/second condition met
+-- /slow answers: HTTP/1.1 200
+== 4 its pods are back
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.937 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 165
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:34:33
+== 5 again
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.925 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 165
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:34:43
+== 6 an idle client connection while a route is added
+answer: HTTP/1.1 200 OK
+httproute.gateway.networking.k8s.io/extra created
+listener_manager.listener_modified: 1
+listener_manager.total_listeners_draining: 1
+connection closed after 56 s (0 bytes)
+== 7 the same without a change
+answer: HTTP/1.1 200 OK
+still open after 100 s
