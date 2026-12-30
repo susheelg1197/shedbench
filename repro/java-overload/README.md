@@ -27,3 +27,5 @@ Limits: a simulation; service times do not depend on load; the overload is a ste
 `run-trace.sh` puts the 19 slow Alibaba interfaces of [papertrace](../papertrace) through the unmodified class: 45 requests in flight on average, no overload, response times rescaled to a mean of 80 ms, library defaults, one hour, five seeds. Given every request, it rejects more than 1% on 4 of the 19 (15% to 54%). Behind the one-second `WindowedLimit` it rejects nothing on any. [Output](output-trace.txt).
 
 Giving it every request is common: [seven of ten public projects](USERS.md) do. Why single response times hold the limit down (each fast one cuts the long average) is explained for this library in [issue 251](https://github.com/Netflix/concurrency-limits/issues/251); [the paper](../../paper) describes the same mechanism for the Go port fed window minimums.
+
+The same question for one project's bundled settings: [DataHub](datahub/README.md).
