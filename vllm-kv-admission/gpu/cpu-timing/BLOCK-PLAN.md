@@ -17,3 +17,5 @@ Written 2026-12-29 18:44, before any of these runs.
 | E5 | 2% stops fewer requests than the default in all 16 pairs | 92% |
 
 **Rules.** A pair counts only if all lengths and token counts agree. With a missing pair nothing is judged until the job is repeated once. If E1 fails, the article says that at this machine's default block size the 2% gain was not found. If E4 fails, the block size is named as a condition wherever we recommend a watermark. The sizes are for this machine, not for a GPU.
+
+**Outcome:** all five held. [Results](results-block/README.md).

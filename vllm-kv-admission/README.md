@@ -12,13 +12,14 @@ Look at `vllm:num_preemptions_total` and `vllm:num_requests_waiting` while the s
 
 ## What we measured
 
-Output tokens per second against vLLM's default (watermark 0). The first five rows have prefix caching on, as vLLM ships. An empty cell was not part of that test.
+Output tokens per second against vLLM's default (watermark 0). The first six rows have prefix caching on, as vLLM ships. An empty cell was not part of that test.
 
 | Test | Prefix caching | Chat, 2% | Chat, 5% | Long answers, 2% | Long answers, 5% |
 |---|---|---|---|---|---|
 | GPU, bursts, 36 runs ([results](gpu/prefix-caching/bursts/RESULTS.md)) | **on** | +1.8% (zero not ruled out) | +1.2% (zero not ruled out) | +3.0% | +2.5% |
 | CPU server, bursts ([results](gpu/cpu-timing/RESULTS-DEFAULT.md), [an earlier round](gpu/cpu-timing/RESULTS.md) agrees) | **on** | +3.2% | +3.7% | +6.7% | +8.6% |
 | CPU server, steady overload ([results](gpu/cpu-timing/RESULTS-STEADY.md)) | **on** | | +5.3% | | +9.0% |
+| CPU server, steady chat, eight request sets, default block size ([results](gpu/cpu-timing/results-block/README.md)) | **on** | +2.9% (1.5 to 4.2%) | | | |
 | CPU server, steady at 1.2 times capacity ([results](gpu/around-capacity/timed/RESULTS.md)) | **on** | +3.0% | +3.1% | +5.0% | +6.4% |
 | CPU server that only writes answers, prompts delivered ready-made, bursts ([results](gpu/decode-only/RESULTS.md); with caching off +26.2% and +19.9%) | **on** | | +9.0% | | +12.7% |
 | GPU, bursts ([chat](RESULTS-GPU-TRACE.md), [long](RESULTS-GPU.md)) | off | | +6.4% | | +5.5% |

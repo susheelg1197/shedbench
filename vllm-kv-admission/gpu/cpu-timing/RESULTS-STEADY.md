@@ -1,6 +1,6 @@
 # Steady overload on vLLM's CPU build, prefix caching off and on: results
 
-**Note, December 29, 2026:** blocks of 32 tokens here; vLLM's CPU build uses 128 by default. With this machine's clock, a replay of the same three sets gives the 2% watermark 4.7% with blocks of 32 and 4.6% with 128; a timed check is planned ([plan](BLOCK-PLAN.md)).
+**Note, December 29, 2026:** blocks of 32 tokens here; vLLM's CPU build uses 128 by default. With this machine's clock, a replay of the same three sets gives the 2% watermark 4.7% with blocks of 32 and 4.6% with 128; a timed check is planned ([plan](BLOCK-PLAN.md)). Timed since then with blocks of 128 over eight sets: 2% gained 2.9% ([results](results-block/README.md)).
 
 96 of 96 planned runs. vLLM 0.36.0, Qwen2.5-0.5B-Instruct, 4 Arm cores, GitHub's shared machines. Plan and consequences: [STEADY-PLAN.md](STEADY-PLAN.md). Prediction, published before the runs: [STEADY-PREDICTED.md](STEADY-PREDICTED.md). The sizes are for this machine, not for a GPU.
 
