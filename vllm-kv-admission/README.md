@@ -5,8 +5,8 @@ vLLM starts a request before it knows how long the answer will be. If memory run
 ## Short answer
 
 Look at `vllm:num_preemptions_total` and `vllm:num_requests_waiting` while the server is busy.
-- **No preemptions, or only a few and no queue:** leave the default.
-- **Many preemptions and a queue, mixed answer lengths:** try `--watermark 0.02`, then `0.05` if preemptions continue. Time it with your own requests, and check the median first token, which can get worse.
+- **No preemptions, or only a few:** leave the default.
+- **Repeated preemptions, mixed answer lengths, with or without a queue** (chat at capacity, caching off: 11 preemptions in 75 seconds, no queue, and 5% gained 4.1% in a single pair of runs)**:** try `--watermark 0.02`, then `0.05` if preemptions continue. Time it with your own requests, and check the median first token, which can get worse.
 - **The same, and your traffic hardly changes:** a lower `--max-num-seqs`, tuned to it, does about as well, but one or two requests more or less can change the result ([timed](gpu/cpu-timing/RESULTS-LIMITS-2.md)).
 - **Clients send large `max_tokens`:** do not reserve by them.
 
