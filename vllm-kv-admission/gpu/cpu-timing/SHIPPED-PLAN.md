@@ -32,4 +32,6 @@ The cache holds 32,768 tokens, set by hand to create the shortage a larger model
 | F5 | Long answers: 5% gains more than 2%, and the interval of the difference lies above zero | 70% |
 | F6 | The same default run twice differs by at most 3% in all 16 sets | 65% |
 
+**Outcome, December 29, 2026:** all 64 runs finished and counted. F1 to F5 held; F6 missed, the same default run twice differed by up to 4.3% in one set. [Results](results-shipped/README.md).
+
 **Rules.** A run counts only if all lengths and token counts agree. With a missing run nothing is judged until its job is repeated once. If F1 or F2 fails, every page that recommends a watermark says that at shipped settings the gain was not found for that workload. If F5 holds, the advice for long answers says that 5% was better than 2% here. The change in the median first token and the longest pause are reported either way. A CPU server's sizes do not carry over to a GPU. The second and third chat sets share about three quarters of their requests.

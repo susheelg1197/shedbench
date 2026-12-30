@@ -15,6 +15,7 @@ Asynchronous scheduling, vLLM's other default, was off in our T4 and CPU rows. N
 | same, steady arrivals above capacity | chat / long answers | 0.05 | +5.3 / +9.0% |
 | same, arrivals at 1.2 times capacity, 12 request sets each | chat / long answers | 0.02 | +3.0 (1.6 to 4.4) / +5.0% (2.9 to 7.1); mean first token 3.1 and 2.8 s sooner |
 | same | chat / long answers | 0.05 | +3.1 (2.0 to 4.2) / +6.4% (4.1 to 8.8) |
+| CPU build of 0.36.0 with all its shipped settings (blocks of 128, 2,048 tokens per step, 128 running), steady overload (1.34 and 1.37 times what the default served), 8 request sets each | chat / long answers | 0.02 | +3.4 (1.9 to 4.9) / +7.7% (4.2 to 11.2); median first token 7.9 and 10.6 s sooner; 0.05 gave +3.2 and +9.9% ([runs](gpu/cpu-timing/results-shipped/README.md)) |
 | CPU build, server that only writes answers, prompts delivered ready-made, 128-request bursts | chat / long answers | 0.05 | +9.0 (2.6 to 15.4) / +12.7% (9.0 to 16.5); more than the ordinary server on chat, not certainly on long answers ([runs](gpu/decode-only/RESULTS.md)) |
 | pytorch/torchtitan#5951, H100, 9B model | caching not stated, asked | 0.03 / 0.1 | +10.5 / +9.3% (published as 9.5 / 8.6% less wall time) |
 | llm-d/llm-d-router#5760 (ZeXi0308), two RTX 4090s, 7B, 0.34.0, prompts of 6,000 to 24,000 tokens, 1 to 4 preemptions per run | multi-turn, three runs | 0.1 | **-3.8 to -5.3%**, end-to-end P90 +7 to +15%, no preemptions |
