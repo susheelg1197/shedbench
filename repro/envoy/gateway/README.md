@@ -35,6 +35,19 @@ The gateway answers 503 itself while a route has no ready pods. An earlier versi
 
 Adding a route also ends open connections: an idle client connection was closed 49, 52, 56 and 61 s later, and stayed open for 100 s without a change.
 
+## One filter per route: what does it cost? (`scale/`, four rounds on each version)
+Plain Envoy, 2 workers, N routes that each enable their own filter and got 60 requests first. Averages; CPU per request is with 2,000 requests/s to one route.
+
+| Filters | Idle CPU, % of a core (1.40.2 / 1.41.0-dev) | Memory, MB | CPU per request, µs |
+|---|---|---|---|
+| 0 | 0.16 / 0.15 | 66 / 67 | 157 / 243 |
+| 1 | 0.20 / 0.15 | 67 / 67 | 161 / 221 |
+| 100 | 0.41 / 0.39 | 68 / 68 | 156 / 225 |
+| 500 | 0.71 / 0.55 | 72 / 72 | 172 / 238 |
+| 2,000 | 1.86 / 1.17 | 89 / 85 | 169 / 244 |
+
+The rounds differ by up to 70 µs per request, so a difference of 10 to 20 µs can't be told from chance. In a first version (`unused-routes-*.txt`) the filters had never served a request, and 2,000 of them used no extra idle CPU.
+
 ## Open WebSockets (`websocket/`, one run)
 Three open sockets, and 200 ordinary requests to the same route one after another: all 200 rejected with `{}`, none with 500 and 50. After the sockets closed: none of 100 in both.
 
@@ -42,7 +55,7 @@ Three open sockets, and 200 ordinary requests to the same route one after anothe
 150 requests/s for 30 s: without a policy 0 of 4,480 rejected, `{}` 234, 500 and 50 0, `maxConcurrencyLimit: 2` 3,904.
 
 ## Forecasts
-Written before the runs (`PREDICTIONS*.md` in the folders). Three missed: one connection was closed after 49 s, one second before the forecast range; the healthy route with a shared limit was expected to lose over 30%, and three requests held open by the backend were expected to block their route for 20 s; Envoy's 15 s route timeout ended them after about 10.
+Written before the runs (`PREDICTIONS*.md` in the folders). Several missed: idle CPU with 2,000 filters was mostly below the forecast 2 to 15%; one connection was closed after 49 s, one second before the forecast range; the healthy route with a shared limit was expected to lose over 30%, and three requests held open by the backend were expected to block their route for 20 s; Envoy's 15 s route timeout ended them after about 10.
 
 ## Limits
 Short runs that start with a measurement, so the percentages are not steady rates. One backend instance, one Envoy, even response times. The two sides of a comparison ran on different machines.
