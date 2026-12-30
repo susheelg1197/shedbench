@@ -1,0 +1,43 @@
+# Overload with the settings `vllm serve` uses on a CPU, 4 settings per job on one machine. Rules: vllm-kv-admission/gpu/cpu-timing/SHIPPED-PLAN.md
+name: cpu-shipped
+on:
+  push:
+    branches: [cpu-shipped-run]
+permissions:
+  contents: read
+jobs:
+  steady:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [steady-chat-0, steady-chat-1, steady-chat-2, steady-chat-3, steady-chat-4, steady-chat-6, steady-chat-7, steady-chat-8, steady-long-0, steady-long-1, steady-long-2, steady-long-3, steady-long-4, steady-long-5, steady-long-6, steady-long-7]
+        rep: [0]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install vLLM 0.36.0 for CPU
+        run: |
+          pip install -q uv
+          uv pip install --system -q "https://github.com/vllm-project/vllm/releases/download/v0.36.0/vllm-0.36.0+cpu-cp311-abi3-manylinux_2_39_$(uname -m).whl" --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+          pip freeze > vllm-kv-admission/gpu/cpu-timing/freeze.txt
+      - name: Four timed runs
+        env:
+          VLLM_CPU_KVCACHE_SPACE: "2"
+          REP: ${{ matrix.rep }}
+          TEST: shipped
+          CASE: ${{ matrix.case }}
+          CHAT_SETS: chat_eight.json
+        run: |
+          cd vllm-kv-admission/gpu/cpu-timing
+          python run_cpu.py ${{ matrix.case }} out.jsonl $(( ${CASE##*-} % 4 ))
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.case }}-${{ matrix.rep }}
+          path: |
+            vllm-kv-admission/gpu/cpu-timing/out.jsonl
+            vllm-kv-admission/gpu/cpu-timing/freeze.txt

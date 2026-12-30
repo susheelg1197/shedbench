@@ -31,6 +31,7 @@ from vllm.v1.core.sched.scheduler import Scheduler  # noqa: E402
 from vllm.v1.outputs import ModelRunnerOutput  # noqa: E402
 from vllm.v1.request import Request  # noqa: E402
 
+SEQS, BATCH = 256, 8192
 BLOCK = 16
 FRACTION = 0.25
 RULES = ["default", "wm0.02", "wm0.05", "full", "frac0.25"]
@@ -62,8 +63,8 @@ def build(rule, blocks, max_len, prefix_caching):
         with open(os.path.join(d, "config.json"), "w") as f:
             json.dump(OPT, f)
         s = create_scheduler(
-            model=d, skip_tokenizer_init=True, max_num_seqs=256,
-            max_num_batched_tokens=8192, max_model_len=max_len, num_blocks=blocks,
+            model=d, skip_tokenizer_init=True, max_num_seqs=SEQS,
+            max_num_batched_tokens=BATCH, max_model_len=max_len, num_blocks=blocks,
             block_size=BLOCK, enable_prefix_caching=prefix_caching,
             scheduler_reserve_full_lifecycle=rule.startswith(("full", "frac")),
             scheduler_cls=FractionScheduler if rule.startswith("frac") else Scheduler,
