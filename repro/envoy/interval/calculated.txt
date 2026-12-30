@@ -1,0 +1,15 @@
+35% of 64 workers busy before (22.4 requests in flight). Refused until the next probe:
+slowdown  floor 3: limit, refused, early probe | floor 51: limit, refused, early probe
+    1.20  1000   0.0%  no | 1000   0.0%  no
+    1.30   650   0.0%  no |  650   0.0%  no
+    1.40    77   0.0%  no |   77   0.0%  no
+    1.50    30  19.6%  no |   51   0.1% yes
+    1.60    16  57.3%  no |   51   0.3% yes
+    1.70    10  74.6%  no |   51   0.8% yes
+    1.80     7  83.1%  no |   51   1.6% yes
+    1.90     5  88.5%  no |   51   2.8% yes
+    2.00     4  91.3%  no |   51   4.4% yes
+    2.05     4  91.5%  no |   51   5.3% yes
+    2.10     3  93.8% yes |   51   6.4% yes
+    2.50     3  94.7% yes |   51  15.9% yes
+    3.00     3  95.6% yes |   51  27.5% yes
