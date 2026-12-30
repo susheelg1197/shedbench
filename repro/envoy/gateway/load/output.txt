@@ -1,0 +1,43 @@
+== POLICIES
+capped Accepted=True
+default Accepted=True
+tuned Accepted=True
+66f759bb083321b51631ba013822462a462fb602/1.41.0-dev/Clean/RELEASE/BoringSSL
+cluster.default/eg.update_rejected: 0
+cluster.httproute/default/capped/rule/0.update_rejected: 0
+cluster.httproute/default/default/rule/0.update_rejected: 0
+cluster.httproute/default/plain/rule/0.update_rejected: 0
+cluster.httproute/default/tuned/rule/0.update_rejected: 0
+cluster_manager.cds.update_rejected: 0
+http.http-10080.rds.default/eg/http.update_rejected: 0
+listener_manager.lds.update_rejected: 0
+listener_manager.listener_added: 3
+listener_manager.listener_create_failure: 0
+sds.xds_certificate.update_rejected: 0
+sds.xds_trusted_ca.update_rejected: 0
+== FILTERS
+{"concurrency_limit_params":{"max_concurrency_limit":2,"concurrency_update_interval":"0.100s","min_concurrency_limit":2},"min_rtt_calc_params":{"interval":"60s","min_concurrency":2}}
+{"concurrency_limit_params":{"max_concurrency_limit":1000,"concurrency_update_interval":"0.100s","min_concurrency_limit":3},"min_rtt_calc_params":{"interval":"60s","min_concurrency":3}}
+{"concurrency_limit_params":{"max_concurrency_limit":1000,"concurrency_update_interval":"0.100s","min_concurrency_limit":3},"min_rtt_calc_params":{"interval":"60s","request_count":500,"min_concurrency":50}}
+== LOAD plain
+Code 200 : 4480 (100.0 %)
+All done 4480 calls (plus 40 warmup) 100.795 ms avg, 148.2 qps
+== LOAD default
+Code 200 : 4246 (94.8 %)
+Code 503 : 234 (5.2 %)
+All done 4480 calls (plus 40 warmup) 95.599 ms avg, 148.2 qps
+== LOAD tuned
+Code 200 : 4480 (100.0 %)
+All done 4480 calls (plus 40 warmup) 100.808 ms avg, 148.2 qps
+== LOAD capped
+Code 200 : 576 (12.9 %)
+Code 429 : 3904 (87.1 %)
+All done 4480 calls (plus 40 warmup) 13.561 ms avg, 148.2 qps
+== STATS
+http.http-10080.adaptive_concurrency.gradient_controller.burst_queue_size: 1
+http.http-10080.adaptive_concurrency.gradient_controller.concurrency_limit: 2
+http.http-10080.adaptive_concurrency.gradient_controller.gradient: 1268
+http.http-10080.adaptive_concurrency.gradient_controller.min_rtt_calculation_active: 1
+http.http-10080.adaptive_concurrency.gradient_controller.min_rtt_msecs: 104
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 4213
+http.http-10080.adaptive_concurrency.gradient_controller.sample_rtt_msecs: 103

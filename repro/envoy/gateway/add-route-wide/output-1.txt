@@ -1,0 +1,42 @@
+== POLICIES
+all Accepted=True
+66f759bb083321b51631ba013822462a462fb602/1.41.0-dev/Clean/RELEASE/BoringSSL
+listener_manager.listener_added: 3
+listener_manager.listener_create_failure: 0
+== 1 first
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.950 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 0
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:15:14
+== 2 again
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.944 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 0
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:15:25
+httproute.gateway.networking.k8s.io/moved2 created
+== 5 after adding a redirect route
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 100.974 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 0
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 0
+05:15:40
+httproute.gateway.networking.k8s.io/extra created
+== 3 after adding a route
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 101.190 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 0
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 1
+05:15:56
+== 4 again
+Code 200 : 990 (100.0 %)
+All done 990 calls (plus 30 warmup) 101.147 ms avg, 96.2 qps
+http.http-10080.adaptive_concurrency.gradient_controller.rq_blocked: 0
+listener_manager.listener_in_place_updated: 0
+listener_manager.listener_modified: 1
+05:16:06

@@ -1,0 +1,60 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata: {name: eg}
+spec: {controllerName: gateway.envoyproxy.io/gatewayclass-controller}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata: {name: eg, namespace: default}
+spec:
+  gatewayClassName: eg
+  listeners: [{name: http, protocol: HTTP, port: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fortio, namespace: default}
+spec:
+  selector: {matchLabels: {app: fortio}}
+  template:
+    metadata: {labels: {app: fortio}}
+    spec: {containers: [{name: fortio, image: "fortio/fortio:latest", args: [server, -max-echo-delay, 120s], ports: [{containerPort: 8080}]}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fortio, namespace: default}
+spec: {selector: {app: fortio}, ports: [{port: 8080, targetPort: 8080}]}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: fast, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /fast}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: slow, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /slow}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: stream, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /stream}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: moved, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /moved}}], filters: [{type: RequestRedirect, requestRedirect: {scheme: https, statusCode: 301}}]}]
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: all, namespace: default}
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: Gateway, name: eg}]
+  adaptiveConcurrency: {minRTT: {requestCount: 500, minConcurrency: 50}}

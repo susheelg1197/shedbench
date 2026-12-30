@@ -24,6 +24,8 @@ Everything behind the paper "Two Ways a Latency Probe Rejects Healthy Traffic: E
 
 - `interval/`: how often Envoy should measure, 60 or 300 seconds, in normal traffic and after a slowdown ([results](interval/RESULTS.md)). With the defaults, 300 s and even response times, a server that became 1.8 times slower had 83% of requests refused for about four minutes; one that became 2.5 times slower recovered in seconds.
 
+- `gateway/`: the filter behind a gateway with several routes ([results](gateway/README.md)): with one limit for all routes, a slow route made a healthy one lose 20 to 22% of its requests; with one limit per route 1 to 5%.
+
 ## Predictions
 `results/*_prediction.txt` were written before the runs they predict. Results were appended to the same files afterwards, below the predictions, with the time they were read, so the file dates do not prove the order; the text does not either. Treat them as a lab notebook.
 

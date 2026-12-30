@@ -1,0 +1,34 @@
+== POLICIES
+all Accepted=True
+66f759bb083321b51631ba013822462a462fb602/1.41.0-dev/Clean/RELEASE/BoringSSL
+listener_manager.listener_added: 3
+listener_manager.listener_create_failure: 0
+== FILTERS
+envoy.filters.http.adaptive_concurrency
+envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/all/default/eg/http/httproute/default/fast
+envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/all/default/eg/http/httproute/default/slow
+envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/all/default/eg/http/httproute/default/stream
+{"ts":1798607731.263461,"level":"err","r":1,"file":"commonflags.go","line":161,"msg":"Error status 301"}
+== fast alone
+Code 200 : 2862 (95.4 %)
+Code 503 : 138 (4.6 %)
+All done 3000 calls (plus 30 warmup) 96.344 ms avg, 98.7 qps
+== fast beside slow
+Code 200 : 2965 (98.8 %)
+Code 503 : 35 (1.2 %)
+All done 3000 calls (plus 30 warmup) 99.753 ms avg, 98.8 qps
+-- slow itself
+Code 200 : 175 (22.4 %)
+Code 503 : 605 (77.6 %)
+All done 780 calls (plus 60 warmup) 450.028 ms avg, 17.7 qps
+== stream: 3 held
+Code 200 : 101 (50.5 %)
+Code 503 : 99 (49.5 %)
+All done 200 calls (plus 4 warmup) 6.190 ms avg, 9.8 qps
+-- fast meanwhile
+Code 200 : 1888 (95.4 %)
+Code 503 : 92 (4.6 %)
+All done 1980 calls (plus 30 warmup) 96.257 ms avg, 98.1 qps
+-- held
+Code 504 : 3 (100.0 %)
+All done 3 calls (plus 0 warmup) 15002.019 ms avg, 0.2 qps

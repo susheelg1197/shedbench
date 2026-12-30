@@ -1,0 +1,12 @@
+== POLICIES
+wide Accepted=True
+ws Accepted=True
+66f759bb083321b51631ba013822462a462fb602/1.41.0-dev/Clean/RELEASE/BoringSSL
+listener_manager.listener_added: 3
+listener_manager.listener_create_failure: 0
+/ws 3 sockets open: {503: 200}
+sockets alive after 30 s: 3
+/ws after closing: {200: 100}
+/wide 3 sockets open: {200: 200}
+sockets alive after 30 s: 3
+/wide after closing: {200: 100}

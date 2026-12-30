@@ -1,0 +1,74 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata: {name: eg}
+spec: {controllerName: gateway.envoyproxy.io/gatewayclass-controller}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata: {name: eg, namespace: default}
+spec:
+  gatewayClassName: eg
+  listeners: [{name: http, protocol: HTTP, port: 80}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fortio, namespace: default}
+spec:
+  selector: {matchLabels: {app: fortio}}
+  template:
+    metadata: {labels: {app: fortio}}
+    spec: {containers: [{name: fortio, image: "fortio/fortio:latest", args: [server], ports: [{containerPort: 8080}]}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fortio, namespace: default}
+spec: {selector: {app: fortio}, ports: [{port: 8080, targetPort: 8080}]}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: plain, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /plain}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: default, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /default}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: tuned, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /tuned}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: capped, namespace: default}
+spec:
+  parentRefs: [{name: eg}]
+  rules: [{matches: [{path: {type: PathPrefix, value: /capped}}], backendRefs: [{name: fortio, port: 8080}]}]
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: default, namespace: default}
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: default}]
+  adaptiveConcurrency: {}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: tuned, namespace: default}
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: tuned}]
+  adaptiveConcurrency: {minRTT: {requestCount: 500, minConcurrency: 50}}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata: {name: capped, namespace: default}
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: capped}]
+  adaptiveConcurrency: {maxConcurrencyLimit: 2, concurrencyLimitExceededStatus: 429}
