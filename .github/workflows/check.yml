@@ -1,0 +1,23 @@
+name: check
+on: {push: {branches: [try-gwlint]}}
+jobs:
+  own:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {step: [lint, gen-check, markdown, tests]}}
+    steps:
+    - uses: actions/checkout@v4
+      with: {path: sb}
+    - uses: actions/checkout@v4
+      with: {repository: envoyproxy/gateway, ref: '47915cf0b7c892860e05c59e212820c94e1065c5', path: gw, fetch-depth: 0}
+    - run: |
+        shopt -s dotglob; cp sb/change.patch $RUNNER_TEMP/; mv gw/* .; rm -rf sb gw
+        git apply --index $RUNNER_TEMP/change.patch; git -c user.name=t -c user.email=t@localhost commit -qm change
+    - uses: ./tools/github-actions/setup-deps
+    - if: matrix.step == 'lint'
+      run: IMAGE_PULL_POLICY=Always make generate-manifests && make lint-deps && make -k lint
+    - if: matrix.step == 'gen-check'
+      run: make -k gen-check
+    - if: matrix.step == 'markdown'
+      run: make lint.markdown
+    - if: matrix.step == 'tests'
+      run: make go.test.coverage
