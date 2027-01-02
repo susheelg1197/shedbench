@@ -5,13 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  python:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
-        part: [tests, light]
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
+        rate: ["20", "60"]
     env:
       UV_PYTHON: "3.12"
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
@@ -26,7 +26,7 @@ jobs:
         with:
           path: .try
           persist-credentials: false
-      - run: git apply --index .try/full.patch && git status --short | head -30
+      - run: git apply --index .try/try/full.patch && git status --short | head -30
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
@@ -36,18 +36,47 @@ jobs:
           rust-toolchain: "true"
       - run: .github/scripts/uv_sync_with_retries.sh --frozen --group ci --group proxy-dev --extra google --extra proxy --extra semantic-router --extra extra_proxy --extra proxy-runtime --extra utils
       - run: uv run --no-sync prisma generate --schema litellm/proxy/schema.prisma || echo FAILED prisma
-      - name: Router tests
-        if: matrix.part == 'tests'
+      - run: sudo apt-get install -y -q redis-server && sudo systemctl stop redis-server && redis-server --port 6392 --save "" --appendonly no --daemonize yes
+      - name: Proof
+        env:
+          RATE: ${{ matrix.rate }}
+          DURATION: "240"
         run: |
-          set -o pipefail
-          uv run --no-sync python -m pytest -q -n 4 tests/unit/router_utils tests/unit/router_rust 2>&1 | tail -60
-      - name: Light check
-        if: matrix.part == 'light'
-        run: |
-          set -o pipefail
-          git -c user.name=t -c user.email=t@example.invalid commit -qm t || echo nothing
-          uv run --no-sync python litellm/scripts/light_check.py --base "cb610dd1cceaaab847b4d190bdca064ea9de83b4" 2>&1 | tail -40
-  rust:
+          export PY="$PWD/.venv/bin/python" LITELLM_MASTER_KEY="sk-$(openssl rand -hex 12)" MOCK_API_KEY="$(openssl rand -hex 12)"
+          echo "0ab01ca7bddd25e334aa0390fed42ea1fd8425a8" > COMMIT
+          mv .git .git-away
+          "$PY" .try/try/mock.py > $RUNNER_TEMP/mock.log 2>&1 &
+          sleep 3
+          for i in 1 2 3; do echo "== RUN $i"; .try/try/run.sh fix "$PWD" && echo ok || { echo FAILED; tail -30 .try/try/proxy_fix.log; }; done
+  more:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      UV_PYTHON: "3.12"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: BerriAI/litellm
+          ref: "cb610dd1cceaaab847b4d190bdca064ea9de83b4"
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: .try
+          persist-credentials: false
+      - run: git apply --index .try/try/full.patch && git status --short | head -30
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/setup-uv-with-retries
+        with:
+          version: "0.10.9"
+          rust-toolchain: "true"
+      - run: .github/scripts/uv_sync_with_retries.sh --frozen --group ci --group proxy-dev --extra google --extra proxy --extra semantic-router --extra extra_proxy --extra proxy-runtime --extra utils
+      - run: uv run --no-sync prisma generate --schema litellm/proxy/schema.prisma || echo FAILED prisma
+      - run: uv run --no-sync python -m pytest -q -n 4 tests/unit/test_router tests/unit/redis/stores 2>&1 | tail -30
+  redis-store:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -55,16 +84,16 @@ jobs:
         with:
           repository: BerriAI/litellm
           ref: "cb610dd1cceaaab847b4d190bdca064ea9de83b4"
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           path: .try
           persist-credentials: false
-      - run: git apply .try/full.patch
+      - run: git apply --index .try/try/full.patch && git status --short | head -30
+      - run: sudo apt-get install -y -q redis-server && sudo systemctl stop redis-server
       - working-directory: litellm/rust
         run: |
           set -o pipefail
           rustup toolchain install --no-self-update
-          cargo fmt --all --check && echo fmt ok
-          cargo test -p litellm-router-core --locked 2>&1 | grep -v "\.\.\. ok" | tail -40
-          cargo clippy -p litellm-router-core --lib --locked -- -D warnings 2>&1 | tail -15
+          cargo test -p litellm-redis-store --locked 2>&1 | grep -vE "^test .* ok$" | tail -60
