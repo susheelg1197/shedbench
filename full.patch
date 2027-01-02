@@ -1,0 +1,1345 @@
+diff --git a/litellm/redis/stores/router_cooldowns/__init__.py b/litellm/redis/stores/router_cooldowns/__init__.py
+index 21b0ec0b..278f1b8d 100644
+--- a/litellm/redis/stores/router_cooldowns/__init__.py
++++ b/litellm/redis/stores/router_cooldowns/__init__.py
+@@ -30,6 +30,8 @@ class RouterCooldowns(Protocol):
+     def increment_allowed_fails(self, model_id: str, suffix: str | None, ttl: float) -> int: ...
+     async def async_put(self, model_id: str, value: CooldownCacheValue, ttl: float) -> None: ...
+     async def async_increment_allowed_fails(self, model_id: str, suffix: str | None, ttl: float) -> int: ...
++    async def async_claim_probe(self, model_id: str, ttl: float) -> int | None: ...
++    async def async_release_probe(self, model_id: str, token: int) -> None: ...
+     def active(self, model_ids: Sequence[str], *, batch: Batch) -> Awaitable[ActiveCooldowns]: ...
+     def active_sync(self, model_ids: Sequence[str]) -> ActiveCooldowns: ...
+     def minimum(self, model_ids: Sequence[str], default: float) -> float: ...
+@@ -73,6 +75,14 @@ class RouterCooldownStore:
+     async def async_increment_allowed_fails(self, model_id: str, suffix: str | None, ttl: float) -> int:
+         return await self._handle.async_increment_allowed_fails(model_id, suffix, ttl)
+ 
++    @with_service_target(ROUTER_COOLDOWNS_TARGET)
++    async def async_claim_probe(self, model_id: str, ttl: float) -> int | None:
++        return await self._handle.async_claim_probe(model_id, ttl)
++
++    @with_service_target(ROUTER_COOLDOWNS_TARGET)
++    async def async_release_probe(self, model_id: str, token: int) -> None:
++        await self._handle.async_release_probe(model_id, token)
++
+     @with_service_target(ROUTER_COOLDOWNS_TARGET)
+     def active(self, model_ids: Sequence[str], *, batch: Batch) -> Awaitable[ActiveCooldowns]:
+         """Declared now on the batch ``batch`` picks, so several reads can share one trip before any is awaited.
+diff --git a/litellm/redis/stores/router_cooldowns/handle.py b/litellm/redis/stores/router_cooldowns/handle.py
+index 67583d1a..e16b3c4d 100644
+--- a/litellm/redis/stores/router_cooldowns/handle.py
++++ b/litellm/redis/stores/router_cooldowns/handle.py
+@@ -18,6 +18,8 @@ class RouterCooldownsHandle(Protocol):
+     def async_increment_allowed_fails(
+         self, model_id: str, suffix: str | None, ttl_seconds: float
+     ) -> Awaitable[int]: ...
++    def async_claim_probe(self, model_id: str, ttl_seconds: float) -> Awaitable[int | None]: ...
++    def async_release_probe(self, model_id: str, token: int) -> Awaitable[None]: ...
+     def active(self, model_ids: Sequence[str], send: RustSend) -> RustPending[ActiveCooldowns]: ...
+     def active_sync(self, model_ids: Sequence[str]) -> Sequence[tuple[str, CooldownCacheValue]]: ...
+     def get_min_cooldown(self, model_ids: Sequence[str]) -> float | None: ...
+diff --git a/litellm/router_rust/core.py b/litellm/router_rust/core.py
+index b463b325..3f662bfd 100644
+--- a/litellm/router_rust/core.py
++++ b/litellm/router_rust/core.py
+@@ -307,6 +307,7 @@ from litellm.router_strategy.least_busy import (
+     picks_reserve,
+     release_started_attempt,
+ )
++from litellm.router_utils.cooldown_cache import current_probe_claims
+ from litellm.router_utils.cooldown_handlers import get_cooldown_deployment_info, mark_deployment_selection_failure
+ from litellm.router_utils.dynamic_queue import Succeeded
+ from litellm.router_utils.dynamic_queue_router import (
+@@ -3279,7 +3280,8 @@ class RustCore(
+         )
+         try:
+             with under_total_deadline(async_total_deadline()), routed_request_correlation(prepared):
+-                return await self._run_steps(driver, call)
++                async with self._cooldowns.probing():
++                    return await self._run_steps(driver, call)
+         except BaseException:
+             driver.clear_errors()
+             driver.close_route_phase()
+@@ -6061,6 +6063,16 @@ class _Driver:
+     async def attempt(self, step: Mapping[str, object]) -> Mapping[str, object]:
+         if self._passthrough is not None and not step.get("deployment_id"):
+             return await self._passthrough_attempt(step)
++        probes: Final = current_probe_claims()
++        deployment_id: Final = step.get("deployment_id")
++        if probes is None or not isinstance(deployment_id, str):
++            return await self._probe_free_attempt(step)
++        outcome: Final = await self._probe_free_attempt(step)
++        if outcome.get("ok") is True:
++            await probes.served(deployment_id)
++        return outcome
++
++    async def _probe_free_attempt(self, step: Mapping[str, object]) -> Mapping[str, object]:
+         with routed_attempt() as attempt:
+             resolved, lease = await self._resolve_pods(step, attempt.attempt_id)
+             try:
+diff --git a/litellm/router_rust/routing_stores.py b/litellm/router_rust/routing_stores.py
+index f3a6a485..e06cd0e7 100644
+--- a/litellm/router_rust/routing_stores.py
++++ b/litellm/router_rust/routing_stores.py
+@@ -15,7 +15,7 @@ from litellm.redis.stores.router_cooldowns import ROUTER_COOLDOWNS_TARGET
+ from litellm.redis.stores.router_usage import ROUTER_USAGE_TARGET, RouterUsage, UsageCounter
+ from litellm.redis.stores.router_usage.types import CounterKind
+ from litellm.router_utils import routing_prefetch
+-from litellm.router_utils.cooldown_cache import CooldownCache, CooldownCacheValue
++from litellm.router_utils.cooldown_cache import CooldownCache, CooldownCacheValue, current_probe_claims, half_open_id
+ from litellm.router_utils.health_state_cache import health_states_of
+ from litellm.router_utils.pre_call_checks.model_rate_limit_check import RoutingArgs
+ 
+@@ -166,9 +166,9 @@ class RoutingStores:
+         store: Final = self.cooldowns.cooldown_store
+         match step:
+             case CooldownsStep(ids=ids):
+-                return _aligned(ids, await routing_prefetch.read_cooldowns(store, ids, None))
++                return await self._cooldowns_seen(ids)
+             case PutCooldownStep(id=model_id, cooldown=cooldown, ttl=ttl):
+-                await store.async_put(model_id, _cooldown_value(cooldown), ttl)
++                await self.cooldowns.async_put(model_id, _cooldown_value(cooldown), ttl)
+                 return None
+             case IncrementAllowedFailsStep(id=model_id, suffix=suffix, ttl=ttl):
+                 return await store.async_increment_allowed_fails(model_id, suffix, ttl)
+@@ -190,6 +190,15 @@ class RoutingStores:
+             case _:
+                 assert_never(step)
+ 
++    async def _cooldowns_seen(self, ids: Sequence[str]) -> tuple[object, ...]:
++        store: Final = self.cooldowns.cooldown_store
++        claims: Final = current_probe_claims()
++        if claims is None or len(frozenset(ids)) < 2:
++            return _aligned(ids, await routing_prefetch.read_cooldowns(store, ids, None))
++        found: Final = await routing_prefetch.read_cooldowns(store, (*ids, *map(half_open_id, ids)), None)
++        seen: Final = await claims.gate(ids, dict(found))
++        return tuple(seen.get(model_id) for model_id in ids)
++
+     def answer_sync(self, step: StoreStep) -> object:
+         store: Final = self.cooldowns.cooldown_store
+         match step:
+diff --git a/litellm/router_utils/cooldown_cache.py b/litellm/router_utils/cooldown_cache.py
+index 30e683a9..1dcdaebd 100644
+--- a/litellm/router_utils/cooldown_cache.py
++++ b/litellm/router_utils/cooldown_cache.py
+@@ -1,24 +1,147 @@
+ from __future__ import annotations
+ 
++import asyncio
++import contextlib
+ import time
+-from collections.abc import Callable, Sequence
+-from typing import TYPE_CHECKING, Final
++from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping, Sequence
++from contextvars import ContextVar
++from typing import TYPE_CHECKING, Final, TypeVar
+ 
+ if TYPE_CHECKING:
+     from opentelemetry.trace import Span
+ 
++from litellm._logging import verbose_router_logger
+ from litellm.caching.redis_batch import Batch
+ from litellm.litellm_core_utils.sensitive_data_masker import SensitiveDataMasker
+ from litellm.redis.stores.router_cooldowns import CooldownCacheValue, RouterCooldowns
+ 
+-__all__: Final = ("CooldownCache", "CooldownCacheValue")
++__all__: Final = ("CooldownCache", "CooldownCacheValue", "ProbeClaims", "current_probe_claims", "half_open_id")
++
++_T = TypeVar("_T")
++
++_PROBE_CLAIMS: Final[ContextVar[ProbeClaims | None]] = ContextVar("cooldown_probe_claims", default=None)
++
++
++PROBE_HOLD: Final = "probe_hold"  # read by `CooldownValue::is_probe_hold` in router-core
++KUBERNETES_POD_ID_PREFIX: Final = "kubernetes_pod:"
++
++
++def half_open_id(model_id: str) -> str:
++    return f"{model_id}:half_open"
++
++
++def current_probe_claims() -> ProbeClaims | None:
++    return _PROBE_CLAIMS.get()
++
++
++_PROBE_DEADLINE_FLOOR: Final = 60.0
++_PROBE_DEADLINE_CEILING: Final = 600.0
++
++
++def _window(cooldown: CooldownCacheValue, opens: float, length: float) -> CooldownCacheValue:
++    return CooldownCacheValue(
++        exception_received=cooldown["exception_received"],
++        status_code=cooldown["status_code"],
++        timestamp=opens,
++        cooldown_time=length,
++    )
++
++
++async def _quietly(write: Awaitable[_T], what: str, model_id: str) -> tuple[_T] | None:
++    try:
++        return (await write,)
++    except Exception as e:  # noqa: BLE001  # a probe claim or release that fails routes as if no cooldown had ended
++        verbose_router_logger.debug("half-open probe %s failed for %s: %s", what, model_id, e)
++        return None
++
++
++class ProbeClaims:
++    def __init__(self, store: RouterCooldowns, clock: Callable[[], float]) -> None:
++        self._store: Final = store
++        self._clock: Final = clock
++        self._held: Mapping[str, int] = {}
++
++    @property
++    def holds_any(self) -> bool:
++        return bool(self._held)
++
++    async def gate(
++        self, model_ids: Sequence[str], found: Mapping[str, CooldownCacheValue]
++    ) -> Mapping[str, CooldownCacheValue]:
++        now: Final = self._clock()
++        cooling: Final = {
++            model_id: found[model_id]
++            for model_id in model_ids
++            if model_id in found and found[model_id]["timestamp"] + found[model_id]["cooldown_time"] > now
++        }
++        windows: Final = {
++            model_id: found[half_open_id(model_id)] for model_id in model_ids if half_open_id(model_id) in found
++        }
++        half_open: Final = {model_id: window for model_id, window in windows.items() if model_id not in cooling}
++        if not half_open or all(model_id in cooling or model_id in half_open for model_id in model_ids):
++            return cooling
++        refused: Final = {
++            model_id: CooldownCacheValue(
++                exception_received=window["exception_received"],
++                status_code=PROBE_HOLD,
++                timestamp=window["timestamp"],
++                cooldown_time=window["cooldown_time"],
++            )
++            for model_id, window in half_open.items()
++            if not await self._claim(model_id, window)
++        }
++        return {**cooling, **refused}
++
++    async def _claim(self, model_id: str, window: CooldownCacheValue) -> bool:
++        if model_id in self._held:
++            return True
++        deadline: Final = min(float(window["cooldown_time"]) / 2, _PROBE_DEADLINE_CEILING)
++        claimed: Final = await _quietly(self._store.async_claim_probe(model_id, deadline), "claim", model_id)
++        if claimed is None:
++            return True
++        token: Final = claimed[0]
++        if token is None:
++            return False
++        self._held = {**self._held, model_id: token}
++        return True
++
++    def _drop(self, model_id: str) -> int:
++        token: Final = self._held[model_id]
++        self._held = {held: kept for held, kept in self._held.items() if held != model_id}
++        return token
++
++    async def served(self, model_id: str) -> None:
++        if model_id not in self._held:
++            return
++        token: Final = self._drop(model_id)
++        cleared: Final = CooldownCacheValue(
++            exception_received="", status_code="", timestamp=self._clock(), cooldown_time=0
++        )
++        _ = await _quietly(self._store.async_put(half_open_id(model_id), cleared, 1.0), "restore", model_id)
++        _ = await _quietly(self._store.async_release_probe(model_id, token), "release", model_id)
++
++    async def release(self) -> None:
++        released: Final = self._held
++        self._held = {}
++        _ = await asyncio.gather(
++            *(
++                _quietly(self._store.async_release_probe(model_id, token), "release", model_id)
++                for model_id, token in released.items()
++            )
++        )
+ 
+ 
+ class CooldownCache:
+     def __init__(
+-        self, store: RouterCooldowns, default_cooldown_time: float, *, clock: Callable[[], float] | None = None
++        self,
++        store: RouterCooldowns,
++        default_cooldown_time: float,
++        *,
++        clock: Callable[[], float] | None = None,
++        probe_deadline: float = _PROBE_DEADLINE_FLOOR,
+     ) -> None:
+         self.cooldown_store: Final = store
++        self._probe_deadline: Final = probe_deadline
+         self._clock: Final = clock if clock is not None else lambda: time.time()
+         self.default_cooldown_time: Final = default_cooldown_time
+         self.exception_masker: Final = SensitiveDataMasker(
+@@ -36,6 +159,27 @@ class CooldownCache:
+             cooldown_time=ttl,
+         )
+         self.cooldown_store.put(model_id, value, ttl)
++        self.cooldown_store.put(half_open_id(model_id), *self._half_open(value, ttl))
++
++    async def async_put(self, model_id: str, value: CooldownCacheValue, ttl: float) -> None:
++        await self.cooldown_store.async_put(model_id, value, ttl)
++        if not model_id.startswith(KUBERNETES_POD_ID_PREFIX):
++            await self.cooldown_store.async_put(half_open_id(model_id), *self._half_open(value, ttl))
++
++    def _half_open(self, cooldown: CooldownCacheValue, ttl: float) -> tuple[CooldownCacheValue, float]:
++        length: Final = 2 * max(ttl, self._probe_deadline)
++        return _window(cooldown, cooldown["timestamp"] + ttl, length), ttl + length
++
++    @contextlib.asynccontextmanager
++    async def probing(self) -> AsyncGenerator[ProbeClaims]:
++        claims: Final = ProbeClaims(self.cooldown_store, self._clock)
++        token: Final = _PROBE_CLAIMS.set(claims)
++        try:
++            yield claims
++        finally:
++            _PROBE_CLAIMS.reset(token)
++            if claims.holds_any:
++                await asyncio.shield(claims.release())
+ 
+     async def async_get_active_cooldowns(
+         self, model_ids: Sequence[str], parent_otel_span: Span | None
+diff --git a/litellm/router_utils/kubernetes_pod_discovery.py b/litellm/router_utils/kubernetes_pod_discovery.py
+index a27503ee..a881a53b 100644
+--- a/litellm/router_utils/kubernetes_pod_discovery.py
++++ b/litellm/router_utils/kubernetes_pod_discovery.py
+@@ -40,6 +40,7 @@ from litellm.constants import (
+ from litellm.litellm_core_utils.attempt_settlement import release_in_background
+ from litellm.litellm_core_utils.core_helpers import as_str_mapping
+ from litellm.redis.stores.router_pod_sessions import PodReservation, PodReservationFailure, RouterPodSessionStore
++from litellm.router_utils.cooldown_cache import KUBERNETES_POD_ID_PREFIX
+ from litellm.router_utils.pre_call_checks.deployment_affinity_check import DeploymentAffinityCheck
+ 
+ if TYPE_CHECKING:
+@@ -104,7 +105,7 @@ class KubernetesPod:
+ 
+     @property
+     def counter_id(self) -> str:
+-        return f"kubernetes_pod:{self.deployment_id}:{self.service_host}:{self.port}:{self.ip}"
++        return f"{KUBERNETES_POD_ID_PREFIX}{self.deployment_id}:{self.service_host}:{self.port}:{self.ip}"
+ 
+ 
+ def _retry_count_from_metadata(metadata: object) -> int | None:
+diff --git a/litellm/router_utils/routing_prefetch.py b/litellm/router_utils/routing_prefetch.py
+index bde180e6..bc925612 100644
+--- a/litellm/router_utils/routing_prefetch.py
++++ b/litellm/router_utils/routing_prefetch.py
+@@ -12,6 +12,7 @@ from litellm._logging import verbose_router_logger
+ from litellm.caching.redis_batch import Batch, active_request_redis_batches
+ from litellm.redis.stores.router_cooldowns import ROUTER_COOLDOWNS_TARGET, ActiveCooldowns, RouterCooldowns
+ from litellm.redis.stores.router_usage import ROUTER_USAGE_TARGET, RouterUsage, UsageCounter, UsageRead
++from litellm.router_utils.cooldown_cache import half_open_id
+ 
+ _USAGE_SLOT: Final = "routing_read"
+ _COOLDOWNS_SLOT: Final = "routing_cooldowns"
+@@ -43,8 +44,10 @@ def arm_cooldowns(store: RouterCooldowns, model_ids: Sequence[str]) -> None:
+     request: Final = active_request_redis_batches()
+     if request is None or not store.has_redis or _COOLDOWNS_SLOT in request.prefetched:
+         return
+-    result: Final = store.active(model_ids, batch=Batch.PRE_CALL)
+-    request.prefetched[_COOLDOWNS_SLOT] = ArmedCooldowns(frozenset(model_ids), result)
++    windows: Final = map(half_open_id, model_ids) if len(frozenset(model_ids)) > 1 else ()
++    read: Final = (*model_ids, *windows)
++    result: Final = store.active(read, batch=Batch.PRE_CALL)
++    request.prefetched[_COOLDOWNS_SLOT] = ArmedCooldowns(frozenset(read), result)
+ 
+ 
+ def armed() -> bool:
+diff --git a/litellm/rust/crates/python-bridge/src/redis/store/router_cooldowns.rs b/litellm/rust/crates/python-bridge/src/redis/store/router_cooldowns.rs
+index 4aeb4f35..11c688d0 100644
+--- a/litellm/rust/crates/python-bridge/src/redis/store/router_cooldowns.rs
++++ b/litellm/rust/crates/python-bridge/src/redis/store/router_cooldowns.rs
+@@ -130,6 +130,31 @@ impl RustRouterCooldowns {
+         })
+     }
+ 
++    fn async_claim_probe<'py>(
++        &self,
++        py: Python<'py>,
++        model_id: String,
++        ttl_seconds: f64,
++    ) -> PyResult<Bound<'py, PyAny>> {
++        let store = self.0.clone();
++        let ttl = duration(ttl_seconds)?;
++        redis_async(py, "async_set_cache", kind_error, async move {
++            store.claim_probe(&model_id, ttl).await
++        })
++    }
++
++    fn async_release_probe<'py>(
++        &self,
++        py: Python<'py>,
++        model_id: String,
++        token: i64,
++    ) -> PyResult<Bound<'py, PyAny>> {
++        let store = self.0.clone();
++        redis_async(py, "async_delete_cache", kind_error, async move {
++            store.release_probe(&model_id, token).await
++        })
++    }
++
+     /// The deployments still cooling down, read on the batch `send` picks.
+     fn active(&self, model_ids: Vec<String>, send: &RustSend) -> PyResult<RustPending> {
+         let active = self.0.active(send.send(), &model_ids).map_err(kind_error)?;
+diff --git a/litellm/rust/crates/redis-store/src/router_cooldowns/keys.rs b/litellm/rust/crates/redis-store/src/router_cooldowns/keys.rs
+index 128b6e6d..fa5d5045 100644
+--- a/litellm/rust/crates/redis-store/src/router_cooldowns/keys.rs
++++ b/litellm/rust/crates/redis-store/src/router_cooldowns/keys.rs
+@@ -15,3 +15,7 @@ pub(super) fn allowed_fails(model_id: &str, suffix: Option<&str>) -> String {
+         None => format!("deployment:{model_id}:allowed_fails"),
+     }
+ }
++
++pub(super) fn probe(model_id: &str) -> String {
++    format!("deployment:{model_id}:probe")
++}
+diff --git a/litellm/rust/crates/redis-store/src/router_cooldowns/mod.rs b/litellm/rust/crates/redis-store/src/router_cooldowns/mod.rs
+index 3548699c..eb618f89 100644
+--- a/litellm/rust/crates/redis-store/src/router_cooldowns/mod.rs
++++ b/litellm/rust/crates/redis-store/src/router_cooldowns/mod.rs
+@@ -16,6 +16,9 @@ use crate::{
+ const MAX_CORRECTED_TTL: Duration = Duration::from_secs(60);
+ const CORRECTION_SLACK: Duration = Duration::from_secs(5);
+ 
++const RELEASE_PROBE: &str =
++    "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0";
++
+ /// One router's cooldowns and allowed-fails counters: memory per router, Redis shared by every pod.
+ pub struct RouterCooldowns {
+     cooldowns: DualCache<Cooldown, BatchReads>,
+@@ -126,6 +129,61 @@ impl RouterCooldowns {
+         }
+     }
+ 
++    /// The one probe of a deployment whose cooldown ended: the claim's token for the single caller across
++    /// every pod sharing Redis that took it, held until `release_probe` with that token or `ttl`. None also
++    /// when Redis holds a new cooldown, which this router's throttled reads can miss for a second.
++    pub async fn claim_probe(&self, model_id: &str, ttl: Duration) -> Result<Option<i64>, Error> {
++        let key = keys::probe(model_id);
++        let token = (uuid::Uuid::new_v4().as_u128() as i64) & i64::MAX;
++        let Some(client) = self.redis.client() else {
++            let held = self
++                .fails
++                .memory()
++                .update(&key, Some(ttl), |held| Ok(held.unwrap_or(token)))?;
++            return Ok((held == token).then_some(token));
++        };
++        let whole_seconds = ttl.max(Duration::from_secs(1));
++        let claimed = client
++            .send(commands::set_nx(&key, token, whole_seconds))
++            .await?;
++        if !claimed {
++            return Ok(None);
++        }
++        let cooldown = self
++            .cooldowns
++            .get(None, &keys::cooldown(model_id), None)
++            .await?;
++        if let Some(cooldown) = cooldown
++            && self.correct(model_id, &cooldown, self.cooldowns.now())?
++        {
++            if let Err(error) = self.release_probe(model_id, token).await {
++                crate::failure_log::redis_failure!(
++                    &error,
++                    "a refused probe claim was not released and lapses at its ttl"
++                );
++            }
++            return Ok(None);
++        }
++        Ok(Some(token))
++    }
++
++    /// Frees the claim only while it is still `token`'s, so a claim that expired and was taken again stays.
++    pub async fn release_probe(&self, model_id: &str, token: i64) -> Result<(), Error> {
++        let key = keys::probe(model_id);
++        let Some(client) = self.redis.client() else {
++            let memory = self.fails.memory();
++            let _guard = memory.guard();
++            if memory.get(&key)? == Some(token) {
++                memory.delete(&key)?;
++            }
++            return Ok(());
++        };
++        let _: i64 = client
++            .send(commands::eval_source(RELEASE_PROBE, &[key.as_str()], token))
++            .await?;
++        Ok(())
++    }
++
+     /// The deployments still cooling down, read on the batch `send` picks. An entry whose cooldown
+     /// already ended is dropped from memory, and one memory would keep past its end is shortened, at
+     /// most to 60 s.
+diff --git a/litellm/rust/crates/redis-store/tests/router_cooldowns.rs b/litellm/rust/crates/redis-store/tests/router_cooldowns.rs
+index 8a7ea0b0..a17474ed 100644
+--- a/litellm/rust/crates/redis-store/tests/router_cooldowns.rs
++++ b/litellm/rust/crates/redis-store/tests/router_cooldowns.rs
+@@ -668,3 +668,156 @@ async fn a_breaker_refusal_of_a_declared_read_does_not_hold_back_the_next_read()
+         vec![(case.model_id.to_owned(), case.cooldown.clone())]
+     );
+ }
++
++fn shared_routers(deployment: &RedisDeployment) -> [std::sync::Arc<RouterCooldowns>; 2] {
++    [(), ()].map(|()| {
++        std::sync::Arc::new(RouterCooldowns::new(
++            Some(remote(connect(deployment))),
++            POLICY,
++        ))
++    })
++}
++
++#[rstest]
++#[tokio::test]
++async fn a_second_router_cannot_claim_a_probe_another_router_holds(
++    #[values(Topology::Standalone, Topology::Cluster)] topology: Topology,
++) {
++    let deployment = RedisDeployment::start(topology).await.unwrap();
++    let [first, second] = shared_routers(&deployment);
++    let ttl = Duration::from_secs(60);
++
++    let held = first.claim_probe("dep-a", ttl).await.unwrap();
++    let refused = second.claim_probe("dep-a", ttl).await.unwrap();
++    let other_deployment = second.claim_probe("dep-b", ttl).await.unwrap();
++
++    assert!(held.is_some());
++    assert_eq!(refused, None);
++    assert!(other_deployment.is_some());
++}
++
++#[rstest]
++#[case::still_cooling(fixture_clock(), false)]
++#[case::ended(std::sync::Arc::new(|| Duration::from_secs(1_730_000_100)), true)]
++#[tokio::test]
++async fn a_claim_is_refused_while_redis_holds_a_cooldown_this_router_missed(
++    #[values(Topology::Standalone, Topology::Cluster)] topology: Topology,
++    #[case] now: litellm_redis_store::Clock,
++    #[case] claimed: bool,
++) {
++    let deployment = RedisDeployment::start(topology).await.unwrap();
++    let raw = connect(&deployment);
++    let [probing, stale] = [(), ()].map(|()| {
++        std::sync::Arc::new(RouterCooldowns::with_clock(
++            Some(remote(connect(&deployment))),
++            POLICY,
++            now.clone(),
++        ))
++    });
++    let case = &cooldowns()[0];
++    let ttl = Duration::from_secs(60);
++    let models = [case.model_id.to_owned()];
++
++    let held = probing.claim_probe(case.model_id, ttl).await.unwrap();
++    let before = read_active(&stale, &models).await;
++    probing
++        .put(case.model_id, &case.cooldown, ttl)
++        .await
++        .unwrap();
++    probing
++        .release_probe(case.model_id, held.unwrap())
++        .await
++        .unwrap();
++    let throttled = read_active(&stale, &models).await;
++    let token = stale.claim_probe(case.model_id, ttl).await.unwrap();
++
++    let probe_key = format!("deployment:{}:probe", case.model_id);
++    let left: Option<String> = raw.send(commands::get(&probe_key)).await.unwrap();
++    assert_eq!((before.len(), throttled.len()), (0, 0));
++    assert_eq!((token.is_some(), left.is_some()), (claimed, claimed));
++}
++
++#[rstest]
++#[tokio::test]
++async fn a_probe_claim_lapses_after_its_ttl(
++    #[values(Topology::Standalone, Topology::Cluster)] topology: Topology,
++) {
++    let deployment = RedisDeployment::start(topology).await.unwrap();
++    let [first, second] = shared_routers(&deployment);
++
++    let held = first
++        .claim_probe("dep-a", Duration::from_secs(1))
++        .await
++        .unwrap();
++    tokio::time::sleep(Duration::from_millis(1_200)).await;
++    let after_ttl = second
++        .claim_probe("dep-a", Duration::from_secs(60))
++        .await
++        .unwrap();
++
++    assert!(held.is_some());
++    assert!(after_ttl.is_some());
++    assert_ne!(held, after_ttl);
++}
++
++#[rstest]
++#[tokio::test]
++async fn a_lapsed_claims_token_cannot_free_the_claim_taken_after_it(
++    #[values(Topology::Standalone, Topology::Cluster)] topology: Topology,
++) {
++    let deployment = RedisDeployment::start(topology).await.unwrap();
++    let raw = connect(&deployment);
++    let [first, second] = shared_routers(&deployment);
++
++    let stale = first
++        .claim_probe("dep-a", Duration::from_secs(1))
++        .await
++        .unwrap()
++        .unwrap();
++    tokio::time::sleep(Duration::from_millis(1_200)).await;
++    let newer = second
++        .claim_probe("dep-a", Duration::from_secs(60))
++        .await
++        .unwrap()
++        .unwrap();
++    first.release_probe("dep-a", stale).await.unwrap();
++    let while_newer_held = first
++        .claim_probe("dep-a", Duration::from_secs(60))
++        .await
++        .unwrap();
++    let stored: Option<String> = raw
++        .send(commands::get("deployment:dep-a:probe"))
++        .await
++        .unwrap();
++    second.release_probe("dep-a", newer).await.unwrap();
++    let after_release = first
++        .claim_probe("dep-a", Duration::from_secs(60))
++        .await
++        .unwrap();
++
++    assert_eq!(while_newer_held, None);
++    assert_eq!(stored, Some(newer.to_string()));
++    assert!(after_release.is_some());
++}
++
++#[rstest]
++#[tokio::test]
++async fn a_router_without_redis_holds_one_probe_claim_per_token_until_its_ttl() {
++    let time = StepClock::at(1_730_000_000.75);
++    let store = std::sync::Arc::new(RouterCooldowns::with_clock(None, POLICY, time.clock()));
++    let ttl = Duration::from_secs(60);
++
++    let stale = store.claim_probe("dep-a", ttl).await.unwrap().unwrap();
++    let refused = store.claim_probe("dep-a", ttl).await.unwrap();
++    time.advance(ttl);
++    let newer = store.claim_probe("dep-a", ttl).await.unwrap().unwrap();
++    store.release_probe("dep-a", stale).await.unwrap();
++    let after_stale_release = store.claim_probe("dep-a", ttl).await.unwrap();
++    store.release_probe("dep-a", newer).await.unwrap();
++    let after_release = store.claim_probe("dep-a", ttl).await.unwrap();
++
++    assert_eq!(refused, None);
++    assert_ne!(stale, newer);
++    assert_eq!(after_stale_release, None);
++    assert!(after_release.is_some());
++}
+diff --git a/litellm/rust/crates/router-core/src/call.rs b/litellm/rust/crates/router-core/src/call.rs
+index 8006a4e0..4a14e0f3 100644
+--- a/litellm/rust/crates/router-core/src/call.rs
++++ b/litellm/rust/crates/router-core/src/call.rs
+@@ -1134,9 +1134,12 @@ impl<H: RouterHost> Call<'_, H> {
+             .cooling(&ids, !skip_batch_only)
+             .await
+             .unwrap_or_default();
+-        let remaining = ids
+-            .iter()
+-            .any(|id| !excluded.contains(id) && !cooling.iter().any(|(cooled, _)| cooled == id));
++        let remaining = ids.iter().any(|id| {
++            !excluded.contains(id)
++                && !cooling
++                    .iter()
++                    .any(|(cooled, value)| cooled == id && !value.is_probe_hold())
++        });
+         Ok(remaining.then(|| Next::Failover(target.group.clone(), excluded.into())))
+     }
+ 
+@@ -1642,8 +1645,12 @@ impl<H: RouterHost> Call<'_, H> {
+         if !snapshot.settings.enable_pre_call_checks {
+             return 0;
+         }
++        let counting = SelectInputs {
++            keep_probed: true,
++            ..inputs.clone()
++        };
+         let candidates = match self
+-            .select_candidates(snapshot, op, request, group, inputs)
++            .select_candidates(snapshot, op, request, group, &counting)
+             .await
+         {
+             Ok(c) if !c.kind.is_single() => c,
+@@ -1656,6 +1663,9 @@ impl<H: RouterHost> Call<'_, H> {
+             .iter()
+             .filter(|d| !serving.contains(&d.id))
+             .count();
++        if !serving.iter().any(|id| id == refused) {
++            inputs.refused_ids.push(refused.to_owned());
++        }
+         inputs.refused_ids.extend(serving);
+         untried
+     }
+diff --git a/litellm/rust/crates/router-core/src/health.rs b/litellm/rust/crates/router-core/src/health.rs
+index 63ce0df5..107c7db1 100644
+--- a/litellm/rust/crates/router-core/src/health.rs
++++ b/litellm/rust/crates/router-core/src/health.rs
+@@ -70,6 +70,14 @@ pub struct CooldownValue {
+     pub cooldown_time: f64,
+ }
+ 
++impl CooldownValue {
++    /// The host's answer for a deployment whose cooldown is over but which another request is
++    /// probing: skipped while any other deployment can serve the request.
++    pub(crate) fn is_probe_hold(&self) -> bool {
++        self.status_code == "probe_hold"
++    }
++}
++
+ fn whole_as_int<S: serde::Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+     if value.fract() == 0.0 && value.abs() < i64::MAX as f64 {
+         serializer.serialize_i64(*value as i64)
+@@ -443,8 +451,8 @@ impl<'a, C: RouterCache> Health<'a, C> {
+         &self,
+         ids: &[String],
+     ) -> Result<Vec<(String, CooldownValue)>, Error> {
+-        let values = self.cache.get_cooldowns(ids).await?;
+         let now = self.now();
++        let values = self.cache.get_cooldowns(ids).await?;
+         Ok(ids
+             .iter()
+             .zip(values)
+@@ -475,7 +483,8 @@ impl<'a, C: RouterCache> Health<'a, C> {
+             .filter_map(|(id, batch_id)| {
+                 found
+                     .iter()
+-                    .find(|(cooled, _)| cooled == id || cooled == batch_id)
++                    .filter(|(cooled, _)| cooled == id || cooled == batch_id)
++                    .min_by_key(|(_, value)| value.is_probe_hold())
+                     .map(|(_, value)| (id.clone(), value.clone()))
+             })
+             .collect())
+@@ -921,6 +930,38 @@ mod tests {
+         Settings::new(&RouterConfig::default(), Arc::new(dynamic))
+     }
+ 
++    #[tokio::test]
++    async fn a_batch_cooldown_outweighs_a_probe_hold() {
++        let cache = InMemoryRouterCache::default();
++        let health = health(&cache);
++        let cooldown = |status: &str| CooldownValue {
++            exception_received: String::new(),
++            status_code: status.to_owned(),
++            timestamp: health.now(),
++            cooldown_time: 60.0,
++        };
++        let (minute, id) = (Duration::from_secs(60), "a".to_owned());
++        cache
++            .put_cooldown(&id, &cooldown("probe_hold"), minute)
++            .await
++            .unwrap();
++        let held = health
++            .cooling(std::slice::from_ref(&id), true)
++            .await
++            .unwrap();
++        cache
++            .put_cooldown(&batch_cooldown_id(&id), &cooldown("429"), minute)
++            .await
++            .unwrap();
++        let cooled = health
++            .cooling(std::slice::from_ref(&id), true)
++            .await
++            .unwrap();
++
++        assert!(held[0].1.is_probe_hold());
++        assert_eq!(cooled[0].1.status_code, "429");
++    }
++
+     #[rstest]
+     #[case::held(false, false, 1, true)]
+     #[case::caller_scoped(false, true, 1, false)]
+diff --git a/litellm/rust/crates/router-core/src/select.rs b/litellm/rust/crates/router-core/src/select.rs
+index 6e9d0c1e..d18848b3 100644
+--- a/litellm/rust/crates/router-core/src/select.rs
++++ b/litellm/rust/crates/router-core/src/select.rs
+@@ -133,6 +133,9 @@ pub(crate) struct SelectInputs {
+     /// Stop before the plugins, order and skip filters: the group less cooldowns and blocked
+     /// deployments, which `_async_get_healthy_deployments` counts when deciding whether to retry.
+     pub count_only: bool,
++    /// Leave the deployments under probe among the candidates, to count what a refused request has
++    /// left to try.
++    pub keep_probed: bool,
+     /// The level's name, which an endpoint refusal reads (`endpoint_selection(model=...)`): the
+     /// name before pre-routing replaced it.
+     pub requested: Option<String>,
+@@ -482,6 +485,10 @@ impl<H: RouterHost> Call<'_, H> {
+             let ids: Vec<String> = all.iter().map(|d| d.id.clone()).collect();
+             self.health().cooling(&ids, !skip_batch_only).await?
+         };
++        let (held, cooling): (Vec<_>, Vec<_>) = cooling
++            .into_iter()
++            .partition(|(_, value)| value.is_probe_hold());
++        let is_held = |d: &Deployment| held.iter().any(|(id, _)| *id == d.id);
+         // Health-check filtering runs before the cooldown filter, except for a deployment named
+         // by its id and the healthy count a retry decision reads.
+         let checked = if resolution.kind.is_single() || inputs.count_only {
+@@ -616,6 +623,9 @@ impl<H: RouterHost> Call<'_, H> {
+             } else {
+                 PreCallFacts::default()
+             };
++            if healthy.iter().any(|d| !is_held(d)) {
++                healthy.retain(|d| !is_held(d));
++            }
+             // Only a priority group narrows a listed pass-through pick by order.
+             let priority = resolution.kind == ResolveKind::RoutingGroup
+                 && registry.routing_groups().iter().any(|g| {
+@@ -774,6 +784,29 @@ impl<H: RouterHost> Call<'_, H> {
+             healthy = without_deployments_that_cannot_batch(request, &all, healthy);
+         }
+ 
++        // A deployment under probe is skipped here, past the filters, so a request only it can
++        // serve still reaches it.
++        let order_without_held = inputs.target_order.or(request_order).or_else(|| {
++            healthy
++                .iter()
++                .filter(|d| !is_held(d))
++                .filter_map(|d| d.order())
++                .min()
++        });
++        let has_other = healthy.iter().any(|d| {
++            !is_held(d)
++                && !request.excluded_ids.contains(&d.id)
++                && !inputs.excluded_ids.contains(&d.id)
++                && !inputs.refused_ids.contains(&d.id)
++                && !inputs.skipped_ids.contains(&d.id)
++                && !request.retry_skipped_ids.contains(&d.id)
++                && order_without_held.is_none_or(|order| d.order() == Some(order))
++                && (request.pass_through != Some(PassThrough::Healthy) || uses_pass_through(d))
++        });
++        if has_other && !inputs.keep_probed {
++            healthy.retain(|d| !is_held(d));
++        }
++
+         if let Some(pinned) = [
+             request.pinned_deployment_id.as_deref(),
+             preferred.as_deref(),
+diff --git a/litellm/rust/crates/router-core/tests/call_loop.rs b/litellm/rust/crates/router-core/tests/call_loop.rs
+index cefb389e..e72597e4 100644
+--- a/litellm/rust/crates/router-core/tests/call_loop.rs
++++ b/litellm/rust/crates/router-core/tests/call_loop.rs
+@@ -3,7 +3,10 @@
+ 
+ use std::{
+     collections::{BTreeSet, HashMap, VecDeque},
+-    sync::Arc,
++    sync::{
++        Arc,
++        atomic::{AtomicU64, Ordering},
++    },
+     time::Duration,
+ };
+ 
+@@ -111,6 +114,8 @@ struct RecordingCache {
+     cooldown_reads: Mutex<Vec<Vec<String>>>,
+     held: Mutex<HashMap<String, CooldownValue>>,
+     health_reads: Mutex<u32>,
++    /// A clock every cooldown read moves on by a minute.
++    slows: Mutex<Option<Arc<AtomicU64>>>,
+ }
+ 
+ impl RecordingCache {
+@@ -150,6 +155,9 @@ impl RouterCache for RecordingCache {
+     ) -> Result<Vec<Option<CooldownValue>>, litellm_cache::Error> {
+         self.cooldown_reads.lock().push(ids.to_vec());
+         let stored = self.inner.get_cooldowns(ids).await?;
++        if let Some(clock) = self.slows.lock().as_ref() {
++            clock.fetch_add(60, Ordering::Relaxed);
++        }
+         let held = self.held.lock();
+         Ok(ids
+             .iter()
+@@ -6580,6 +6588,42 @@ impl litellm_router_core::health::Clock for StoppedClock {
+     }
+ }
+ 
++struct SharedClock(Arc<AtomicU64>);
++
++impl litellm_router_core::health::Clock for SharedClock {
++    fn now(&self) -> std::time::SystemTime {
++        std::time::UNIX_EPOCH + Duration::from_secs(self.0.load(Ordering::Relaxed))
++    }
++}
++
++#[tokio::test]
++async fn a_cooldown_that_ends_while_it_is_read_still_counts() {
++    let config: RouterConfig = serde_json::from_value(json!({
++        "model_list": [
++            {"model_name": "chat", "litellm_params": {"model": "openai/a"}, "model_info": {"id": "a"}},
++            {"model_name": "chat", "litellm_params": {"model": "openai/b"}, "model_info": {"id": "b"}},
++        ]
++    }))
++    .unwrap();
++    let now = Arc::new(AtomicU64::new(utc_hour(10)));
++    let host = ScriptedHost::default();
++    *host.cache.slows.lock() = Some(now.clone());
++    for id in ["a", "b"] {
++        host.cache.hold_cooldown(id, utc_hour(10) as f64, 30.0);
++    }
++    let router = Router::builder(config, RouterDynamicConfig::default())
++        .randomness(Arc::new(SeededRandomness::new(7)))
++        .clock(Arc::new(SharedClock(now)))
++        .build()
++        .unwrap();
++
++    let picked = router
++        .select(&host, &Op::from("acompletion"), &request_for("chat"))
++        .await;
++
++    assert!(picked.is_err());
++}
++
+ fn utc_hour(hour: u64) -> u64 {
+     1_767_225_600 + hour * 3_600
+ }
+diff --git a/litellm/rust_bridge/_rust.pyi b/litellm/rust_bridge/_rust.pyi
+index ce7789bd..37019e51 100644
+--- a/litellm/rust_bridge/_rust.pyi
++++ b/litellm/rust_bridge/_rust.pyi
+@@ -471,6 +471,8 @@ class RustRouterCooldowns:
+     def increment_allowed_fails(self, model_id: str, suffix: str | None, ttl_seconds: float) -> int: ...
+     def async_put(self, model_id: str, cooldown: Mapping[str, object], ttl_seconds: float) -> Future[None]: ...
+     def async_increment_allowed_fails(self, model_id: str, suffix: str | None, ttl_seconds: float) -> Future[int]: ...
++    def async_claim_probe(self, model_id: str, ttl_seconds: float) -> Future[int | None]: ...
++    def async_release_probe(self, model_id: str, token: int) -> Future[None]: ...
+     def active(self, model_ids: Sequence[str], send: RustSend) -> RustPending[list[tuple[str, _NativeCooldown]]]: ...
+     def active_sync(self, model_ids: Sequence[str]) -> list[tuple[str, _NativeCooldown]]: ...
+     def get_min_cooldown(self, model_ids: Sequence[str]) -> float | None: ...
+diff --git a/tests/unit/router_rust/test_routing_stores.py b/tests/unit/router_rust/test_routing_stores.py
+index 97a86edc..752c5496 100644
+--- a/tests/unit/router_rust/test_routing_stores.py
++++ b/tests/unit/router_rust/test_routing_stores.py
+@@ -1,4 +1,5 @@
+ import asyncio
++import time
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+ from typing import Final
+@@ -12,6 +13,7 @@ from litellm.redis.stores.router_usage import RouterUsageStore
+ from litellm.router_rust.routing_stores import (
+     CACHE_STEP,
+     AddRequestStep,
++    CooldownsStep,
+     HealthStates,
+     HealthStatesStep,
+     IncrementAllowedFailsStep,
+@@ -112,7 +114,7 @@ async def test_an_async_cooldown_step_waiting_on_redis_lets_other_requests_run(
+ 
+     assert handled == answer
+     assert handle.overlapped is True
+-    assert handle.targets == ["router_cooldowns"]
++    assert set(handle.targets) == {"router_cooldowns"}
+ 
+ 
+ @pytest.mark.asyncio
+@@ -165,3 +167,24 @@ async def test_a_failed_request_counts_one_request_and_no_tokens() -> None:
+     stores.answer_sync(counted)
+ 
+     assert await stores.answer(read) == (None, 2)
++
++
++@pytest.mark.asyncio
++async def test_asking_whether_a_kubernetes_pod_is_cooling_takes_no_probe_from_it() -> None:
++    cooldowns: Final = CooldownCache(
++        store=RouterCooldownStore(connect(None).router_cooldowns()), default_cooldown_time=60
++    )
++    stores: Final = RoutingStores(cooldowns, RouterUsageStore(connect(None).router_usage()), NoHealthStates())
++    pods: Final = ("kubernetes_pod:vllm:vllm.svc:8000:10.0.0.3", "kubernetes_pod:vllm:vllm.svc:8000:10.0.0.4")
++    cooldown: Final = {**_ENTRY, "timestamp": time.time(), "cooldown_time": 0.2}
++    put: Final = CACHE_STEP.validate_python({"op": "put_cooldown", "id": pods[0], "cooldown": cooldown, "ttl": 0.2})
++    assert isinstance(put, PutCooldownStep)
++    _ = await stores.answer(put)
++    await asyncio.sleep(0.4)
++
++    async with cooldowns.probing():
++        first: Final = await stores.answer(CooldownsStep(op="cooldowns", ids=pods))
++        async with cooldowns.probing():
++            second: Final = await stores.answer(CooldownsStep(op="cooldowns", ids=pods))
++
++    assert (first, second) == ((None, None), (None, None))
+diff --git a/tests/unit/router_utils/test_cooldown_cache.py b/tests/unit/router_utils/test_cooldown_cache.py
+index 23c88756..9fb30521 100644
+--- a/tests/unit/router_utils/test_cooldown_cache.py
++++ b/tests/unit/router_utils/test_cooldown_cache.py
+@@ -1,11 +1,16 @@
++import asyncio
++import contextlib
+ import time
+ from typing import Final
+ 
+ import pytest
+ 
++import litellm
++from litellm import Router
+ from litellm.redis.stores.connection import connect
+-from litellm.redis.stores.router_cooldowns import RouterCooldownStore
+-from litellm.router_utils.cooldown_cache import CooldownCache
++from litellm.redis.stores.router_cooldowns import CooldownCacheValue, RouterCooldownStore
++from litellm.router_utils.cooldown_cache import PROBE_HOLD, CooldownCache, ProbeClaims, half_open_id
++
+ 
+ @pytest.mark.parametrize("message", ("Short error", "Rate limit " + "secret" * 100))
+ @pytest.mark.parametrize("ttl", (None, 5.5, 30.0))
+@@ -55,3 +60,335 @@ def test_cooling_a_deployment_again_keeps_it_out_past_the_first_deadline() -> No
+     assert [
+         (model_id, value["exception_received"]) for model_id, value in cache.get_active_cooldowns(["dep"], None)
+     ] == [("dep", "second")]
++
++
++_COOLDOWN_SECONDS: Final = 60.0
++
++
++def _probe_router(
++    bad: str,
++    *,
++    bad_delay: float = 0.05,
++    alone: bool = False,
++    allowed_fails: int | None = None,
++    cooldown_time: float = 5,
++) -> Router:
++    deployments: Final = (
++        {
++            "model_name": "g",
++            "litellm_params": {"model": "openai/m", "mock_response": bad, "mock_delay": bad_delay, "weight": 999},
++            "model_info": {"id": "bad"},
++        },
++        {
++            "model_name": "g",
++            "litellm_params": {"model": "openai/m", "mock_response": "good", "weight": 1},
++            "model_info": {"id": "good"},
++        },
++    )
++    return Router(
++        model_list=list(deployments[:1] if alone else deployments),
++        num_retries=0,
++        cooldown_time=cooldown_time,
++        allowed_fails=allowed_fails,
++    )
++
++
++def _end_cooldown_now(
++    router: Router, cooldown_time: float = _COOLDOWN_SECONDS, probe_deadline: float = _COOLDOWN_SECONDS
++) -> None:
++    started: Final = time.time() - cooldown_time
++    cache: Final = CooldownCache(
++        router.health().cooldowns.cooldown_store, cooldown_time, clock=lambda: started, probe_deadline=probe_deadline
++    )
++    cache.add_deployment_to_cooldown("bad", Exception("rate limited"), 429, cooldown_time)
++
++
++async def _served_by(router: Router) -> str:
++    try:
++        response: Final = await router.acompletion(model="g", messages=[{"role": "user", "content": "hi"}])
++    except (litellm.RateLimitError, litellm.InternalServerError) as e:
++        if "this is a mock" not in str(e):
++            raise
++        return "bad"
++    return str(response.choices[0].message.content)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]  # a mocked ModelResponse
++
++
++async def _burst(router: Router, size: int) -> list[str]:
++    return list(await asyncio.gather(*(_served_by(router) for _ in range(size))))
++
++
++@pytest.mark.asyncio
++async def test_a_burst_after_a_cooldown_ends_reaches_the_deployment_once() -> None:
++    router: Final = _probe_router("litellm.RateLimitError")
++    _end_cooldown_now(router)
++
++    served: Final = await _burst(router, 20)
++    cooling: Final = await router.health().cooldowns.async_get_active_cooldowns(["bad"], None)
++
++    assert served.count("bad") == 1
++    assert [(model_id, value["status_code"]) for model_id, value in cooling] == [("bad", "429")]
++
++
++@pytest.mark.asyncio
++async def test_every_cooldown_the_router_sets_ends_in_one_probe() -> None:
++    cooldown_time: Final = 0.3
++    router: Final = _probe_router("litellm.RateLimitError", cooldown_time=cooldown_time)
++    assert await _served_by(router) == "bad"
++
++    per_readmission: Final[list[int]] = []  # mutable-ok: one count per readmission, in order
++    for _ in range(2):
++        await asyncio.sleep(cooldown_time + 0.1)
++        per_readmission.append((await _burst(router, 20)).count("bad"))
++
++    assert per_readmission == [1, 1]
++
++
++@pytest.mark.asyncio
++async def test_a_served_probe_restores_the_full_share() -> None:
++    router: Final = _probe_router("bad")
++    _end_cooldown_now(router)
++
++    while_probing: Final = await _burst(router, 10)
++    after_probe: Final = await _burst(router, 10)
++
++    assert while_probing.count("bad") == 1
++    assert after_probe.count("bad") >= 8
++
++
++@pytest.mark.asyncio
++async def test_a_failed_probe_the_router_does_not_cool_down_lets_the_next_request_probe() -> None:
++    router: Final = _probe_router("litellm.InternalServerError", allowed_fails=1000)
++    _end_cooldown_now(router)
++
++    served: Final = [await _served_by(router) for _ in range(5)]
++
++    assert served == ["bad"] * 5
++    assert await router.health().cooldowns.async_get_active_cooldowns(["bad"], None) == []
++
++
++@pytest.mark.asyncio
++async def test_a_lone_half_open_deployment_takes_every_request() -> None:
++    router: Final = _probe_router("bad", alone=True)
++    _end_cooldown_now(router)
++
++    assert await _burst(router, 5) == ["bad"] * 5
++
++
++@pytest.mark.asyncio
++async def test_a_half_open_deployment_takes_every_request_while_its_peer_cools_down() -> None:
++    router: Final = _probe_router("bad")
++    _end_cooldown_now(router)
++    router.health().cooldowns.add_deployment_to_cooldown("good", Exception("rate limited"), 429, _COOLDOWN_SECONDS)
++
++    assert await _burst(router, 5) == ["bad"] * 5
++
++
++@pytest.mark.parametrize(
++    ("bad", "good", "settings", "request_fields"),
++    (
++        pytest.param({}, {"model_info": {"id": "good", "blocked": True}}, {}, {}, id="paused"),
++        pytest.param(
++            {"tags": ["x"]},
++            {"tags": ["y"]},
++            {"enable_tag_filtering": True},
++            {"metadata": {"tags": ["x"]}},
++            id="other-tag",
++        ),
++        pytest.param(
++            {},
++            {"model_info": {"id": "good", "max_input_tokens": 5}},
++            {"enable_pre_call_checks": True},
++            {},
++            id="prompt-too-long",
++        ),
++    ),
++)
++@pytest.mark.asyncio
++async def test_a_request_only_the_probed_deployment_can_serve_is_not_refused(
++    bad: dict[str, object], good: dict[str, object], settings: dict[str, bool], request_fields: dict[str, object]
++) -> None:
++    router: Final = Router(
++        model_list=[
++            {
++                "model_name": "g",
++                "litellm_params": {"model": "openai/m", "mock_response": "bad", "mock_delay": 0.5, **bad},
++                "model_info": {"id": "bad"},
++            },
++            {
++                "model_name": "g",
++                "litellm_params": {
++                    "model": "openai/m-good",
++                    "mock_response": "good",
++                    **{key: value for key, value in good.items() if key != "model_info"},
++                },
++                "model_info": good.get("model_info", {"id": "good"}),
++            },
++        ],
++        num_retries=0,
++        **settings,
++    )
++    _end_cooldown_now(router)
++
++    async def served() -> str:
++        response: Final = await router.acompletion(
++            model="g", messages=[{"role": "user", "content": "word " * 50}], **request_fields
++        )
++        return str(response.choices[0].message.content)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]  # a mocked ModelResponse
++
++    assert await asyncio.gather(*(served() for _ in range(3))) == ["bad"] * 3
++
++
++@pytest.mark.asyncio
++async def test_a_first_choice_deployment_under_probe_gives_way_to_the_second_choice() -> None:
++    router: Final = Router(
++        model_list=[
++            {
++                "model_name": "g",
++                "litellm_params": {"model": "openai/m", "mock_response": name, "mock_delay": 0.2, "order": order},
++                "model_info": {"id": name},
++            }
++            for order, name in ((1, "bad"), (2, "good"))
++        ],
++        num_retries=0,
++    )
++    _end_cooldown_now(router)
++
++    assert sorted(await _burst(router, 5)) == ["bad", "good", "good", "good", "good"]
++
++
++@pytest.mark.parametrize(
++    "second_choices", ((), (("later", "openai/m-small", "litellm.ContextWindowExceededError", 0.05, 1, 2),))
++)
++@pytest.mark.asyncio
++async def test_a_prompt_the_peer_refuses_reaches_the_deployment_under_probe(
++    second_choices: tuple[tuple[str, str, str, float, int, int], ...],
++) -> None:
++    router: Final = Router(
++        model_list=[
++            {
++                "model_name": "g",
++                "litellm_params": {
++                    "model": model,
++                    "mock_response": reply,
++                    "mock_delay": delay,
++                    "weight": weight,
++                    "order": order,
++                },
++                "model_info": {"id": name},
++            }
++            for name, model, reply, delay, weight, order in (
++                ("bad", "openai/m", "bad", 1.0, 999, 1),
++                ("good", "openai/m-small", "litellm.ContextWindowExceededError", 0.05, 1, 1),
++                *second_choices,
++            )
++        ],
++        num_retries=1,
++        retry_after=0,
++        enable_pre_call_checks=True,
++    )
++    _end_cooldown_now(router)
++
++    assert await _burst(router, 3) == ["bad"] * 3
++
++
++@pytest.mark.asyncio
++async def test_a_cancelled_probe_hands_its_claim_back() -> None:
++    router: Final = _probe_router("bad", bad_delay=0.5)
++    _end_cooldown_now(router)
++    probe: Final = asyncio.create_task(_served_by(router))
++    await asyncio.sleep(0.05)
++
++    during_probe: Final = await _served_by(router)
++    _ = probe.cancel()
++    with contextlib.suppress(asyncio.CancelledError):
++        await probe
++
++    assert during_probe == "good"
++    assert await _served_by(router) == "bad"
++
++
++@pytest.mark.asyncio
++async def test_a_silent_probe_loses_its_claim_at_its_deadline() -> None:
++    deadline: Final = 0.3
++    router: Final = _probe_router("bad", bad_delay=1.0)
++    _end_cooldown_now(router, deadline, probe_deadline=deadline)
++    probe: Final = asyncio.create_task(_served_by(router))
++    await asyncio.sleep(0.05)
++
++    before_deadline: Final = await _served_by(router)
++    await asyncio.sleep(deadline)
++    after_deadline: Final = await _served_by(router)
++
++    assert (before_deadline, after_deadline, await probe) == ("good", "bad", "bad")
++
++
++def _window_opened_at(opened: float) -> CooldownCacheValue:
++    return {"exception_received": "rate limited", "status_code": "429", "timestamp": opened, "cooldown_time": 120.0}
++
++
++@pytest.mark.asyncio
++async def test_two_workers_that_each_wrote_their_own_cooldown_claim_one_probe() -> None:
++    shared: Final = RouterCooldownStore(connect(None).router_cooldowns())
++    now: Final = time.time()
++    windows: Final = (_window_opened_at(now - 1.0), _window_opened_at(now - 0.2))
++
++    seen: Final = [
++        await ProbeClaims(shared, lambda: now).gate(["bad", "good"], {half_open_id("bad"): window})
++        for window in windows
++    ]
++
++    assert seen == [{}, {"bad": {**windows[1], "status_code": PROBE_HOLD}}]
++
++
++@pytest.mark.asyncio
++async def test_a_cooldown_that_ended_after_it_was_read_still_lets_only_one_probe_through() -> None:
++    shared: Final = RouterCooldownStore(connect(None).router_cooldowns())
++    now: Final = time.time()
++    window: Final = _window_opened_at(now - 0.01)
++    ended: Final[CooldownCacheValue] = {**window, "timestamp": now - 5.01, "cooldown_time": 5.0}
++
++    seen: Final = [
++        await ProbeClaims(shared, lambda: now).gate(["bad", "good"], {"bad": ended, half_open_id("bad"): window})
++        for _ in range(2)
++    ]
++
++    assert seen == [{}, {"bad": {**window, "status_code": PROBE_HOLD}}]
++
++
++class _DownRedis(RouterCooldownStore):
++    async def async_claim_probe(self, model_id: str, ttl: float) -> int | None:
++        raise ConnectionError("redis is down")
++
++
++@pytest.mark.asyncio
++async def test_a_probe_claim_that_errors_routes_as_if_no_cooldown_had_ended() -> None:
++    now: Final = time.time()
++    window: Final = _window_opened_at(now)
++
++    seen: Final = await ProbeClaims(_DownRedis(connect(None).router_cooldowns()), lambda: now).gate(
++        ["bad", "good"], {half_open_id("bad"): window}
++    )
++
++    assert seen == {}
++
++
++class _LeaseRecorder(RouterCooldownStore):
++    lease: float | None = None
++
++    async def async_claim_probe(self, model_id: str, ttl: float) -> int | None:
++        self.lease = ttl
++        return await super().async_claim_probe(model_id, ttl)
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize(("cooldown_time", "lease"), ((5.0, 60.0), (300.0, 300.0), (7 * 24 * 60 * 60.0, 600.0)))
++async def test_a_probe_claims_lease_follows_the_cooldown_up_to_ten_minutes(cooldown_time: float, lease: float) -> None:
++    store: Final = _LeaseRecorder(connect(None).router_cooldowns())
++    now: Final = time.time()
++    cache: Final = CooldownCache(store, cooldown_time, clock=lambda: now - cooldown_time)
++    cache.add_deployment_to_cooldown("bad", RuntimeError("rate limited"), 429, cooldown_time)
++    windows: Final = dict(cache.get_active_cooldowns([half_open_id("bad")], None))
++
++    seen: Final = await ProbeClaims(store, lambda: now).gate(["bad", "good"], windows)
++
++    assert (seen, store.lease) == ({}, lease)
+diff --git a/tests/unit/router_utils/test_routing_read_batch.py b/tests/unit/router_utils/test_routing_read_batch.py
+index 23e2d3fd..e5722e90 100644
+--- a/tests/unit/router_utils/test_routing_read_batch.py
++++ b/tests/unit/router_utils/test_routing_read_batch.py
+@@ -203,8 +203,13 @@ async def test_routing_takes_the_armed_cooldown_read_from_the_native_batch_once_
+         second: Final = await routing_prefetch.read_cooldowns(store, ["dep-a", "dep-b"], None)
+ 
+     assert armed
+-    assert declared_after_first == [("dep-a", "dep-b", "dep-c")]
+-    assert handle.declared == [("dep-a", "dep-b", "dep-c"), ("dep-a", "dep-b")], "a second read goes to the store"
++    assert declared_after_first == [
++        ("dep-a", "dep-b", "dep-c", "dep-a:half_open", "dep-b:half_open", "dep-c:half_open")
++    ]
++    assert handle.declared == [
++        ("dep-a", "dep-b", "dep-c", "dep-a:half_open", "dep-b:half_open", "dep-c:half_open"),
++        ("dep-a", "dep-b"),
++    ], "a second read goes to the store"
+     assert first == second == (("dep-a", store.snapshot()["dep-a"]),)
+     assert natives.built[0].events == ["flush_pre", "resolve"]
+ 

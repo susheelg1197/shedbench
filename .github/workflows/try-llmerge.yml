@@ -1,0 +1,70 @@
+name: try-llmerge
+on:
+  push:
+    branches: [try-llmerge]
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, light]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      UV_PYTHON: "3.12"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: BerriAI/litellm
+          ref: "cb610dd1cceaaab847b4d190bdca064ea9de83b4"
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: .try
+          persist-credentials: false
+      - run: git apply --index .try/full.patch && git status --short | head -30
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/setup-uv-with-retries
+        with:
+          version: "0.10.9"
+          rust-toolchain: "true"
+      - run: .github/scripts/uv_sync_with_retries.sh --frozen --group ci --group proxy-dev --extra google --extra proxy --extra semantic-router --extra extra_proxy --extra proxy-runtime --extra utils
+      - run: uv run --no-sync prisma generate --schema litellm/proxy/schema.prisma || echo FAILED prisma
+      - name: Router tests
+        if: matrix.part == 'tests'
+        run: |
+          set -o pipefail
+          uv run --no-sync python -m pytest -q -n 4 tests/unit/router_utils tests/unit/router_rust 2>&1 | tail -60
+      - name: Light check
+        if: matrix.part == 'light'
+        run: |
+          set -o pipefail
+          git -c user.name=t -c user.email=t@example.invalid commit -qm t || echo nothing
+          uv run --no-sync python litellm/scripts/light_check.py --base "cb610dd1cceaaab847b4d190bdca064ea9de83b4" 2>&1 | tail -40
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: BerriAI/litellm
+          ref: "cb610dd1cceaaab847b4d190bdca064ea9de83b4"
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: .try
+          persist-credentials: false
+      - run: git apply .try/full.patch
+      - working-directory: litellm/rust
+        run: |
+          set -o pipefail
+          rustup toolchain install --no-self-update
+          cargo fmt --all --check && echo fmt ok
+          cargo test -p litellm-router-core --locked 2>&1 | grep -v "\.\.\. ok" | tail -40
+          cargo clippy -p litellm-router-core --lib --locked -- -D warnings 2>&1 | tail -15
