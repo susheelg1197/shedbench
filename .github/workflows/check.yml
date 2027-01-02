@@ -3,52 +3,21 @@ on: {push: {branches: [try-gwlint]}}
 jobs:
   own:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-        - {v: old, s: e2e, k: v1.37.0, f: ipv4, p: default}
-        - {v: new, s: e2e, k: v1.34.11, f: ipv4, p: default}
-        - {v: new, s: e2e, k: v1.36.4, f: ipv6, p: default}
-        - {v: new, s: e2e, k: v1.37.0, f: dual, p: default}
-        - {v: new, s: e2e, k: v1.37.0, f: dual, p: gateway-namespace-mode}
-        - {v: new, s: e2e, k: v1.37.0, f: ipv4, p: xds-name-scheme-v2}
-        - {v: new, s: e2e, k: v1.37.0, f: ipv4, p: watch-namespaces}
-        - {v: new, s: e2e, k: v1.37.0, f: ipv4, p: debounce}
-        - {v: new, s: e2e, k: v1.37.0, f: ipv4, p: merge-backends}
-        - {v: new, s: e2e, k: v1.37.0, f: ipv4, p: endpoint-fast-path}
-        - {v: new, s: full, k: v1.34.11, f: ipv4, p: default}
-        - {v: new, s: full, k: v1.37.0, f: ipv4, p: default}
+    strategy: {fail-fast: false, matrix: {step: [lint, gen-check, markdown, tests]}}
     steps:
     - uses: actions/checkout@v4
       with: {path: sb}
     - uses: actions/checkout@v4
       with: {repository: envoyproxy/gateway, ref: '47915cf0b7c892860e05c59e212820c94e1065c5', path: gw, fetch-depth: 0}
     - run: |
-        shopt -s dotglob; cp sb/new.patch sb/old_filter.go.txt $RUNNER_TEMP/; mv gw/* .; rm -rf sb gw
-        git apply --index $RUNNER_TEMP/new.patch
-        if [ ${{ matrix.v }} = old ]; then cp $RUNNER_TEMP/old_filter.go.txt internal/xds/translator/adaptive_concurrency.go; git add -A; fi
-        git -c user.name=t -c user.email=t@localhost commit -qm change
+        shopt -s dotglob; cp sb/change.patch $RUNNER_TEMP/; mv gw/* .; rm -rf sb gw
+        git apply --index $RUNNER_TEMP/change.patch; git -c user.name=t -c user.email=t@localhost commit -qm change
     - uses: ./tools/github-actions/setup-deps
-    - if: matrix.s == 'e2e' || matrix.s == 'full'
-      uses: ./tools/github-actions/reclaim-storage
-    - if: matrix.s == 'golden'
-      run: |
-        go test ./internal/xds/translator/ -run 'TestTranslateXds' -override-testdata 2>&1 | tail -20 || echo FAILED
-        git add -A; echo "== DIFF"; git diff --cached | base64 -w 200; echo "== END"
-        go test -count=1 ./internal/xds/... 2>&1 | tail -20
-    - if: matrix.s == 'e2e'
-      env: {IMAGE_PULL_POLICY: IfNotPresent, KIND_NODE_TAG: '${{ matrix.k }}', KUBE_DEPLOY_PROFILE: '${{ matrix.p }}', IP_FAMILY: '${{ matrix.f }}', E2E_RUN_TEST: AdaptiveConcurrency, E2E_CLEANUP: "false"}
-      run: |
-        make create-cluster kube-install-image kube-deploy install-ratelimit install-eg-addons kube-install-examples-image enable-simple-extension-server e2e-prepare
-        for i in 1 2 3 4; do echo "== RUN $i"; make run-e2e > $RUNNER_TEMP/o.txt 2>&1 && echo "exit 0" || echo "exit FAILED"; grep -v "condition set to Status" $RUNNER_TEMP/o.txt | grep "AdaptiveConcurrency\|Error:\|Messages:\|expected\|actual\|adaptive_concurrency.go\|^ok\|^FAIL" | cut -c1-220 | tail -40; done
-        tail -15 $RUNNER_TEMP/o.txt | cut -c1-250
-    - if: matrix.s == 'full'
-      env: {IMAGE_PULL_POLICY: IfNotPresent, KIND_NODE_TAG: '${{ matrix.k }}', KUBE_DEPLOY_PROFILE: default, IP_FAMILY: ipv4, E2E_TIMEOUT: 1h, NUM_WORKERS: 2, E2E_BACKEND_UPGRADE_QPS: "2000", ENABLE_CLUSTER_TRUST_BUNDLE: "true"}
-      run: |
-        make e2e > $RUNNER_TEMP/o.txt 2>&1 && echo "exit 0" || echo "exit FAILED"
-        grep -- "--- PASS: TestE2E/\|--- FAIL\|--- SKIP: TestE2E/\|Messages:\|^ok\|^FAIL" $RUNNER_TEMP/o.txt | cut -c1-200 | tail -400
-        tail -15 $RUNNER_TEMP/o.txt | cut -c1-250
-    - if: matrix.s == 'lint'
+    - if: matrix.step == 'lint'
       run: IMAGE_PULL_POLICY=Always make generate-manifests && make lint-deps && make -k lint
+    - if: matrix.step == 'gen-check'
+      run: make -k gen-check
+    - if: matrix.step == 'markdown'
+      run: make lint.markdown
+    - if: matrix.step == 'tests'
+      run: make go.test.coverage

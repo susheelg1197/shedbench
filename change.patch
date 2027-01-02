@@ -1,6 +1,6 @@
 diff --git a/api/v1alpha1/adaptive_concurrency_types.go b/api/v1alpha1/adaptive_concurrency_types.go
 new file mode 100644
-index 000000000..432cf9981
+index 000000000..05631bbfb
 --- /dev/null
 +++ b/api/v1alpha1/adaptive_concurrency_types.go
 @@ -0,0 +1,101 @@
@@ -28,7 +28,7 @@ index 000000000..432cf9981
 +// each open stream counts towards the limit until it ends.
 +//
 +// Empty configuration (`{}`) enables the filter with Envoy's gradient-controller
-+// defaults, and a minRTT interval of 60s, for which Envoy has no default.
++// defaults, an update interval of 100ms, and a minRTT interval of 60s.
 +//
 +// +kubebuilder:validation:XValidation:rule="!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval) > duration('0s')",message="concurrencyUpdateInterval must be greater than 0s"
 +// +kubebuilder:validation:XValidation:rule="!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit) || self.minConcurrencyLimit <= self.maxConcurrencyLimit",message="minConcurrencyLimit must be less than or equal to maxConcurrencyLimit"
@@ -2513,22 +2513,23 @@ index 000000000..8c5f7aa90
 +      name: httproute/default/httproute-redirect/rule/0/match/0/redirect_envoyproxy_io
 +      redirect:
 +        schemeRedirect: https
-diff --git a/release-notes/current/new_features/7016-adaptive-concurrency.md b/release-notes/current/new_features/7016-adaptive-concurrency.md
+diff --git a/release-notes/current/new_features/adaptive-concurrency.md b/release-notes/current/new_features/adaptive-concurrency.md
 new file mode 100644
-index 000000000..b019ee683
+index 000000000..e4a262189
 --- /dev/null
-+++ b/release-notes/current/new_features/7016-adaptive-concurrency.md
-@@ -0,0 +1,8 @@
++++ b/release-notes/current/new_features/adaptive-concurrency.md
+@@ -0,0 +1,9 @@
 +Added `adaptiveConcurrency` to `BackendTrafficPolicy` so Envoy can dynamically
 +adjust request concurrency from sampled latencies and shed load when backends
 +slow down. The initial API exposes `sampleAggregatePercentile`,
 +`minConcurrencyLimit`, `maxConcurrencyLimit`, `concurrencyUpdateInterval`,
 +`concurrencyLimitExceededStatus` (Envoy `StatusCode` values only), and `minRTT`;
-+empty configuration uses Envoy defaults and a minRTT interval of 60s. Each route gets
++empty configuration uses Envoy defaults, an update interval of 100ms and a minRTT
++interval of 60s. Each route gets
 +its own limit on each listener.
 +The policy attaches to `Gateway`, `ListenerSet`, `HTTPRoute`, or `GRPCRoute`.
 diff --git a/site/content/en/latest/api/extension_types.md b/site/content/en/latest/api/extension_types.md
-index 8c6568e3c..288e55bc2 100644
+index 8c6568e3c..7db3e8a70 100644
 --- a/site/content/en/latest/api/extension_types.md
 +++ b/site/content/en/latest/api/extension_types.md
 @@ -194,6 +194,58 @@ _Appears in:_
@@ -2552,7 +2553,7 @@ index 8c6568e3c..288e55bc2 100644
 +each open stream counts towards the limit until it ends.
 +
 +Empty configuration (`{}`) enables the filter with Envoy's gradient-controller
-+defaults, and a minRTT interval of 60s, for which Envoy has no default.
++defaults, an update interval of 100ms, and a minRTT interval of 60s.
 +
 +_Appears in:_
 +- [BackendTrafficPolicySpec](#backendtrafficpolicyspec)
@@ -2617,10 +2618,10 @@ index 8c6568e3c..288e55bc2 100644
  | `preserveRouteOrder` | _boolean_ |  false  |  | PreserveRouteOrder determines if the order of matching for HTTPRoutes is determined by Gateway-API<br />specification (https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#httprouterule)<br />or preserves the order defined by users in the HTTPRoute's HTTPRouteRule list.<br />Default: False |
 diff --git a/site/content/en/latest/tasks/traffic/adaptive-concurrency.md b/site/content/en/latest/tasks/traffic/adaptive-concurrency.md
 new file mode 100644
-index 000000000..a164b2fd8
+index 000000000..451ab9601
 --- /dev/null
 +++ b/site/content/en/latest/tasks/traffic/adaptive-concurrency.md
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,140 @@
 +---
 +title: "Adaptive Concurrency"
 +---
@@ -2647,15 +2648,17 @@ index 000000000..a164b2fd8
 +- **Requests of very different cost.** A change in the mix looks like a change in latency.
 +
 +Every Envoy instance keeps its own limits, so the total allowed for a backend grows with
-+the number of Envoy replicas. HTTP/3 traffic has a separate limit.
++the number of Envoy replicas. Routes that share a backend each have their own limit too,
++so that backend can receive the sum of them. HTTP/3 traffic has a separate limit.
 +
 +## Requests rejected without overload
 +
 +Envoy measures its latency baseline (minRTT) about every 60 seconds by default,
 +and again when the limit stays at its lower bound. All routes of a listener are also
-+measured again when the listener changes, for example when a route with adaptive
-+concurrency is added or removed, or when its policy becomes invalid. Envoy then also closes the listener's existing
-+connections, within about a minute by default. During a measurement it lowers
++measured again when the listener changes, for example when a route under an adaptive
++concurrency policy is added or removed, or when the policy becomes invalid. Plain HTTP
++listeners on the same port count as one listener here. Envoy then also closes the
++listener's existing connections, within about a minute by default. During a measurement it lowers
 +the limit to 3 concurrent requests until 50 have completed, and rejects the rest,
 +also when the backend is not overloaded. Clients of a GRPCRoute get the gRPC status
 +`UNAVAILABLE`. `minConcurrencyLimit` does not change that.
@@ -2678,8 +2681,9 @@ index 000000000..a164b2fd8
 +## Configuration
 +
 +An empty `adaptiveConcurrency` object enables the filter with Envoy defaults
-+(p50 latency, min concurrency 3, max concurrency 1000, update interval 100ms,
-+exceeded requests return 503) and a minRTT interval of 60s.
++(p50 latency, min concurrency 3, max concurrency 1000, exceeded requests return 503).
++Envoy has no default for the update interval and the minRTT interval. Envoy Gateway sets
++them to 100ms and 60s.
 +
 +The following policy enables adaptive concurrency on the example HTTPRoute, allows
 +at most 500 concurrent requests, and measures the baseline with 50 concurrent requests
