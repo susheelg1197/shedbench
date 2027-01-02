@@ -1,0 +1,3798 @@
+diff --git a/api/v1alpha1/adaptive_concurrency_types.go b/api/v1alpha1/adaptive_concurrency_types.go
+new file mode 100644
+index 000000000..432cf9981
+--- /dev/null
++++ b/api/v1alpha1/adaptive_concurrency_types.go
+@@ -0,0 +1,101 @@
++// Copyright Envoy Gateway Authors
++// SPDX-License-Identifier: Apache-2.0
++// The full text of the Apache license is available in the LICENSE file at
++// the root of the repo.
++
++package v1alpha1
++
++import (
++	gwapiv1 "sigs.k8s.io/gateway-api/apis/v1"
++)
++
++// AdaptiveConcurrency configures Envoy's adaptive concurrency HTTP filter, which
++// dynamically adjusts the allowed request concurrency based on sampled latencies.
++// This protects backends from overload by shedding load when latency increases.
++//
++// Each route gets its own limit on each listener, also when the policy targets a
++// Gateway, so a slow backend on one route doesn't lower the limit for other routes.
++// The rules of a route share its limit, unless a rule has its own policy. Every Envoy
++// instance keeps its own limits.
++//
++// Not suited for routes with long-lived streams, such as WebSocket or gRPC streaming:
++// each open stream counts towards the limit until it ends.
++//
++// Empty configuration (`{}`) enables the filter with Envoy's gradient-controller
++// defaults, and a minRTT interval of 60s, for which Envoy has no default.
++//
++// +kubebuilder:validation:XValidation:rule="!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval) > duration('0s')",message="concurrencyUpdateInterval must be greater than 0s"
++// +kubebuilder:validation:XValidation:rule="!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit) || self.minConcurrencyLimit <= self.maxConcurrencyLimit",message="minConcurrencyLimit must be less than or equal to maxConcurrencyLimit"
++type AdaptiveConcurrency struct {
++	// SampleAggregatePercentile is the latency percentile used when summarizing
++	// samples for the concurrency controller. Defaults to 50 (p50).
++	//
++	// +optional
++	// +kubebuilder:validation:Minimum=0
++	// +kubebuilder:validation:Maximum=100
++	SampleAggregatePercentile *float64 `json:"sampleAggregatePercentile,omitempty"`
++
++	// MinConcurrencyLimit is the lower bound on the calculated concurrency limit.
++	// Defaults to 3. Raise this when a backend needs a higher in-flight floor so
++	// load-based autoscaling can still observe enough traffic.
++	//
++	// +optional
++	// +kubebuilder:validation:Minimum=1
++	MinConcurrencyLimit *uint32 `json:"minConcurrencyLimit,omitempty"`
++
++	// MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.
++	// Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit
++	// and MinRTT.MinConcurrency are capped at this value.
++	//
++	// +optional
++	// +kubebuilder:validation:Minimum=1
++	MaxConcurrencyLimit *uint32 `json:"maxConcurrencyLimit,omitempty"`
++
++	// ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.
++	// Envoy requires a value greater than 0s. Defaults to 100ms.
++	//
++	// +optional
++	ConcurrencyUpdateInterval *gwapiv1.Duration `json:"concurrencyUpdateInterval,omitempty"`
++
++	// ConcurrencyLimitExceededStatus sets the HTTP status code returned to
++	// downstream clients when the concurrency limit is exceeded.
++	// Defaults to 503 (Service Unavailable).
++	// Only 4xx and 5xx status codes are supported.
++	//
++	// +optional
++	// +kubebuilder:validation:Enum=400;401;402;403;404;405;406;407;408;409;410;411;412;413;414;415;416;417;421;422;423;424;426;428;429;431;500;501;502;503;504;505;506;507;508;510;511
++	ConcurrencyLimitExceededStatus *int32 `json:"concurrencyLimitExceededStatus,omitempty"`
++
++	// MinRTT configures how the latency baseline is measured.
++	//
++	// +optional
++	MinRTT *AdaptiveConcurrencyMinRTT `json:"minRTT,omitempty"`
++}
++
++// AdaptiveConcurrencyMinRTT configures the periodic measurement of the minimum
++// round-trip time (minRTT), the latency baseline of the concurrency limit. During
++// a measurement, Envoy lowers the limit to at most MinConcurrency until
++// RequestCount requests have completed. Requests above that are rejected, also when
++// the backend is not overloaded.
++//
++// +kubebuilder:validation:XValidation:rule="!has(self.interval) || duration(self.interval) >= duration('1ms')",message="interval must be at least 1ms"
++type AdaptiveConcurrencyMinRTT struct {
++	// Interval is the time between two measurements, to which Envoy adds up to 15%.
++	// Envoy also measures again when the limit stays at its lower bound. Defaults to 60s.
++	//
++	// +optional
++	Interval *gwapiv1.Duration `json:"interval,omitempty"`
++
++	// RequestCount is the number of requests sampled in a measurement. Defaults to 50.
++	//
++	// +optional
++	// +kubebuilder:validation:Minimum=1
++	RequestCount *uint32 `json:"requestCount,omitempty"`
++
++	// MinConcurrency is the concurrency limit during a measurement. Defaults to 3.
++	// MinConcurrencyLimit does not apply during a measurement.
++	//
++	// +optional
++	// +kubebuilder:validation:Minimum=1
++	MinConcurrency *uint32 `json:"minConcurrency,omitempty"`
++}
+diff --git a/api/v1alpha1/backendtrafficpolicy_types.go b/api/v1alpha1/backendtrafficpolicy_types.go
+index 162f75ad4..57b7e91c4 100644
+--- a/api/v1alpha1/backendtrafficpolicy_types.go
++++ b/api/v1alpha1/backendtrafficpolicy_types.go
+@@ -63,8 +63,8 @@ type BackendTrafficPolicy struct {
+ // +kubebuilder:validation:XValidation:rule="!has(self.compression) || !has(self.compressor)", message="either compression or compressor can be set, not both"
+ // +kubebuilder:validation:XValidation:rule="!has(self.http3) || !has(self.useClientProtocol) || !self.useClientProtocol", message="useClientProtocol cannot be used together with http3"
+ // +kubebuilder:validation:XValidation:rule="!has(self.requestBuffer) || self.requestBuffer.mode == 'LimitOnly' || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0", message="requestBuffer with mode BufferAndLimit cannot be used together with httpUpgrade"
+-// +kubebuilder:validation:XValidation:rule="!has(self.admissionControl) || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend']) && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel, sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))", message="admissionControl can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"
+-// +kubebuilder:validation:XValidation:rule="!((has(self.targetRef) && self.targetRef.kind in ['Service', 'ServiceImport', 'Backend']) || (has(self.targetRefs) && self.targetRefs.exists(ref, ref.kind in ['Service', 'ServiceImport', 'Backend']))) || !has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout) && !has(self.timeout.http.streamIdleTimeout))", message="timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"
++// +kubebuilder:validation:XValidation:rule="(!has(self.admissionControl) && !has(self.adaptiveConcurrency)) || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend']) && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel, sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))", message="admissionControl and adaptiveConcurrency can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl, with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"
++// +kubebuilder:validation:XValidation:rule="!((has(self.targetRef) && self.targetRef.kind in ['Service', 'ServiceImport', 'Backend']) || (has(self.targetRefs) && self.targetRefs.exists(ref, ref.kind in ['Service', 'ServiceImport', 'Backend']))) || (!has(self.adaptiveConcurrency) && (!has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout) && !has(self.timeout.http.streamIdleTimeout))))", message="adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"
+ type BackendTrafficPolicySpec struct {
+ 	PolicyTargetReferences `json:",inline"`
+ 	BackendSettings        `json:",inline"`
+@@ -102,6 +102,15 @@ type BackendTrafficPolicySpec struct {
+ 	// +optional
+ 	AdmissionControl *AdmissionControl `json:"admissionControl,omitempty"`
+ 
++	// AdaptiveConcurrency defines the configuration for Envoy's adaptive
++	// concurrency filter, which dynamically adjusts the allowed request
++	// concurrency limit based on sampled latencies. This helps protect
++	// backends from overload by automatically shedding load when latency
++	// increases.
++	//
++	// +optional
++	AdaptiveConcurrency *AdaptiveConcurrency `json:"adaptiveConcurrency,omitempty"`
++
+ 	// UseClientProtocol configures Envoy to prefer sending requests to backends using
+ 	// the same HTTP protocol that the incoming request used. Defaults to false, which means
+ 	// that Envoy will use the protocol indicated by the attached BackendRef.
+diff --git a/api/v1alpha1/envoyproxy_types.go b/api/v1alpha1/envoyproxy_types.go
+index 419097caf..d3247f3e6 100644
+--- a/api/v1alpha1/envoyproxy_types.go
++++ b/api/v1alpha1/envoyproxy_types.go
+@@ -178,6 +178,8 @@ type EnvoyProxySpec struct {
+ 	//
+ 	// - envoy.filters.http.credential_injector
+ 	//
++	// - envoy.filters.http.adaptive_concurrency
++	//
+ 	// - envoy.filters.http.compressor
+ 	//
+ 	// - envoy.filters.http.dynamic_forward_proxy
+@@ -457,7 +459,7 @@ type FilterPosition struct {
+ }
+ 
+ // EnvoyFilter defines the type of Envoy HTTP filter.
+-// +kubebuilder:validation:Enum=envoy.filters.http.custom_response;envoy.filters.http.health_check;envoy.filters.http.fault;envoy.filters.http.cors;envoy.filters.http.csrf;envoy.filters.http.header_mutation;envoy.filters.http.ext_authz;envoy.filters.http.api_key_auth;envoy.filters.http.basic_auth;envoy.filters.http.oauth2;envoy.filters.http.jwt_authn;envoy.filters.http.stateful_session;envoy.filters.http.buffer;envoy.filters.http.lua;envoy.filters.http.ext_proc;envoy.filters.http.wasm;envoy.filters.http.dynamic_modules;envoy.filters.http.geoip;envoy.filters.http.rbac;envoy.filters.http.local_ratelimit;envoy.filters.http.ratelimit;envoy.filters.http.bandwidth_limit;envoy.filters.http.grpc_web;envoy.filters.http.grpc_json_transcoder;envoy.filters.http.grpc_stats;envoy.filters.http.credential_injector;envoy.filters.http.compressor;envoy.filters.http.dynamic_forward_proxy;envoy.filters.http.alternate_protocols_cache
++// +kubebuilder:validation:Enum=envoy.filters.http.custom_response;envoy.filters.http.health_check;envoy.filters.http.fault;envoy.filters.http.cors;envoy.filters.http.csrf;envoy.filters.http.header_mutation;envoy.filters.http.ext_authz;envoy.filters.http.api_key_auth;envoy.filters.http.basic_auth;envoy.filters.http.oauth2;envoy.filters.http.jwt_authn;envoy.filters.http.stateful_session;envoy.filters.http.buffer;envoy.filters.http.lua;envoy.filters.http.ext_proc;envoy.filters.http.wasm;envoy.filters.http.dynamic_modules;envoy.filters.http.geoip;envoy.filters.http.rbac;envoy.filters.http.local_ratelimit;envoy.filters.http.ratelimit;envoy.filters.http.bandwidth_limit;envoy.filters.http.grpc_web;envoy.filters.http.grpc_json_transcoder;envoy.filters.http.grpc_stats;envoy.filters.http.credential_injector;envoy.filters.http.adaptive_concurrency;envoy.filters.http.compressor;envoy.filters.http.dynamic_forward_proxy;envoy.filters.http.alternate_protocols_cache
+ type EnvoyFilter string
+ 
+ // String returns the string representation of the EnvoyFilter type.
+@@ -545,6 +547,9 @@ const (
+ 	// EnvoyFilterCredentialInjector defines the Envoy HTTP credential injector filter.
+ 	EnvoyFilterCredentialInjector EnvoyFilter = "envoy.filters.http.credential_injector"
+ 
++	// EnvoyFilterAdaptiveConcurrency defines the Envoy HTTP adaptive concurrency filter.
++	EnvoyFilterAdaptiveConcurrency EnvoyFilter = "envoy.filters.http.adaptive_concurrency"
++
+ 	// EnvoyFilterCompressor defines the Envoy HTTP compressor filter.
+ 	EnvoyFilterCompressor EnvoyFilter = "envoy.filters.http.compressor"
+ 
+diff --git a/api/v1alpha1/zz_generated.deepcopy.go b/api/v1alpha1/zz_generated.deepcopy.go
+index 0983fded2..5cd28f545 100644
+--- a/api/v1alpha1/zz_generated.deepcopy.go
++++ b/api/v1alpha1/zz_generated.deepcopy.go
+@@ -219,6 +219,81 @@ func (in *ActiveHealthCheckPayload) DeepCopy() *ActiveHealthCheckPayload {
+ 	return out
+ }
+ 
++// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
++func (in *AdaptiveConcurrency) DeepCopyInto(out *AdaptiveConcurrency) {
++	*out = *in
++	if in.SampleAggregatePercentile != nil {
++		in, out := &in.SampleAggregatePercentile, &out.SampleAggregatePercentile
++		*out = new(float64)
++		**out = **in
++	}
++	if in.MinConcurrencyLimit != nil {
++		in, out := &in.MinConcurrencyLimit, &out.MinConcurrencyLimit
++		*out = new(uint32)
++		**out = **in
++	}
++	if in.MaxConcurrencyLimit != nil {
++		in, out := &in.MaxConcurrencyLimit, &out.MaxConcurrencyLimit
++		*out = new(uint32)
++		**out = **in
++	}
++	if in.ConcurrencyUpdateInterval != nil {
++		in, out := &in.ConcurrencyUpdateInterval, &out.ConcurrencyUpdateInterval
++		*out = new(v1.Duration)
++		**out = **in
++	}
++	if in.ConcurrencyLimitExceededStatus != nil {
++		in, out := &in.ConcurrencyLimitExceededStatus, &out.ConcurrencyLimitExceededStatus
++		*out = new(int32)
++		**out = **in
++	}
++	if in.MinRTT != nil {
++		in, out := &in.MinRTT, &out.MinRTT
++		*out = new(AdaptiveConcurrencyMinRTT)
++		(*in).DeepCopyInto(*out)
++	}
++}
++
++// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new AdaptiveConcurrency.
++func (in *AdaptiveConcurrency) DeepCopy() *AdaptiveConcurrency {
++	if in == nil {
++		return nil
++	}
++	out := new(AdaptiveConcurrency)
++	in.DeepCopyInto(out)
++	return out
++}
++
++// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
++func (in *AdaptiveConcurrencyMinRTT) DeepCopyInto(out *AdaptiveConcurrencyMinRTT) {
++	*out = *in
++	if in.Interval != nil {
++		in, out := &in.Interval, &out.Interval
++		*out = new(v1.Duration)
++		**out = **in
++	}
++	if in.RequestCount != nil {
++		in, out := &in.RequestCount, &out.RequestCount
++		*out = new(uint32)
++		**out = **in
++	}
++	if in.MinConcurrency != nil {
++		in, out := &in.MinConcurrency, &out.MinConcurrency
++		*out = new(uint32)
++		**out = **in
++	}
++}
++
++// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new AdaptiveConcurrencyMinRTT.
++func (in *AdaptiveConcurrencyMinRTT) DeepCopy() *AdaptiveConcurrencyMinRTT {
++	if in == nil {
++		return nil
++	}
++	out := new(AdaptiveConcurrencyMinRTT)
++	in.DeepCopyInto(out)
++	return out
++}
++
+ // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+ func (in *AdmissionControl) DeepCopyInto(out *AdmissionControl) {
+ 	*out = *in
+@@ -918,6 +993,11 @@ func (in *BackendTrafficPolicySpec) DeepCopyInto(out *BackendTrafficPolicySpec)
+ 		*out = new(AdmissionControl)
+ 		(*in).DeepCopyInto(*out)
+ 	}
++	if in.AdaptiveConcurrency != nil {
++		in, out := &in.AdaptiveConcurrency, &out.AdaptiveConcurrency
++		*out = new(AdaptiveConcurrency)
++		(*in).DeepCopyInto(*out)
++	}
+ 	if in.UseClientProtocol != nil {
+ 		in, out := &in.UseClientProtocol, &out.UseClientProtocol
+ 		*out = new(bool)
+diff --git a/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml b/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
+index 97ba606c1..8f8b34e5c 100644
+--- a/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
++++ b/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
+@@ -50,6 +50,123 @@ spec:
+           spec:
+             description: spec defines the desired state of BackendTrafficPolicy.
+             properties:
++              adaptiveConcurrency:
++                description: |-
++                  AdaptiveConcurrency defines the configuration for Envoy's adaptive
++                  concurrency filter, which dynamically adjusts the allowed request
++                  concurrency limit based on sampled latencies. This helps protect
++                  backends from overload by automatically shedding load when latency
++                  increases.
++                properties:
++                  concurrencyLimitExceededStatus:
++                    description: |-
++                      ConcurrencyLimitExceededStatus sets the HTTP status code returned to
++                      downstream clients when the concurrency limit is exceeded.
++                      Defaults to 503 (Service Unavailable).
++                      Only 4xx and 5xx status codes are supported.
++                    enum:
++                    - 400
++                    - 401
++                    - 402
++                    - 403
++                    - 404
++                    - 405
++                    - 406
++                    - 407
++                    - 408
++                    - 409
++                    - 410
++                    - 411
++                    - 412
++                    - 413
++                    - 414
++                    - 415
++                    - 416
++                    - 417
++                    - 421
++                    - 422
++                    - 423
++                    - 424
++                    - 426
++                    - 428
++                    - 429
++                    - 431
++                    - 500
++                    - 501
++                    - 502
++                    - 503
++                    - 504
++                    - 505
++                    - 506
++                    - 507
++                    - 508
++                    - 510
++                    - 511
++                    format: int32
++                    type: integer
++                  concurrencyUpdateInterval:
++                    description: |-
++                      ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.
++                      Envoy requires a value greater than 0s. Defaults to 100ms.
++                    pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                    type: string
++                  maxConcurrencyLimit:
++                    description: |-
++                      MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.
++                      Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit
++                      and MinRTT.MinConcurrency are capped at this value.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minConcurrencyLimit:
++                    description: |-
++                      MinConcurrencyLimit is the lower bound on the calculated concurrency limit.
++                      Defaults to 3. Raise this when a backend needs a higher in-flight floor so
++                      load-based autoscaling can still observe enough traffic.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minRTT:
++                    description: MinRTT configures how the latency baseline is measured.
++                    properties:
++                      interval:
++                        description: |-
++                          Interval is the time between two measurements, to which Envoy adds up to 15%.
++                          Envoy also measures again when the limit stays at its lower bound. Defaults to 60s.
++                        pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                        type: string
++                      minConcurrency:
++                        description: |-
++                          MinConcurrency is the concurrency limit during a measurement. Defaults to 3.
++                          MinConcurrencyLimit does not apply during a measurement.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                      requestCount:
++                        description: RequestCount is the number of requests sampled
++                          in a measurement. Defaults to 50.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                    type: object
++                    x-kubernetes-validations:
++                    - message: interval must be at least 1ms
++                      rule: '!has(self.interval) || duration(self.interval) >= duration(''1ms'')'
++                  sampleAggregatePercentile:
++                    description: |-
++                      SampleAggregatePercentile is the latency percentile used when summarizing
++                      samples for the concurrency controller. Defaults to 50 (p50).
++                    maximum: 100
++                    minimum: 0
++                    type: number
++                type: object
++                x-kubernetes-validations:
++                - message: concurrencyUpdateInterval must be greater than 0s
++                  rule: '!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval)
++                    > duration(''0s'')'
++                - message: minConcurrencyLimit must be less than or equal to maxConcurrencyLimit
++                  rule: '!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit)
++                    || self.minConcurrencyLimit <= self.maxConcurrencyLimit'
+               admissionControl:
+                 description: |-
+                   AdmissionControl defines the admission control policy to be applied. This configuration
+@@ -4258,24 +4375,24 @@ spec:
+                 with httpUpgrade
+               rule: '!has(self.requestBuffer) || self.requestBuffer.mode == ''LimitOnly''
+                 || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0'
+-            - message: admissionControl can only be used with HTTPRoute, GRPCRoute,
+-                Gateway, or ListenerSet targets, or with Service, ServiceImport, or
+-                Backend targets via targetRef/targetRefs (targetSelectors is not supported
+-                for those kinds)
+-              rule: '!has(self.admissionControl) || ((!has(self.targetRef) || self.targetRef.kind
+-                in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'', ''Service'',
+-                ''ServiceImport'', ''Backend'']) && (!has(self.targetRefs) || self.targetRefs.all(ref,
+-                ref.kind in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'',
+-                ''Service'', ''ServiceImport'', ''Backend''])) && (!has(self.targetSelectors)
+-                || self.targetSelectors.all(sel, sel.kind in [''Gateway'', ''ListenerSet'',
+-                ''HTTPRoute'', ''GRPCRoute''])))'
+-            - message: timeout.http.requestTimeout and timeout.http.streamIdleTimeout
++            - message: admissionControl and adaptiveConcurrency can only be used with
++                HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl,
++                with Service, ServiceImport, or Backend targets via targetRef/targetRefs
++                (targetSelectors is not supported for those kinds)
++              rule: (!has(self.admissionControl) && !has(self.adaptiveConcurrency))
++                || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet',
++                'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])
++                && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in
++                ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport',
++                'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel,
++                sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))
++            - message: adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout
+                 are not allowed when targeting a backend
+               rule: '!((has(self.targetRef) && self.targetRef.kind in [''Service'',
+                 ''ServiceImport'', ''Backend'']) || (has(self.targetRefs) && self.targetRefs.exists(ref,
+-                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || !has(self.timeout)
+-                || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
+-                && !has(self.timeout.http.streamIdleTimeout))'
++                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || (!has(self.adaptiveConcurrency)
++                && (!has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
++                && !has(self.timeout.http.streamIdleTimeout))))'
+             - message: predictivePercent in preconnect policy only works with RoundRobin
+                 or Random load balancers
+               rule: '!((has(self.connection) && has(self.connection.preconnect) &&
+diff --git a/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_envoyproxies.yaml b/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_envoyproxies.yaml
+index 20a378203..c770c97d9 100644
+--- a/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_envoyproxies.yaml
++++ b/charts/gateway-crds-helm/templates/generated/gateway.envoyproxy.io_envoyproxies.yaml
+@@ -497,6 +497,8 @@ spec:
+ 
+                   - envoy.filters.http.credential_injector
+ 
++                  - envoy.filters.http.adaptive_concurrency
++
+                   - envoy.filters.http.compressor
+ 
+                   - envoy.filters.http.dynamic_forward_proxy
+@@ -541,6 +543,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -576,6 +579,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -609,6 +613,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+diff --git a/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml b/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
+index 59d868dde..1bd84973f 100644
+--- a/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
++++ b/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
+@@ -49,6 +49,123 @@ spec:
+           spec:
+             description: spec defines the desired state of BackendTrafficPolicy.
+             properties:
++              adaptiveConcurrency:
++                description: |-
++                  AdaptiveConcurrency defines the configuration for Envoy's adaptive
++                  concurrency filter, which dynamically adjusts the allowed request
++                  concurrency limit based on sampled latencies. This helps protect
++                  backends from overload by automatically shedding load when latency
++                  increases.
++                properties:
++                  concurrencyLimitExceededStatus:
++                    description: |-
++                      ConcurrencyLimitExceededStatus sets the HTTP status code returned to
++                      downstream clients when the concurrency limit is exceeded.
++                      Defaults to 503 (Service Unavailable).
++                      Only 4xx and 5xx status codes are supported.
++                    enum:
++                    - 400
++                    - 401
++                    - 402
++                    - 403
++                    - 404
++                    - 405
++                    - 406
++                    - 407
++                    - 408
++                    - 409
++                    - 410
++                    - 411
++                    - 412
++                    - 413
++                    - 414
++                    - 415
++                    - 416
++                    - 417
++                    - 421
++                    - 422
++                    - 423
++                    - 424
++                    - 426
++                    - 428
++                    - 429
++                    - 431
++                    - 500
++                    - 501
++                    - 502
++                    - 503
++                    - 504
++                    - 505
++                    - 506
++                    - 507
++                    - 508
++                    - 510
++                    - 511
++                    format: int32
++                    type: integer
++                  concurrencyUpdateInterval:
++                    description: |-
++                      ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.
++                      Envoy requires a value greater than 0s. Defaults to 100ms.
++                    pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                    type: string
++                  maxConcurrencyLimit:
++                    description: |-
++                      MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.
++                      Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit
++                      and MinRTT.MinConcurrency are capped at this value.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minConcurrencyLimit:
++                    description: |-
++                      MinConcurrencyLimit is the lower bound on the calculated concurrency limit.
++                      Defaults to 3. Raise this when a backend needs a higher in-flight floor so
++                      load-based autoscaling can still observe enough traffic.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minRTT:
++                    description: MinRTT configures how the latency baseline is measured.
++                    properties:
++                      interval:
++                        description: |-
++                          Interval is the time between two measurements, to which Envoy adds up to 15%.
++                          Envoy also measures again when the limit stays at its lower bound. Defaults to 60s.
++                        pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                        type: string
++                      minConcurrency:
++                        description: |-
++                          MinConcurrency is the concurrency limit during a measurement. Defaults to 3.
++                          MinConcurrencyLimit does not apply during a measurement.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                      requestCount:
++                        description: RequestCount is the number of requests sampled
++                          in a measurement. Defaults to 50.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                    type: object
++                    x-kubernetes-validations:
++                    - message: interval must be at least 1ms
++                      rule: '!has(self.interval) || duration(self.interval) >= duration(''1ms'')'
++                  sampleAggregatePercentile:
++                    description: |-
++                      SampleAggregatePercentile is the latency percentile used when summarizing
++                      samples for the concurrency controller. Defaults to 50 (p50).
++                    maximum: 100
++                    minimum: 0
++                    type: number
++                type: object
++                x-kubernetes-validations:
++                - message: concurrencyUpdateInterval must be greater than 0s
++                  rule: '!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval)
++                    > duration(''0s'')'
++                - message: minConcurrencyLimit must be less than or equal to maxConcurrencyLimit
++                  rule: '!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit)
++                    || self.minConcurrencyLimit <= self.maxConcurrencyLimit'
+               admissionControl:
+                 description: |-
+                   AdmissionControl defines the admission control policy to be applied. This configuration
+@@ -4257,24 +4374,24 @@ spec:
+                 with httpUpgrade
+               rule: '!has(self.requestBuffer) || self.requestBuffer.mode == ''LimitOnly''
+                 || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0'
+-            - message: admissionControl can only be used with HTTPRoute, GRPCRoute,
+-                Gateway, or ListenerSet targets, or with Service, ServiceImport, or
+-                Backend targets via targetRef/targetRefs (targetSelectors is not supported
+-                for those kinds)
+-              rule: '!has(self.admissionControl) || ((!has(self.targetRef) || self.targetRef.kind
+-                in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'', ''Service'',
+-                ''ServiceImport'', ''Backend'']) && (!has(self.targetRefs) || self.targetRefs.all(ref,
+-                ref.kind in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'',
+-                ''Service'', ''ServiceImport'', ''Backend''])) && (!has(self.targetSelectors)
+-                || self.targetSelectors.all(sel, sel.kind in [''Gateway'', ''ListenerSet'',
+-                ''HTTPRoute'', ''GRPCRoute''])))'
+-            - message: timeout.http.requestTimeout and timeout.http.streamIdleTimeout
++            - message: admissionControl and adaptiveConcurrency can only be used with
++                HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl,
++                with Service, ServiceImport, or Backend targets via targetRef/targetRefs
++                (targetSelectors is not supported for those kinds)
++              rule: (!has(self.admissionControl) && !has(self.adaptiveConcurrency))
++                || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet',
++                'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])
++                && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in
++                ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport',
++                'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel,
++                sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))
++            - message: adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout
+                 are not allowed when targeting a backend
+               rule: '!((has(self.targetRef) && self.targetRef.kind in [''Service'',
+                 ''ServiceImport'', ''Backend'']) || (has(self.targetRefs) && self.targetRefs.exists(ref,
+-                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || !has(self.timeout)
+-                || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
+-                && !has(self.timeout.http.streamIdleTimeout))'
++                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || (!has(self.adaptiveConcurrency)
++                && (!has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
++                && !has(self.timeout.http.streamIdleTimeout))))'
+             - message: predictivePercent in preconnect policy only works with RoundRobin
+                 or Random load balancers
+               rule: '!((has(self.connection) && has(self.connection.preconnect) &&
+diff --git a/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_envoyproxies.yaml b/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_envoyproxies.yaml
+index 678191c01..3bf930df0 100644
+--- a/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_envoyproxies.yaml
++++ b/charts/gateway-helm/charts/crds/crds/generated/gateway.envoyproxy.io_envoyproxies.yaml
+@@ -496,6 +496,8 @@ spec:
+ 
+                   - envoy.filters.http.credential_injector
+ 
++                  - envoy.filters.http.adaptive_concurrency
++
+                   - envoy.filters.http.compressor
+ 
+                   - envoy.filters.http.dynamic_forward_proxy
+@@ -540,6 +542,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -575,6 +578,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -608,6 +612,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+diff --git a/examples/kubernetes/adaptive-concurrency.yaml b/examples/kubernetes/adaptive-concurrency.yaml
+new file mode 100644
+index 000000000..8183b94a8
+--- /dev/null
++++ b/examples/kubernetes/adaptive-concurrency.yaml
+@@ -0,0 +1,52 @@
++# Copyright Envoy Gateway Authors
++# SPDX-License-Identifier: Apache-2.0
++# The full text of the Apache license is available in the LICENSE file at
++# the root of the repo.
++
++apiVersion: gateway.envoyproxy.io/v1alpha1
++kind: BackendTrafficPolicy
++metadata:
++  name: adaptive-concurrency-policy
++  namespace: default
++spec:
++  targetRefs:
++    - group: gateway.networking.k8s.io
++      kind: HTTPRoute
++      name: example-route
++  adaptiveConcurrency:
++    maxConcurrencyLimit: 500
++    minRTT:
++      requestCount: 500
++      minConcurrency: 50
++---
++apiVersion: gateway.networking.k8s.io/v1
++kind: HTTPRoute
++metadata:
++  name: example-route
++  namespace: default
++spec:
++  parentRefs:
++    - name: eg
++      namespace: default
++  hostnames:
++    - "example.com"
++  rules:
++    - matches:
++        - path:
++            type: PathPrefix
++            value: /
++      backendRefs:
++        - name: backend-service
++          port: 80
++---
++apiVersion: v1
++kind: Service
++metadata:
++  name: backend-service
++  namespace: default
++spec:
++  ports:
++    - port: 80
++      targetPort: 8080
++  selector:
++    app: backend
+diff --git a/internal/gatewayapi/backendtrafficpolicy.go b/internal/gatewayapi/backendtrafficpolicy.go
+index 9c08b5e2e..b45b2f17e 100644
+--- a/internal/gatewayapi/backendtrafficpolicy.go
++++ b/internal/gatewayapi/backendtrafficpolicy.go
+@@ -2076,6 +2076,7 @@ func (t *Translator) buildTrafficFeatures(policy *egv1a1.BackendTrafficPolicy, o
+ 		ro          *ir.ResponseOverride
+ 		rb          *ir.RequestBuffer
+ 		rbbl        *uint64
++		ac          *ir.AdaptiveConcurrency
+ 		cp          []*ir.Compression
+ 		httpUpgrade []ir.HTTPUpgradeConfig
+ 		err         error
+@@ -2112,6 +2113,8 @@ func (t *Translator) buildTrafficFeatures(policy *egv1a1.BackendTrafficPolicy, o
+ 		errs = errors.Join(errs, err)
+ 	}
+ 
++	ac = buildAdaptiveConcurrency(policy)
++
+ 	if err = validateTelemetry(policy.Spec.Telemetry); err != nil {
+ 		err = perr.WithMessage(err, "Telemetry")
+ 		errs = errors.Join(errs, err)
+@@ -2140,9 +2143,41 @@ func (t *Translator) buildTrafficFeatures(policy *egv1a1.BackendTrafficPolicy, o
+ 		Telemetry:              buildBackendTelemetry(policy.Spec.Telemetry),
+ 		RequestBuffer:          rb,
+ 		RequestBodyBufferLimit: rbbl,
++		AdaptiveConcurrency:    ac,
+ 	}, errs
+ }
+ 
++func buildAdaptiveConcurrency(policy *egv1a1.BackendTrafficPolicy) *ir.AdaptiveConcurrency {
++	if policy.Spec.AdaptiveConcurrency == nil {
++		return nil
++	}
++
++	ac := &ir.AdaptiveConcurrency{
++		Name:                           irConfigName(policy),
++		SampleAggregatePercentile:      policy.Spec.AdaptiveConcurrency.SampleAggregatePercentile,
++		MinConcurrencyLimit:            policy.Spec.AdaptiveConcurrency.MinConcurrencyLimit,
++		MaxConcurrencyLimit:            policy.Spec.AdaptiveConcurrency.MaxConcurrencyLimit,
++		ConcurrencyLimitExceededStatus: policy.Spec.AdaptiveConcurrency.ConcurrencyLimitExceededStatus,
++	}
++	if policy.Spec.AdaptiveConcurrency.ConcurrencyUpdateInterval != nil {
++		if d, err := time.ParseDuration(string(*policy.Spec.AdaptiveConcurrency.ConcurrencyUpdateInterval)); err == nil {
++			ac.ConcurrencyUpdateInterval = &metav1.Duration{Duration: d}
++		}
++	}
++	if minRTT := policy.Spec.AdaptiveConcurrency.MinRTT; minRTT != nil {
++		ac.MinRTT = &ir.AdaptiveConcurrencyMinRTT{
++			RequestCount:   minRTT.RequestCount,
++			MinConcurrency: minRTT.MinConcurrency,
++		}
++		if minRTT.Interval != nil {
++			if d, err := time.ParseDuration(string(*minRTT.Interval)); err == nil {
++				ac.MinRTT.Interval = &metav1.Duration{Duration: d}
++			}
++		}
++	}
++	return ac
++}
++
+ func buildBackendTelemetry(telemetry *egv1a1.BackendTelemetry) *ir.BackendTelemetry {
+ 	if telemetry == nil {
+ 		return nil
+diff --git a/internal/gatewayapi/backendtrafficpolicy_test.go b/internal/gatewayapi/backendtrafficpolicy_test.go
+index d128e1bfd..09668fdcc 100644
+--- a/internal/gatewayapi/backendtrafficpolicy_test.go
++++ b/internal/gatewayapi/backendtrafficpolicy_test.go
+@@ -352,6 +352,46 @@ func TestBuildTrafficFeaturesRequestBufferMode(t *testing.T) {
+ 	})
+ }
+ 
++func TestBuildAdaptiveConcurrency(t *testing.T) {
++	policy := &egv1a1.BackendTrafficPolicy{
++		TypeMeta: metav1.TypeMeta{Kind: egv1a1.KindBackendTrafficPolicy},
++		ObjectMeta: metav1.ObjectMeta{
++			Name:      "policy-for-route",
++			Namespace: "default",
++		},
++		Spec: egv1a1.BackendTrafficPolicySpec{
++			AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++				SampleAggregatePercentile:      new(float64(90)),
++				MinConcurrencyLimit:            new(uint32(10)),
++				MaxConcurrencyLimit:            new(uint32(500)),
++				ConcurrencyUpdateInterval:      new(gwapiv1.Duration("200ms")),
++				ConcurrencyLimitExceededStatus: new(int32(429)),
++			},
++		},
++	}
++
++	require.Nil(t, buildAdaptiveConcurrency(&egv1a1.BackendTrafficPolicy{}))
++
++	empty := buildAdaptiveConcurrency(&egv1a1.BackendTrafficPolicy{
++		TypeMeta:   metav1.TypeMeta{Kind: egv1a1.KindBackendTrafficPolicy},
++		ObjectMeta: metav1.ObjectMeta{Name: "empty", Namespace: "default"},
++		Spec:       egv1a1.BackendTrafficPolicySpec{AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{}},
++	})
++	require.Equal(t, "backendtrafficpolicy/default/empty", empty.Name)
++	require.Nil(t, empty.SampleAggregatePercentile)
++	require.Nil(t, empty.MinConcurrencyLimit)
++	require.Nil(t, empty.MaxConcurrencyLimit)
++	require.Nil(t, empty.ConcurrencyUpdateInterval)
++
++	got := buildAdaptiveConcurrency(policy)
++	require.Equal(t, "backendtrafficpolicy/default/policy-for-route", got.Name)
++	require.Equal(t, new(float64(90)), got.SampleAggregatePercentile)
++	require.Equal(t, new(uint32(10)), got.MinConcurrencyLimit)
++	require.Equal(t, new(uint32(500)), got.MaxConcurrencyLimit)
++	require.Equal(t, &metav1.Duration{Duration: 200 * time.Millisecond}, got.ConcurrencyUpdateInterval)
++	require.Equal(t, new(int32(429)), got.ConcurrencyLimitExceededStatus)
++}
++
+ func TestBuildPassiveHealthCheck(t *testing.T) {
+ 	cases := []struct {
+ 		name     string
+@@ -3155,31 +3195,32 @@ func TestBTPClusterSettingsIndex(t *testing.T) {
+ // btpSpecHasClusterScopedFields, so a new field must be explicitly classified here too.
+ func TestBtpSpecHasClusterScopedFieldsExhaustive(t *testing.T) {
+ 	expected := map[string]bool{
+-		"LoadBalancer":      true,
+-		"Retry":             false,
+-		"ProxyProtocol":     true,
+-		"TCPKeepalive":      true,
+-		"HealthCheck":       true,
+-		"CircuitBreaker":    true,
+-		"Timeout":           true,
+-		"Connection":        true,
+-		"DNS":               true,
+-		"HTTP2":             true,
+-		"HTTP3":             true,
+-		"MergeType":         false,
+-		"RateLimit":         false,
+-		"BandwidthLimit":    false,
+-		"FaultInjection":    false,
+-		"AdmissionControl":  true,
+-		"UseClientProtocol": true,
+-		"HTTP1":             true,
+-		"Compression":       false,
+-		"Compressor":        false,
+-		"ResponseOverride":  false,
+-		"HTTPUpgrade":       false,
+-		"RequestBuffer":     false,
+-		"Telemetry":         false,
+-		"RoutingType":       false,
++		"LoadBalancer":        true,
++		"Retry":               false,
++		"ProxyProtocol":       true,
++		"TCPKeepalive":        true,
++		"HealthCheck":         true,
++		"CircuitBreaker":      true,
++		"Timeout":             true,
++		"Connection":          true,
++		"DNS":                 true,
++		"HTTP2":               true,
++		"HTTP3":               true,
++		"MergeType":           false,
++		"RateLimit":           false,
++		"BandwidthLimit":      false,
++		"FaultInjection":      false,
++		"AdmissionControl":    true,
++		"UseClientProtocol":   true,
++		"HTTP1":               true,
++		"Compression":         false,
++		"Compressor":          false,
++		"ResponseOverride":    false,
++		"HTTPUpgrade":         false,
++		"RequestBuffer":       false,
++		"Telemetry":           false,
++		"RoutingType":         false,
++		"AdaptiveConcurrency": false,
+ 	}
+ 
+ 	actualFields := structFieldNames(reflect.TypeOf(egv1a1.BackendTrafficPolicySpec{}), map[string]bool{"PolicyTargetReferences": true})
+diff --git a/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency-merge.in.yaml b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency-merge.in.yaml
+new file mode 100644
+index 000000000..0b74cb012
+--- /dev/null
++++ b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency-merge.in.yaml
+@@ -0,0 +1,67 @@
++gateways:
++  - apiVersion: gateway.networking.k8s.io/v1
++    kind: Gateway
++    metadata:
++      namespace: envoy-gateway
++      name: gateway-1
++    spec:
++      gatewayClassName: envoy-gateway-class
++      listeners:
++        - name: http
++          protocol: HTTP
++          port: 80
++          allowedRoutes:
++            namespaces:
++              from: All
++httpRoutes:
++  - apiVersion: gateway.networking.k8s.io/v1
++    kind: HTTPRoute
++    metadata:
++      namespace: default
++      name: httproute-1
++    spec:
++      hostnames:
++        - gateway.envoyproxy.io
++      parentRefs:
++        - namespace: envoy-gateway
++          name: gateway-1
++          sectionName: http
++      rules:
++        - matches:
++            - path:
++                value: "/"
++          backendRefs:
++            - name: service-1
++              port: 8080
++backendTrafficPolicies:
++  # Gateway-level policy
++  - apiVersion: gateway.envoyproxy.io/v1alpha1
++    kind: BackendTrafficPolicy
++    metadata:
++      namespace: envoy-gateway
++      name: gateway-policy
++    spec:
++      targetRefs:
++        - group: gateway.networking.k8s.io
++          kind: Gateway
++          name: gateway-1
++      adaptiveConcurrency:
++        sampleAggregatePercentile: 90
++        minRTT:
++          interval: 30s
++  # Route-level policy: keeps the percentile and the interval of the Gateway-level policy
++  - apiVersion: gateway.envoyproxy.io/v1alpha1
++    kind: BackendTrafficPolicy
++    metadata:
++      namespace: default
++      name: route-policy
++    spec:
++      targetRefs:
++        - group: gateway.networking.k8s.io
++          kind: HTTPRoute
++          name: httproute-1
++      adaptiveConcurrency:
++        maxConcurrencyLimit: 200
++        minRTT:
++          minConcurrency: 50
++      mergeType: JSONMerge
+diff --git a/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency-merge.out.yaml b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency-merge.out.yaml
+new file mode 100644
+index 000000000..9dd82f917
+--- /dev/null
++++ b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency-merge.out.yaml
+@@ -0,0 +1,256 @@
++backendTrafficPolicies:
++- apiVersion: gateway.envoyproxy.io/v1alpha1
++  kind: BackendTrafficPolicy
++  metadata:
++    name: route-policy
++    namespace: default
++  spec:
++    adaptiveConcurrency:
++      maxConcurrencyLimit: 200
++      minRTT:
++        minConcurrency: 50
++    mergeType: JSONMerge
++    targetRefs:
++    - group: gateway.networking.k8s.io
++      kind: HTTPRoute
++      name: httproute-1
++  status:
++    ancestors:
++    - ancestorRef:
++        group: gateway.networking.k8s.io
++        kind: Gateway
++        name: gateway-1
++        namespace: envoy-gateway
++        sectionName: http
++      conditions:
++      - lastTransitionTime: null
++        message: Merged with policy envoy-gateway/gateway-policy
++        reason: Merged
++        status: "True"
++        type: Merged
++      - lastTransitionTime: null
++        message: Policy has been accepted.
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      controllerName: gateway.envoyproxy.io/gatewayclass-controller
++- apiVersion: gateway.envoyproxy.io/v1alpha1
++  kind: BackendTrafficPolicy
++  metadata:
++    name: gateway-policy
++    namespace: envoy-gateway
++  spec:
++    adaptiveConcurrency:
++      minRTT:
++        interval: 30s
++      sampleAggregatePercentile: 90
++    targetRefs:
++    - group: gateway.networking.k8s.io
++      kind: Gateway
++      name: gateway-1
++  status:
++    ancestors:
++    - ancestorRef:
++        group: gateway.networking.k8s.io
++        kind: Gateway
++        name: gateway-1
++        namespace: envoy-gateway
++      conditions:
++      - lastTransitionTime: null
++        message: Policy has been accepted.
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      - lastTransitionTime: null
++        message: 'This policy is being merged by other backendTrafficPolicies for
++          these routes: [default/httproute-1]'
++        reason: Merged
++        status: "True"
++        type: Merged
++      controllerName: gateway.envoyproxy.io/gatewayclass-controller
++gateways:
++- apiVersion: gateway.networking.k8s.io/v1
++  kind: Gateway
++  metadata:
++    name: gateway-1
++    namespace: envoy-gateway
++  spec:
++    gatewayClassName: envoy-gateway-class
++    listeners:
++    - allowedRoutes:
++        namespaces:
++          from: All
++      name: http
++      port: 80
++      protocol: HTTP
++  status:
++    listeners:
++    - attachedRoutes: 1
++      conditions:
++      - lastTransitionTime: null
++        message: Sending translated listener configuration to the data plane
++        reason: Programmed
++        status: "True"
++        type: Programmed
++      - lastTransitionTime: null
++        message: Listener has been successfully translated
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      - lastTransitionTime: null
++        message: Listener references have been resolved
++        reason: ResolvedRefs
++        status: "True"
++        type: ResolvedRefs
++      name: http
++      supportedKinds:
++      - group: gateway.networking.k8s.io
++        kind: HTTPRoute
++      - group: gateway.networking.k8s.io
++        kind: GRPCRoute
++httpRoutes:
++- apiVersion: gateway.networking.k8s.io/v1
++  kind: HTTPRoute
++  metadata:
++    name: httproute-1
++    namespace: default
++  spec:
++    hostnames:
++    - gateway.envoyproxy.io
++    parentRefs:
++    - name: gateway-1
++      namespace: envoy-gateway
++      sectionName: http
++    rules:
++    - backendRefs:
++      - name: service-1
++        port: 8080
++      matches:
++      - path:
++          value: /
++  status:
++    parents:
++    - conditions:
++      - lastTransitionTime: null
++        message: Route is accepted
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      - lastTransitionTime: null
++        message: Resolved all the Object references for the Route
++        reason: ResolvedRefs
++        status: "True"
++        type: ResolvedRefs
++      controllerName: gateway.envoyproxy.io/gatewayclass-controller
++      parentRef:
++        name: gateway-1
++        namespace: envoy-gateway
++        sectionName: http
++infraIR:
++  envoy-gateway/gateway-1:
++    proxy:
++      listeners:
++      - name: envoy-gateway/gateway-1/http
++        ports:
++        - containerPort: 10080
++          name: http-80
++          protocol: HTTP
++          servicePort: 80
++      metadata:
++        labels:
++          gateway.envoyproxy.io/owning-gateway-name: gateway-1
++          gateway.envoyproxy.io/owning-gateway-namespace: envoy-gateway
++        ownerReference:
++          kind: GatewayClass
++          name: envoy-gateway-class
++      name: envoy-gateway/gateway-1
++      namespace: envoy-gateway-system
++xdsIR:
++  envoy-gateway/gateway-1:
++    accessLog:
++      json:
++      - path: /dev/stdout
++    globalResources:
++      proxyServiceCluster:
++        metadata:
++          kind: Service
++          name: envoy-envoy-gateway-gateway-1-196ae069
++          namespace: envoy-gateway-system
++          sectionName: "8080"
++        name: envoy-gateway/gateway-1
++        settings:
++        - addressType: IP
++          endpoints:
++          - host: 7.6.5.4
++            port: 8080
++            zone: zone1
++          metadata:
++            kind: Service
++            name: envoy-envoy-gateway-gateway-1-196ae069
++            namespace: envoy-gateway-system
++            sectionName: "8080"
++          name: envoy-gateway/gateway-1
++          protocol: TCP
++    http:
++    - address: 0.0.0.0
++      externalPort: 80
++      hostnames:
++      - '*'
++      metadata:
++        kind: Gateway
++        name: gateway-1
++        namespace: envoy-gateway
++        sectionName: http
++      name: envoy-gateway/gateway-1/http
++      path:
++        escapedSlashesAction: UnescapeAndRedirect
++        mergeSlashes: true
++      port: 10080
++      routes:
++      - destination:
++          metadata:
++            kind: HTTPRoute
++            name: httproute-1
++            namespace: default
++          name: httproute/default/httproute-1/rule/0
++          settings:
++          - addressType: IP
++            endpoints:
++            - host: 7.7.7.7
++              port: 8080
++            metadata:
++              kind: Service
++              name: service-1
++              namespace: default
++              sectionName: "8080"
++            name: httproute/default/httproute-1/rule/0/backend/0
++            protocol: HTTP
++            weight: 1
++        hostname: gateway.envoyproxy.io
++        isHTTP2: false
++        metadata:
++          kind: HTTPRoute
++          name: httproute-1
++          namespace: default
++          policies:
++          - kind: BackendTrafficPolicy
++            name: route-policy
++            namespace: default
++        name: httproute/default/httproute-1/rule/0/match/0/gateway_envoyproxy_io
++        pathMatch:
++          distinct: false
++          name: ""
++          prefix: /
++        traffic:
++          adaptiveConcurrency:
++            maxConcurrencyLimit: 200
++            minRTT:
++              interval: 30s
++              minConcurrency: 50
++            name: backendtrafficpolicy/default/route-policy
++            sampleAggregatePercentile: 90
++    readyListener:
++      address: 0.0.0.0
++      ipFamily: IPv4
++      path: /ready
++      port: 19003
+diff --git a/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency.in.yaml b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency.in.yaml
+new file mode 100644
+index 000000000..b69632fb3
+--- /dev/null
++++ b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency.in.yaml
+@@ -0,0 +1,57 @@
++gateways:
++- apiVersion: gateway.networking.k8s.io/v1
++  kind: Gateway
++  metadata:
++    namespace: envoy-gateway
++    name: gateway-1
++  spec:
++    gatewayClassName: envoy-gateway-class
++    listeners:
++    - name: http
++      protocol: HTTP
++      port: 80
++      allowedRoutes:
++        namespaces:
++          from: All
++httpRoutes:
++- apiVersion: gateway.networking.k8s.io/v1
++  kind: HTTPRoute
++  metadata:
++    namespace: default
++    name: httproute-1
++  spec:
++    hostnames:
++    - gateway.envoyproxy.io
++    parentRefs:
++    - namespace: envoy-gateway
++      name: gateway-1
++      sectionName: http
++    rules:
++    - matches:
++      - path:
++          value: "/foo"
++      backendRefs:
++      - name: service-1
++        port: 8080
++backendTrafficPolicies:
++- apiVersion: gateway.envoyproxy.io/v1alpha1
++  kind: BackendTrafficPolicy
++  metadata:
++    name: policy-for-route
++    namespace: default
++    generation: 20
++  spec:
++    targetRef:
++      group: gateway.networking.k8s.io
++      kind: HTTPRoute
++      name: httproute-1
++    adaptiveConcurrency:
++      sampleAggregatePercentile: 90
++      minConcurrencyLimit: 10
++      maxConcurrencyLimit: 500
++      concurrencyUpdateInterval: 200ms
++      concurrencyLimitExceededStatus: 503
++      minRTT:
++        interval: 30s
++        requestCount: 500
++        minConcurrency: 50
+diff --git a/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency.out.yaml b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency.out.yaml
+new file mode 100644
+index 000000000..14129cc66
+--- /dev/null
++++ b/internal/gatewayapi/testdata/backendtrafficpolicy-adaptive-concurrency.out.yaml
+@@ -0,0 +1,235 @@
++backendTrafficPolicies:
++- apiVersion: gateway.envoyproxy.io/v1alpha1
++  kind: BackendTrafficPolicy
++  metadata:
++    generation: 20
++    name: policy-for-route
++    namespace: default
++  spec:
++    adaptiveConcurrency:
++      concurrencyLimitExceededStatus: 503
++      concurrencyUpdateInterval: 200ms
++      maxConcurrencyLimit: 500
++      minConcurrencyLimit: 10
++      minRTT:
++        interval: 30s
++        minConcurrency: 50
++        requestCount: 500
++      sampleAggregatePercentile: 90
++    targetRef:
++      group: gateway.networking.k8s.io
++      kind: HTTPRoute
++      name: httproute-1
++  status:
++    ancestors:
++    - ancestorRef:
++        group: gateway.networking.k8s.io
++        kind: Gateway
++        name: gateway-1
++        namespace: envoy-gateway
++        sectionName: http
++      conditions:
++      - lastTransitionTime: null
++        message: Policy has been accepted.
++        observedGeneration: 20
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      - lastTransitionTime: null
++        message: spec.targetRef is deprecated and will be removed in v1.11, use spec.targetRefs
++          instead
++        observedGeneration: 20
++        reason: DeprecatedField
++        status: "True"
++        type: Warning
++      controllerName: gateway.envoyproxy.io/gatewayclass-controller
++gateways:
++- apiVersion: gateway.networking.k8s.io/v1
++  kind: Gateway
++  metadata:
++    name: gateway-1
++    namespace: envoy-gateway
++  spec:
++    gatewayClassName: envoy-gateway-class
++    listeners:
++    - allowedRoutes:
++        namespaces:
++          from: All
++      name: http
++      port: 80
++      protocol: HTTP
++  status:
++    listeners:
++    - attachedRoutes: 1
++      conditions:
++      - lastTransitionTime: null
++        message: Sending translated listener configuration to the data plane
++        reason: Programmed
++        status: "True"
++        type: Programmed
++      - lastTransitionTime: null
++        message: Listener has been successfully translated
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      - lastTransitionTime: null
++        message: Listener references have been resolved
++        reason: ResolvedRefs
++        status: "True"
++        type: ResolvedRefs
++      name: http
++      supportedKinds:
++      - group: gateway.networking.k8s.io
++        kind: HTTPRoute
++      - group: gateway.networking.k8s.io
++        kind: GRPCRoute
++httpRoutes:
++- apiVersion: gateway.networking.k8s.io/v1
++  kind: HTTPRoute
++  metadata:
++    name: httproute-1
++    namespace: default
++  spec:
++    hostnames:
++    - gateway.envoyproxy.io
++    parentRefs:
++    - name: gateway-1
++      namespace: envoy-gateway
++      sectionName: http
++    rules:
++    - backendRefs:
++      - name: service-1
++        port: 8080
++      matches:
++      - path:
++          value: /foo
++  status:
++    parents:
++    - conditions:
++      - lastTransitionTime: null
++        message: Route is accepted
++        reason: Accepted
++        status: "True"
++        type: Accepted
++      - lastTransitionTime: null
++        message: Resolved all the Object references for the Route
++        reason: ResolvedRefs
++        status: "True"
++        type: ResolvedRefs
++      controllerName: gateway.envoyproxy.io/gatewayclass-controller
++      parentRef:
++        name: gateway-1
++        namespace: envoy-gateway
++        sectionName: http
++infraIR:
++  envoy-gateway/gateway-1:
++    proxy:
++      listeners:
++      - name: envoy-gateway/gateway-1/http
++        ports:
++        - containerPort: 10080
++          name: http-80
++          protocol: HTTP
++          servicePort: 80
++      metadata:
++        labels:
++          gateway.envoyproxy.io/owning-gateway-name: gateway-1
++          gateway.envoyproxy.io/owning-gateway-namespace: envoy-gateway
++        ownerReference:
++          kind: GatewayClass
++          name: envoy-gateway-class
++      name: envoy-gateway/gateway-1
++      namespace: envoy-gateway-system
++xdsIR:
++  envoy-gateway/gateway-1:
++    accessLog:
++      json:
++      - path: /dev/stdout
++    globalResources:
++      proxyServiceCluster:
++        metadata:
++          kind: Service
++          name: envoy-envoy-gateway-gateway-1-196ae069
++          namespace: envoy-gateway-system
++          sectionName: "8080"
++        name: envoy-gateway/gateway-1
++        settings:
++        - addressType: IP
++          endpoints:
++          - host: 7.6.5.4
++            port: 8080
++            zone: zone1
++          metadata:
++            kind: Service
++            name: envoy-envoy-gateway-gateway-1-196ae069
++            namespace: envoy-gateway-system
++            sectionName: "8080"
++          name: envoy-gateway/gateway-1
++          protocol: TCP
++    http:
++    - address: 0.0.0.0
++      externalPort: 80
++      hostnames:
++      - '*'
++      metadata:
++        kind: Gateway
++        name: gateway-1
++        namespace: envoy-gateway
++        sectionName: http
++      name: envoy-gateway/gateway-1/http
++      path:
++        escapedSlashesAction: UnescapeAndRedirect
++        mergeSlashes: true
++      port: 10080
++      routes:
++      - destination:
++          metadata:
++            kind: HTTPRoute
++            name: httproute-1
++            namespace: default
++          name: httproute/default/httproute-1/rule/0
++          settings:
++          - addressType: IP
++            endpoints:
++            - host: 7.7.7.7
++              port: 8080
++            metadata:
++              kind: Service
++              name: service-1
++              namespace: default
++              sectionName: "8080"
++            name: httproute/default/httproute-1/rule/0/backend/0
++            protocol: HTTP
++            weight: 1
++        hostname: gateway.envoyproxy.io
++        isHTTP2: false
++        metadata:
++          kind: HTTPRoute
++          name: httproute-1
++          namespace: default
++          policies:
++          - kind: BackendTrafficPolicy
++            name: policy-for-route
++            namespace: default
++        name: httproute/default/httproute-1/rule/0/match/0/gateway_envoyproxy_io
++        pathMatch:
++          distinct: false
++          name: ""
++          prefix: /foo
++        traffic:
++          adaptiveConcurrency:
++            concurrencyLimitExceededStatus: 503
++            concurrencyUpdateInterval: 200ms
++            maxConcurrencyLimit: 500
++            minConcurrencyLimit: 10
++            minRTT:
++              interval: 30s
++              minConcurrency: 50
++              requestCount: 500
++            name: backendtrafficpolicy/default/policy-for-route
++            sampleAggregatePercentile: 90
++    readyListener:
++      address: 0.0.0.0
++      ipFamily: IPv4
++      path: /ready
++      port: 19003
+diff --git a/internal/ir/xds.go b/internal/ir/xds.go
+index 54ac84a1b..10f01c512 100644
+--- a/internal/ir/xds.go
++++ b/internal/ir/xds.go
+@@ -1481,6 +1481,8 @@ type TrafficFeatures struct {
+ 	RequestBuffer *RequestBuffer `json:"requestBuffer,omitempty" yaml:"requestBuffer,omitempty"`
+ 	// RequestBodyBufferLimit is the maximum number of bytes Envoy may buffer for an individual request body.
+ 	RequestBodyBufferLimit *uint64 `json:"requestBodyBufferLimit,omitempty" yaml:"requestBodyBufferLimit,omitempty"`
++	// AdaptiveConcurrency defines the schema for the adaptive concurrency filter.
++	AdaptiveConcurrency *AdaptiveConcurrency `json:"adaptiveConcurrency,omitempty" yaml:"adaptiveConcurrency,omitempty"`
+ }
+ 
+ // ClusterFeatures returns the cluster-scoped subset of these traffic features, or nil if there are
+@@ -2209,6 +2211,36 @@ type FaultInjectionAbort struct {
+ 	Percentage *float32 `json:"percentage,omitempty" yaml:"percentage,omitempty"`
+ }
+ 
++// AdaptiveConcurrency defines the adaptive concurrency filter settings.
++// +k8s:deepcopy-gen=true
++type AdaptiveConcurrency struct {
++	// Name is a unique name for this adaptive concurrency config (used for filter naming).
++	Name string `json:"name" yaml:"name"`
++	// SampleAggregatePercentile is the percentile to use when summarizing aggregated samples.
++	SampleAggregatePercentile *float64 `json:"sampleAggregatePercentile,omitempty" yaml:"sampleAggregatePercentile,omitempty"`
++	// MinConcurrencyLimit is the allowed lower-bound on the calculated concurrency limit.
++	MinConcurrencyLimit *uint32 `json:"minConcurrencyLimit,omitempty" yaml:"minConcurrencyLimit,omitempty"`
++	// MaxConcurrencyLimit is the allowed upper-bound on the calculated concurrency limit.
++	MaxConcurrencyLimit *uint32 `json:"maxConcurrencyLimit,omitempty" yaml:"maxConcurrencyLimit,omitempty"`
++	// ConcurrencyUpdateInterval is the period of time between recalculations of the concurrency limit.
++	ConcurrencyUpdateInterval *metav1.Duration `json:"concurrencyUpdateInterval,omitempty" yaml:"concurrencyUpdateInterval,omitempty"`
++	// ConcurrencyLimitExceededStatus is the HTTP status code returned when the limit is exceeded.
++	ConcurrencyLimitExceededStatus *int32 `json:"concurrencyLimitExceededStatus,omitempty" yaml:"concurrencyLimitExceededStatus,omitempty"`
++	// MinRTT defines how the latency baseline is measured.
++	MinRTT *AdaptiveConcurrencyMinRTT `json:"minRTT,omitempty" yaml:"minRTT,omitempty"`
++}
++
++// AdaptiveConcurrencyMinRTT defines the minRTT measurement of the adaptive concurrency filter.
++// +k8s:deepcopy-gen=true
++type AdaptiveConcurrencyMinRTT struct {
++	// Interval is the time between two measurements.
++	Interval *metav1.Duration `json:"interval,omitempty" yaml:"interval,omitempty"`
++	// RequestCount is the number of requests sampled in a measurement.
++	RequestCount *uint32 `json:"requestCount,omitempty" yaml:"requestCount,omitempty"`
++	// MinConcurrency is the concurrency limit during a measurement.
++	MinConcurrency *uint32 `json:"minConcurrency,omitempty" yaml:"minConcurrency,omitempty"`
++}
++
+ // AdmissionControl defines the schema for admission control based on success rate.
+ //
+ // +k8s:deepcopy-gen=true
+diff --git a/internal/ir/zz_generated.deepcopy.go b/internal/ir/zz_generated.deepcopy.go
+index f7bb0bc68..7fb4b58ea 100644
+--- a/internal/ir/zz_generated.deepcopy.go
++++ b/internal/ir/zz_generated.deepcopy.go
+@@ -294,6 +294,81 @@ func (in *ActiveHealthCheck) DeepCopy() *ActiveHealthCheck {
+ 	return out
+ }
+ 
++// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
++func (in *AdaptiveConcurrency) DeepCopyInto(out *AdaptiveConcurrency) {
++	*out = *in
++	if in.SampleAggregatePercentile != nil {
++		in, out := &in.SampleAggregatePercentile, &out.SampleAggregatePercentile
++		*out = new(float64)
++		**out = **in
++	}
++	if in.MinConcurrencyLimit != nil {
++		in, out := &in.MinConcurrencyLimit, &out.MinConcurrencyLimit
++		*out = new(uint32)
++		**out = **in
++	}
++	if in.MaxConcurrencyLimit != nil {
++		in, out := &in.MaxConcurrencyLimit, &out.MaxConcurrencyLimit
++		*out = new(uint32)
++		**out = **in
++	}
++	if in.ConcurrencyUpdateInterval != nil {
++		in, out := &in.ConcurrencyUpdateInterval, &out.ConcurrencyUpdateInterval
++		*out = new(metav1.Duration)
++		**out = **in
++	}
++	if in.ConcurrencyLimitExceededStatus != nil {
++		in, out := &in.ConcurrencyLimitExceededStatus, &out.ConcurrencyLimitExceededStatus
++		*out = new(int32)
++		**out = **in
++	}
++	if in.MinRTT != nil {
++		in, out := &in.MinRTT, &out.MinRTT
++		*out = new(AdaptiveConcurrencyMinRTT)
++		(*in).DeepCopyInto(*out)
++	}
++}
++
++// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new AdaptiveConcurrency.
++func (in *AdaptiveConcurrency) DeepCopy() *AdaptiveConcurrency {
++	if in == nil {
++		return nil
++	}
++	out := new(AdaptiveConcurrency)
++	in.DeepCopyInto(out)
++	return out
++}
++
++// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
++func (in *AdaptiveConcurrencyMinRTT) DeepCopyInto(out *AdaptiveConcurrencyMinRTT) {
++	*out = *in
++	if in.Interval != nil {
++		in, out := &in.Interval, &out.Interval
++		*out = new(metav1.Duration)
++		**out = **in
++	}
++	if in.RequestCount != nil {
++		in, out := &in.RequestCount, &out.RequestCount
++		*out = new(uint32)
++		**out = **in
++	}
++	if in.MinConcurrency != nil {
++		in, out := &in.MinConcurrency, &out.MinConcurrency
++		*out = new(uint32)
++		**out = **in
++	}
++}
++
++// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new AdaptiveConcurrencyMinRTT.
++func (in *AdaptiveConcurrencyMinRTT) DeepCopy() *AdaptiveConcurrencyMinRTT {
++	if in == nil {
++		return nil
++	}
++	out := new(AdaptiveConcurrencyMinRTT)
++	in.DeepCopyInto(out)
++	return out
++}
++
+ // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+ func (in *AddHeader) DeepCopyInto(out *AddHeader) {
+ 	*out = *in
+@@ -5871,6 +5946,11 @@ func (in *TrafficFeatures) DeepCopyInto(out *TrafficFeatures) {
+ 		*out = new(uint64)
+ 		**out = **in
+ 	}
++	if in.AdaptiveConcurrency != nil {
++		in, out := &in.AdaptiveConcurrency, &out.AdaptiveConcurrency
++		*out = new(AdaptiveConcurrency)
++		(*in).DeepCopyInto(*out)
++	}
+ }
+ 
+ // DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new TrafficFeatures.
+diff --git a/internal/xds/translator/adaptive_concurrency.go b/internal/xds/translator/adaptive_concurrency.go
+new file mode 100644
+index 000000000..93b50e9b7
+--- /dev/null
++++ b/internal/xds/translator/adaptive_concurrency.go
+@@ -0,0 +1,221 @@
++// Copyright Envoy Gateway Authors
++// SPDX-License-Identifier: Apache-2.0
++// The full text of the Apache license is available in the LICENSE file at
++// the root of the repo.
++
++package translator
++
++import (
++	"errors"
++	"fmt"
++	"strings"
++	"time"
++
++	routev3 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
++	adaptiveconcurrencyv3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/adaptive_concurrency/v3"
++	hcmv3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
++	typev3 "github.com/envoyproxy/go-control-plane/envoy/type/v3"
++	"google.golang.org/protobuf/types/known/anypb"
++	"google.golang.org/protobuf/types/known/durationpb"
++	"google.golang.org/protobuf/types/known/wrapperspb"
++	"k8s.io/utils/ptr"
++
++	egv1a1 "github.com/envoyproxy/gateway/api/v1alpha1"
++	"github.com/envoyproxy/gateway/internal/ir"
++	"github.com/envoyproxy/gateway/internal/utils/proto"
++	"github.com/envoyproxy/gateway/internal/xds/types"
++)
++
++const (
++	// Envoy has no default for either interval and rejects the filter without them.
++	defaultAdaptiveConcurrencyUpdateInterval = 100 * time.Millisecond
++	defaultAdaptiveConcurrencyMinRTTInterval = 60 * time.Second
++	// Without a lower bound, Envoy uses the minRTT concurrency as the bound.
++	defaultAdaptiveConcurrencyMinLimit = 3
++	// Envoy's own defaults.
++	defaultAdaptiveConcurrencyMaxLimit          = 1000
++	defaultAdaptiveConcurrencyMinRTTConcurrency = 3
++)
++
++func init() {
++	registerHTTPFilter(&adaptiveConcurrency{})
++}
++
++type adaptiveConcurrency struct{}
++
++var _ httpFilter = &adaptiveConcurrency{}
++
++// patchHCM builds and appends the adaptive concurrency filter to the HTTP Connection Manager
++// if applicable. Since concurrency state is per filter instance, a separate filter is created
++// for each route on each listener, so that a slow backend of one route does not lower the
++// limit of another. Each filter is disabled by default and enabled on the route level.
++func (*adaptiveConcurrency) patchHCM(mgr *hcmv3.HttpConnectionManager, irListener *ir.HTTPListener) error {
++	var errs error
++
++	if mgr == nil {
++		return errors.New("hcm is nil")
++	}
++
++	if irListener == nil {
++		return errors.New("ir listener is nil")
++	}
++
++	for _, route := range irListener.Routes {
++		// A direct response is also set while a route has no ready endpoints. The filter
++		// stays then: removing it would change the listener, which restarts all limits.
++		if !routeContainsAdaptiveConcurrency(route) || route.Redirect != nil {
++			continue
++		}
++
++		filterName := adaptiveConcurrencyFilterName(route, irListener)
++
++		// The rules and matches of a route share one filter.
++		if hcmContainsFilter(mgr, filterName) {
++			continue
++		}
++
++		filter, err := buildHCMAdaptiveConcurrencyFilter(filterName, route.Traffic.AdaptiveConcurrency)
++		if err != nil {
++			errs = errors.Join(errs, err)
++			continue
++		}
++
++		mgr.HttpFilters = append(mgr.HttpFilters, filter)
++	}
++
++	return errs
++}
++
++func buildHCMAdaptiveConcurrencyFilter(name string, ac *ir.AdaptiveConcurrency) (*hcmv3.HttpFilter, error) {
++	acProto := buildAdaptiveConcurrencyProto(ac)
++
++	acAny, err := proto.ToAnyWithValidation(acProto)
++	if err != nil {
++		return nil, err
++	}
++
++	return &hcmv3.HttpFilter{
++		Name:     name,
++		Disabled: true,
++		ConfigType: &hcmv3.HttpFilter_TypedConfig{
++			TypedConfig: acAny,
++		},
++	}, nil
++}
++
++func buildAdaptiveConcurrencyProto(ac *ir.AdaptiveConcurrency) *adaptiveconcurrencyv3.AdaptiveConcurrency {
++	concurrencyUpdateInterval := defaultAdaptiveConcurrencyUpdateInterval
++	if ac.ConcurrencyUpdateInterval != nil && ac.ConcurrencyUpdateInterval.Duration > 0 {
++		concurrencyUpdateInterval = ac.ConcurrencyUpdateInterval.Duration
++	}
++	minLimit, maxLimit := adaptiveConcurrencyLimits(ac)
++	concurrencyLimitParams := &adaptiveconcurrencyv3.GradientControllerConfig_ConcurrencyLimitCalculationParams{
++		ConcurrencyUpdateInterval: durationpb.New(concurrencyUpdateInterval),
++		MinConcurrencyLimit:       wrapperspb.UInt32(minLimit),
++		MaxConcurrencyLimit:       wrapperspb.UInt32(maxLimit),
++	}
++
++	gradientConfig := &adaptiveconcurrencyv3.GradientControllerConfig{
++		ConcurrencyLimitParams: concurrencyLimitParams,
++		MinRttCalcParams:       buildAdaptiveConcurrencyMinRTT(ac.MinRTT, maxLimit),
++	}
++	if ac.SampleAggregatePercentile != nil {
++		gradientConfig.SampleAggregatePercentile = &typev3.Percent{
++			Value: *ac.SampleAggregatePercentile,
++		}
++	}
++
++	acProto := &adaptiveconcurrencyv3.AdaptiveConcurrency{
++		ConcurrencyControllerConfig: &adaptiveconcurrencyv3.AdaptiveConcurrency_GradientControllerConfig{
++			GradientControllerConfig: gradientConfig,
++		},
++	}
++	if ac.ConcurrencyLimitExceededStatus != nil {
++		acProto.ConcurrencyLimitExceededStatus = &typev3.HttpStatus{
++			Code: typev3.StatusCode(*ac.ConcurrencyLimitExceededStatus),
++		}
++	}
++
++	return acProto
++}
++
++// adaptiveConcurrencyLimits returns the lower and upper bound of the concurrency
++// limit. Envoy lets the lower bound win when it is above the upper one, which can
++// happen when only one of them is set or when policies are merged. Here an explicit
++// upper bound always holds.
++func adaptiveConcurrencyLimits(ac *ir.AdaptiveConcurrency) (minLimit, maxLimit uint32) {
++	minLimit = ptr.Deref(ac.MinConcurrencyLimit, defaultAdaptiveConcurrencyMinLimit)
++	if ac.MaxConcurrencyLimit == nil {
++		return minLimit, max(minLimit, defaultAdaptiveConcurrencyMaxLimit)
++	}
++	maxLimit = *ac.MaxConcurrencyLimit
++	return min(minLimit, maxLimit), maxLimit
++}
++
++func buildAdaptiveConcurrencyMinRTT(minRTT *ir.AdaptiveConcurrencyMinRTT, maxLimit uint32) *adaptiveconcurrencyv3.GradientControllerConfig_MinimumRTTCalculationParams {
++	params := &adaptiveconcurrencyv3.GradientControllerConfig_MinimumRTTCalculationParams{
++		Interval: durationpb.New(defaultAdaptiveConcurrencyMinRTTInterval),
++		// Envoy starts at this limit, so it must not exceed the upper bound.
++		MinConcurrency: wrapperspb.UInt32(min(defaultAdaptiveConcurrencyMinRTTConcurrency, maxLimit)),
++	}
++	if minRTT == nil {
++		return params
++	}
++	if minRTT.Interval != nil && minRTT.Interval.Duration > 0 {
++		params.Interval = durationpb.New(minRTT.Interval.Duration)
++	}
++	if minRTT.RequestCount != nil {
++		params.RequestCount = wrapperspb.UInt32(*minRTT.RequestCount)
++	}
++	if minRTT.MinConcurrency != nil {
++		params.MinConcurrency = wrapperspb.UInt32(min(*minRTT.MinConcurrency, maxLimit))
++	}
++	return params
++}
++
++// adaptiveConcurrencyFilterName returns the filter name of a route on a listener. The
++// listener is part of it because listeners on the same port share one HTTP connection
++// manager. The policy is part of it because rules of a route can have their own policy.
++func adaptiveConcurrencyFilterName(route *ir.HTTPRoute, listener *ir.HTTPListener) string {
++	routeName := route.Name
++	if m := route.Metadata; m != nil {
++		routeName = fmt.Sprintf("%s/%s/%s", strings.ToLower(m.Kind), m.Namespace, m.Name)
++	}
++	return perRouteFilterName(egv1a1.EnvoyFilterAdaptiveConcurrency,
++		fmt.Sprintf("%s/%s/%s", route.Traffic.AdaptiveConcurrency.Name, listener.Name, routeName))
++}
++
++// patchRoute enables the adaptive concurrency filter on routes that need it.
++func (*adaptiveConcurrency) patchRoute(route *routev3.Route, irRoute *ir.HTTPRoute, irListener *ir.HTTPListener) error {
++	if route == nil {
++		return errors.New("xds route is nil")
++	}
++	if irRoute == nil {
++		return errors.New("ir route is nil")
++	}
++	if irListener == nil {
++		return errors.New("ir listener is nil")
++	}
++	// Redirects and direct responses do not reach a backend. Their response times would
++	// lower the measured baseline of the other rules of the route.
++	if !routeContainsAdaptiveConcurrency(irRoute) || irRoute.Redirect != nil || irRoute.DirectResponse != nil {
++		return nil
++	}
++
++	filterName := adaptiveConcurrencyFilterName(irRoute, irListener)
++	if err := enableFilterOnRoute(route, filterName, &routev3.FilterConfig{
++		Config: &anypb.Any{},
++	}); err != nil {
++		return err
++	}
++	return nil
++}
++
++func (*adaptiveConcurrency) patchResources(_ *types.ResourceVersionTable, _ []*ir.HTTPRoute) error {
++	return nil
++}
++
++// routeContainsAdaptiveConcurrency returns true if adaptive concurrency is set for the route.
++func routeContainsAdaptiveConcurrency(route *ir.HTTPRoute) bool {
++	return route != nil && route.Traffic != nil && route.Traffic.AdaptiveConcurrency != nil
++}
+diff --git a/internal/xds/translator/adaptive_concurrency_test.go b/internal/xds/translator/adaptive_concurrency_test.go
+new file mode 100644
+index 000000000..ecff2acfa
+--- /dev/null
++++ b/internal/xds/translator/adaptive_concurrency_test.go
+@@ -0,0 +1,215 @@
++// Copyright Envoy Gateway Authors
++// SPDX-License-Identifier: Apache-2.0
++// The full text of the Apache license is available in the LICENSE file at
++// the root of the repo.
++
++package translator
++
++import (
++	"testing"
++	"time"
++
++	routev3 "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
++	hcmv3 "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
++	"github.com/stretchr/testify/require"
++	"google.golang.org/protobuf/proto"
++	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
++
++	"github.com/envoyproxy/gateway/internal/ir"
++)
++
++func TestBuildAdaptiveConcurrencyProtoDefaultsConcurrencyUpdateInterval(t *testing.T) {
++	ac := buildAdaptiveConcurrencyProto(&ir.AdaptiveConcurrency{})
++	params := ac.GetGradientControllerConfig().GetConcurrencyLimitParams()
++	require.NotNil(t, params)
++	require.Equal(t, defaultAdaptiveConcurrencyUpdateInterval, params.GetConcurrencyUpdateInterval().AsDuration())
++	require.Equal(t, uint32(defaultAdaptiveConcurrencyMinLimit), params.GetMinConcurrencyLimit().GetValue())
++	require.Equal(t, uint32(defaultAdaptiveConcurrencyMaxLimit), params.GetMaxConcurrencyLimit().GetValue())
++	minRTT := ac.GetGradientControllerConfig().GetMinRttCalcParams()
++	require.Equal(t, defaultAdaptiveConcurrencyMinRTTInterval, minRTT.GetInterval().AsDuration())
++	require.Nil(t, minRTT.GetRequestCount())
++	require.Equal(t, uint32(defaultAdaptiveConcurrencyMinRTTConcurrency), minRTT.GetMinConcurrency().GetValue())
++	require.Nil(t, ac.GetGradientControllerConfig().GetSampleAggregatePercentile())
++}
++
++func TestBuildAdaptiveConcurrencyProtoUsesConfiguredFields(t *testing.T) {
++	ac := buildAdaptiveConcurrencyProto(&ir.AdaptiveConcurrency{
++		SampleAggregatePercentile:      new(float64(90)),
++		MinConcurrencyLimit:            new(uint32(10)),
++		MaxConcurrencyLimit:            new(uint32(500)),
++		ConcurrencyUpdateInterval:      &metav1.Duration{Duration: 200 * time.Millisecond},
++		ConcurrencyLimitExceededStatus: new(int32(429)),
++		MinRTT: &ir.AdaptiveConcurrencyMinRTT{
++			Interval:       &metav1.Duration{Duration: 30 * time.Second},
++			RequestCount:   new(uint32(500)),
++			MinConcurrency: new(uint32(50)),
++		},
++	})
++
++	params := ac.GetGradientControllerConfig().GetConcurrencyLimitParams()
++	require.NotNil(t, params)
++	require.Equal(t, 200*time.Millisecond, params.GetConcurrencyUpdateInterval().AsDuration())
++	require.Equal(t, uint32(10), params.GetMinConcurrencyLimit().GetValue())
++	require.Equal(t, uint32(500), params.GetMaxConcurrencyLimit().GetValue())
++	require.Equal(t, float64(90), ac.GetGradientControllerConfig().GetSampleAggregatePercentile().GetValue())
++	require.Equal(t, int32(429), int32(ac.GetConcurrencyLimitExceededStatus().GetCode()))
++	minRTT := ac.GetGradientControllerConfig().GetMinRttCalcParams()
++	require.Equal(t, 30*time.Second, minRTT.GetInterval().AsDuration())
++	require.Equal(t, uint32(500), minRTT.GetRequestCount().GetValue())
++	require.Equal(t, uint32(50), minRTT.GetMinConcurrency().GetValue())
++}
++
++func TestBuildAdaptiveConcurrencyProtoLimits(t *testing.T) {
++	tests := []struct {
++		name                                  string
++		minLimit, maxLimit, minRTTConcurrency *uint32
++		wantMin, wantMax, wantMinRTT          uint32
++	}{
++		{name: "nothing set", wantMin: 3, wantMax: 1000, wantMinRTT: 3},
++		{name: "upper bound below the default lower bound", maxLimit: new(uint32(2)), wantMin: 2, wantMax: 2, wantMinRTT: 2},
++		{name: "lower bound above the default upper bound", minLimit: new(uint32(2000)), wantMin: 2000, wantMax: 2000, wantMinRTT: 3},
++		{name: "lower bound above the upper one after a merge", minLimit: new(uint32(500)), maxLimit: new(uint32(100)), wantMin: 100, wantMax: 100, wantMinRTT: 3},
++		{name: "minRTT concurrency above the upper bound", maxLimit: new(uint32(10)), minRTTConcurrency: new(uint32(50)), wantMin: 3, wantMax: 10, wantMinRTT: 10},
++		{name: "minRTT concurrency does not change the lower bound", minRTTConcurrency: new(uint32(50)), wantMin: 3, wantMax: 1000, wantMinRTT: 50},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			config := buildAdaptiveConcurrencyProto(&ir.AdaptiveConcurrency{
++				MinConcurrencyLimit: tt.minLimit,
++				MaxConcurrencyLimit: tt.maxLimit,
++				MinRTT:              &ir.AdaptiveConcurrencyMinRTT{MinConcurrency: tt.minRTTConcurrency},
++			}).GetGradientControllerConfig()
++			require.Equal(t, tt.wantMin, config.GetConcurrencyLimitParams().GetMinConcurrencyLimit().GetValue())
++			require.Equal(t, tt.wantMax, config.GetConcurrencyLimitParams().GetMaxConcurrencyLimit().GetValue())
++			require.Equal(t, tt.wantMinRTT, config.GetMinRttCalcParams().GetMinConcurrency().GetValue())
++		})
++	}
++}
++
++func TestAdaptiveConcurrencyPatchHCM(t *testing.T) {
++	filter := &adaptiveConcurrency{}
++
++	t.Run("nil hcm", func(t *testing.T) {
++		require.EqualError(t, filter.patchHCM(nil, &ir.HTTPListener{}), "hcm is nil")
++	})
++	t.Run("nil listener", func(t *testing.T) {
++		require.EqualError(t, filter.patchHCM(&hcmv3.HttpConnectionManager{}, nil), "ir listener is nil")
++	})
++	t.Run("no adaptive concurrency", func(t *testing.T) {
++		mgr := &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(mgr, &ir.HTTPListener{Routes: []*ir.HTTPRoute{{}}}))
++		require.Empty(t, mgr.HttpFilters)
++	})
++	acRoute := func(name, policy string) *ir.HTTPRoute {
++		return &ir.HTTPRoute{
++			Metadata: &ir.ResourceMetadata{Kind: "HTTPRoute", Namespace: "default", Name: name},
++			Traffic:  &ir.TrafficFeatures{AdaptiveConcurrency: &ir.AdaptiveConcurrency{Name: policy}},
++		}
++	}
++	listener := func(name string, routes ...*ir.HTTPRoute) *ir.HTTPListener {
++		return &ir.HTTPListener{CoreListenerDetails: ir.CoreListenerDetails{Name: name}, Routes: routes}
++	}
++	names := func(mgr *hcmv3.HttpConnectionManager) []string {
++		out := make([]string, 0, len(mgr.HttpFilters))
++		for _, f := range mgr.HttpFilters {
++			require.True(t, f.Disabled)
++			out = append(out, f.Name)
++		}
++		return out
++	}
++	const prefix = "envoy.filters.http.adaptive_concurrency/"
++
++	t.Run("one filter for the rules of a route", func(t *testing.T) {
++		mgr := &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(mgr, listener("gw/http", acRoute("a", "p"), acRoute("a", "p"))))
++		require.Equal(t, []string{prefix + "p/gw/http/httproute/default/a"}, names(mgr))
++	})
++	t.Run("one filter for each route of a Gateway policy", func(t *testing.T) {
++		mgr := &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(mgr, listener("gw/http", acRoute("a", "p"), acRoute("b", "p"))))
++		require.Equal(t, []string{prefix + "p/gw/http/httproute/default/a", prefix + "p/gw/http/httproute/default/b"}, names(mgr))
++	})
++	t.Run("one filter for each listener on a port", func(t *testing.T) {
++		mgr := &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(mgr, listener("gw/one", acRoute("a", "p"))))
++		require.NoError(t, filter.patchHCM(mgr, listener("gw/two", acRoute("a", "p"))))
++		require.Equal(t, []string{prefix + "p/gw/one/httproute/default/a", prefix + "p/gw/two/httproute/default/a"}, names(mgr))
++	})
++	t.Run("a rule with its own policy", func(t *testing.T) {
++		mgr := &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(mgr, listener("gw/http", acRoute("a", "p"), acRoute("a", "q"))))
++		require.Equal(t, []string{prefix + "p/gw/http/httproute/default/a", prefix + "q/gw/http/httproute/default/a"}, names(mgr))
++	})
++	t.Run("not for redirects", func(t *testing.T) {
++		redirect := acRoute("a", "p")
++		redirect.Redirect = &ir.Redirect{}
++		mgr := &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(mgr, listener("gw/http", redirect)))
++		require.Empty(t, mgr.HttpFilters)
++	})
++	t.Run("same filters when a route loses its endpoints", func(t *testing.T) {
++		before, after := &hcmv3.HttpConnectionManager{}, &hcmv3.HttpConnectionManager{}
++		require.NoError(t, filter.patchHCM(before, listener("gw/http", acRoute("a", "p"), acRoute("b", "p"))))
++		noEndpoints := acRoute("b", "p")
++		noEndpoints.DirectResponse = &ir.CustomResponse{StatusCode: new(uint32(503))}
++		require.NoError(t, filter.patchHCM(after, listener("gw/http", acRoute("a", "p"), noEndpoints)))
++		require.Len(t, after.HttpFilters, 2)
++		require.True(t, proto.Equal(before, after))
++	})
++}
++
++func TestAdaptiveConcurrencyPatchRoute(t *testing.T) {
++	filter := &adaptiveConcurrency{}
++	irListener := &ir.HTTPListener{CoreListenerDetails: ir.CoreListenerDetails{Name: "gw/http"}}
++
++	t.Run("nil route", func(t *testing.T) {
++		require.EqualError(t, filter.patchRoute(nil, &ir.HTTPRoute{}, irListener), "xds route is nil")
++	})
++	t.Run("nil ir route", func(t *testing.T) {
++		require.EqualError(t, filter.patchRoute(&routev3.Route{}, nil, irListener), "ir route is nil")
++	})
++	t.Run("nil listener", func(t *testing.T) {
++		require.EqualError(t, filter.patchRoute(&routev3.Route{}, &ir.HTTPRoute{}, nil), "ir listener is nil")
++	})
++	t.Run("no adaptive concurrency", func(t *testing.T) {
++		route := &routev3.Route{}
++		require.NoError(t, filter.patchRoute(route, &ir.HTTPRoute{}, irListener))
++		require.Empty(t, route.TypedPerFilterConfig)
++	})
++	t.Run("not enabled for redirects and direct responses", func(t *testing.T) {
++		traffic := &ir.TrafficFeatures{AdaptiveConcurrency: &ir.AdaptiveConcurrency{Name: "p"}}
++		for _, irRoute := range []*ir.HTTPRoute{
++			{Traffic: traffic, Redirect: &ir.Redirect{}},
++			{Traffic: traffic, DirectResponse: &ir.CustomResponse{}},
++		} {
++			route := &routev3.Route{}
++			require.NoError(t, filter.patchRoute(route, irRoute, irListener))
++			require.Empty(t, route.TypedPerFilterConfig)
++		}
++	})
++	t.Run("enables filter", func(t *testing.T) {
++		irRoute := &ir.HTTPRoute{
++			Metadata: &ir.ResourceMetadata{Kind: "HTTPRoute", Namespace: "default", Name: "a"},
++			Traffic: &ir.TrafficFeatures{
++				AdaptiveConcurrency: &ir.AdaptiveConcurrency{Name: "backendtrafficpolicy/default/policy"},
++			},
++		}
++		route := &routev3.Route{}
++		require.NoError(t, filter.patchRoute(route, irRoute, irListener))
++		require.Contains(t, route.TypedPerFilterConfig, "envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/policy/gw/http/httproute/default/a")
++		err := filter.patchRoute(route, irRoute, irListener)
++		require.ErrorContains(t, err, "route already contains filter config: envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/policy/gw/http/httproute/default/a")
++	})
++}
++
++func TestRouteContainsAdaptiveConcurrency(t *testing.T) {
++	require.False(t, routeContainsAdaptiveConcurrency(nil))
++	require.False(t, routeContainsAdaptiveConcurrency(&ir.HTTPRoute{}))
++	require.True(t, routeContainsAdaptiveConcurrency(&ir.HTTPRoute{
++		Traffic: &ir.TrafficFeatures{AdaptiveConcurrency: &ir.AdaptiveConcurrency{}},
++	}))
++}
++
++func TestAdaptiveConcurrencyPatchResources(t *testing.T) {
++	require.NoError(t, (&adaptiveConcurrency{}).patchResources(nil, nil))
++}
+diff --git a/internal/xds/translator/httpfilters.go b/internal/xds/translator/httpfilters.go
+index ff712433f..6871add3d 100644
+--- a/internal/xds/translator/httpfilters.go
++++ b/internal/xds/translator/httpfilters.go
+@@ -154,16 +154,18 @@ func newOrderedHTTPFilter(filter *hcmv3.HttpFilter) *OrderedHTTPFilter {
+ 		order = 307
+ 	case isFilterType(filter, egv1a1.EnvoyFilterCredentialInjector):
+ 		order = 308
+-	case isFilterType(filter, egv1a1.EnvoyFilterCompressor):
++	case isFilterType(filter, egv1a1.EnvoyFilterAdaptiveConcurrency):
+ 		order = 309
+-	case isFilterType(filter, egv1a1.EnvoyFilterDynamicForwardProxy):
++	case isFilterType(filter, egv1a1.EnvoyFilterCompressor):
+ 		order = 310
++	case isFilterType(filter, egv1a1.EnvoyFilterDynamicForwardProxy):
++		order = 311
+ 	// Sits next to the router so that on the response path it sees the alt-svc header
+ 	// straight from upstream, before any other filter can rewrite or strip it.
+ 	case isFilterType(filter, egv1a1.EnvoyFilterAlternateProtocolsCache):
+-		order = 311
+-	case isFilterType(filter, egv1a1.EnvoyFilterRouter):
+ 		order = 312
++	case isFilterType(filter, egv1a1.EnvoyFilterRouter):
++		order = 313
+ 	}
+ 
+ 	return &OrderedHTTPFilter{
+diff --git a/internal/xds/translator/testdata/in/xds-ir/adaptive-concurrency.yaml b/internal/xds/translator/testdata/in/xds-ir/adaptive-concurrency.yaml
+new file mode 100644
+index 000000000..b3fb0b77c
+--- /dev/null
++++ b/internal/xds/translator/testdata/in/xds-ir/adaptive-concurrency.yaml
+@@ -0,0 +1,89 @@
++http:
++- address: 0.0.0.0
++  hostnames:
++  - "*"
++  metadata:
++    kind: Gateway
++    name: gateway-1
++    namespace: envoy-gateway
++    sectionName: http
++  name: envoy-gateway/gateway-1/http
++  path:
++    escapedSlashesAction: UnescapeAndRedirect
++    mergeSlashes: true
++  port: 10080
++  routes:
++  - destination:
++      name: httproute/default/httproute-1/rule/0
++      settings:
++      - addressType: IP
++        endpoints:
++        - host: 7.7.7.7
++          port: 8080
++        protocol: HTTP
++        weight: 1
++        name: httproute/default/httproute-1/rule/0/backend/0
++    hostname: gateway.envoyproxy.io
++    isHTTP2: false
++    metadata:
++      kind: HTTPRoute
++      name: httproute-1
++      namespace: default
++    name: httproute/default/httproute-1/rule/0/match/0/gateway_envoyproxy_io
++    pathMatch:
++      distinct: false
++      name: ""
++      prefix: /
++    traffic:
++      adaptiveConcurrency:
++        name: backendtrafficpolicy/default/policy-for-route
++        sampleAggregatePercentile: 90
++        minConcurrencyLimit: 10
++        maxConcurrencyLimit: 500
++        concurrencyUpdateInterval: 200ms
++        concurrencyLimitExceededStatus: 503
++  - destination:
++      name: grpcroute/default/grpcroute-1/rule/0
++      settings:
++      - addressType: IP
++        endpoints:
++        - host: 7.7.7.8
++          port: 8080
++        protocol: GRPC
++        weight: 1
++        name: grpcroute/default/grpcroute-1/rule/0/backend/0
++    hostname: grpc.envoyproxy.io
++    isHTTP2: true
++    metadata:
++      kind: GRPCRoute
++      name: grpcroute-1
++      namespace: default
++    name: grpcroute/default/grpcroute-1/rule/0/match/0/grpc_envoyproxy_io
++    pathMatch:
++      distinct: false
++      name: ""
++      prefix: /
++    traffic:
++      adaptiveConcurrency:
++        name: backendtrafficpolicy/default/policy-for-gateway
++        minRTT:
++          interval: 30s
++          requestCount: 500
++          minConcurrency: 50
++  - hostname: redirect.envoyproxy.io
++    isHTTP2: false
++    metadata:
++      kind: HTTPRoute
++      name: httproute-redirect
++      namespace: default
++    name: httproute/default/httproute-redirect/rule/0/match/0/redirect_envoyproxy_io
++    pathMatch:
++      distinct: false
++      name: ""
++      prefix: /
++    redirect:
++      scheme: https
++      statusCode: 301
++    traffic:
++      adaptiveConcurrency:
++        name: backendtrafficpolicy/default/policy-for-gateway
+diff --git a/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.clusters.yaml b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.clusters.yaml
+new file mode 100644
+index 000000000..feb4bee11
+--- /dev/null
++++ b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.clusters.yaml
+@@ -0,0 +1,53 @@
++- circuitBreakers:
++    thresholds:
++    - maxRetries: 1024
++  commonLbConfig: {}
++  connectTimeout: 10s
++  dnsLookupFamily: V4_PREFERRED
++  edsClusterConfig:
++    edsConfig:
++      ads: {}
++      resourceApiVersion: V3
++    serviceName: httproute/default/httproute-1/rule/0
++  ignoreHealthOnHostRemoval: true
++  loadBalancingPolicy:
++    policies:
++    - typedExtensionConfig:
++        name: envoy.load_balancing_policies.least_request
++        typedConfig:
++          '@type': type.googleapis.com/envoy.extensions.load_balancing_policies.least_request.v3.LeastRequest
++          localityLbConfig:
++            localityWeightedLbConfig: {}
++  name: httproute/default/httproute-1/rule/0
++  perConnectionBufferLimitBytes: 32768
++  type: EDS
++- circuitBreakers:
++    thresholds:
++    - maxRetries: 1024
++  commonLbConfig: {}
++  connectTimeout: 10s
++  dnsLookupFamily: V4_PREFERRED
++  edsClusterConfig:
++    edsConfig:
++      ads: {}
++      resourceApiVersion: V3
++    serviceName: grpcroute/default/grpcroute-1/rule/0
++  ignoreHealthOnHostRemoval: true
++  loadBalancingPolicy:
++    policies:
++    - typedExtensionConfig:
++        name: envoy.load_balancing_policies.least_request
++        typedConfig:
++          '@type': type.googleapis.com/envoy.extensions.load_balancing_policies.least_request.v3.LeastRequest
++          localityLbConfig:
++            localityWeightedLbConfig: {}
++  name: grpcroute/default/grpcroute-1/rule/0
++  perConnectionBufferLimitBytes: 32768
++  type: EDS
++  typedExtensionProtocolOptions:
++    envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
++      '@type': type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
++      explicitHttpConfig:
++        http2ProtocolOptions:
++          initialConnectionWindowSize: 1048576
++          initialStreamWindowSize: 65536
+diff --git a/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.endpoints.yaml b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.endpoints.yaml
+new file mode 100644
+index 000000000..d960d483d
+--- /dev/null
++++ b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.endpoints.yaml
+@@ -0,0 +1,24 @@
++- clusterName: httproute/default/httproute-1/rule/0
++  endpoints:
++  - lbEndpoints:
++    - endpoint:
++        address:
++          socketAddress:
++            address: 7.7.7.7
++            portValue: 8080
++      loadBalancingWeight: 1
++    loadBalancingWeight: 1
++    locality:
++      region: httproute/default/httproute-1/rule/0/backend/0
++- clusterName: grpcroute/default/grpcroute-1/rule/0
++  endpoints:
++  - lbEndpoints:
++    - endpoint:
++        address:
++          socketAddress:
++            address: 7.7.7.8
++            portValue: 8080
++      loadBalancingWeight: 1
++    loadBalancingWeight: 1
++    locality:
++      region: grpcroute/default/grpcroute-1/rule/0/backend/0
+diff --git a/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.listeners.yaml b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.listeners.yaml
+new file mode 100644
+index 000000000..bb175e7dd
+--- /dev/null
++++ b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.listeners.yaml
+@@ -0,0 +1,64 @@
++- address:
++    socketAddress:
++      address: 0.0.0.0
++      portValue: 10080
++  defaultFilterChain:
++    filters:
++    - name: envoy.filters.network.http_connection_manager
++      typedConfig:
++        '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
++        commonHttpProtocolOptions:
++          headersWithUnderscoresAction: REJECT_REQUEST
++        http2ProtocolOptions:
++          initialConnectionWindowSize: 1048576
++          initialStreamWindowSize: 65536
++          maxConcurrentStreams: 100
++        httpFilters:
++        - disabled: true
++          name: envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/policy-for-gateway/envoy-gateway/gateway-1/http/grpcroute/default/grpcroute-1
++          typedConfig:
++            '@type': type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency
++            gradientControllerConfig:
++              concurrencyLimitParams:
++                concurrencyUpdateInterval: 0.100s
++                maxConcurrencyLimit: 1000
++                minConcurrencyLimit: 3
++              minRttCalcParams:
++                interval: 30s
++                minConcurrency: 50
++                requestCount: 500
++        - disabled: true
++          name: envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/policy-for-route/envoy-gateway/gateway-1/http/httproute/default/httproute-1
++          typedConfig:
++            '@type': type.googleapis.com/envoy.extensions.filters.http.adaptive_concurrency.v3.AdaptiveConcurrency
++            concurrencyLimitExceededStatus:
++              code: ServiceUnavailable
++            gradientControllerConfig:
++              concurrencyLimitParams:
++                concurrencyUpdateInterval: 0.200s
++                maxConcurrencyLimit: 500
++                minConcurrencyLimit: 10
++              minRttCalcParams:
++                interval: 60s
++                minConcurrency: 3
++              sampleAggregatePercentile:
++                value: 90
++        - name: envoy.filters.http.router
++          typedConfig:
++            '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
++            suppressEnvoyHeaders: true
++        mergeSlashes: true
++        normalizePath: true
++        pathWithEscapedSlashesAction: UNESCAPE_AND_REDIRECT
++        rds:
++          configSource:
++            ads: {}
++            resourceApiVersion: V3
++          routeConfigName: envoy-gateway/gateway-1/http
++        serverHeaderTransformation: PASS_THROUGH
++        statPrefix: http-10080
++        useRemoteAddress: true
++    name: envoy-gateway/gateway-1/http
++  maxConnectionsToAcceptPerSocketEvent: 1
++  name: envoy-gateway/gateway-1/http
++  perConnectionBufferLimitBytes: 32768
+diff --git a/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.routes.yaml b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.routes.yaml
+new file mode 100644
+index 000000000..8c5f7aa90
+--- /dev/null
++++ b/internal/xds/translator/testdata/out/xds-ir/adaptive-concurrency.routes.yaml
+@@ -0,0 +1,85 @@
++- ignorePortInHostMatching: true
++  name: envoy-gateway/gateway-1/http
++  virtualHosts:
++  - domains:
++    - gateway.envoyproxy.io
++    metadata:
++      filterMetadata:
++        envoy-gateway:
++          resources:
++          - kind: Gateway
++            name: gateway-1
++            namespace: envoy-gateway
++            sectionName: http
++    name: envoy-gateway/gateway-1/http/gateway_envoyproxy_io
++    routes:
++    - match:
++        prefix: /
++      metadata:
++        filterMetadata:
++          envoy-gateway:
++            resources:
++            - kind: HTTPRoute
++              name: httproute-1
++              namespace: default
++      name: httproute/default/httproute-1/rule/0/match/0/gateway_envoyproxy_io
++      route:
++        cluster: httproute/default/httproute-1/rule/0
++        upgradeConfigs:
++        - upgradeType: websocket
++      typedPerFilterConfig:
++        ? envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/policy-for-route/envoy-gateway/gateway-1/http/httproute/default/httproute-1
++        : '@type': type.googleapis.com/envoy.config.route.v3.FilterConfig
++          config: {}
++  - domains:
++    - grpc.envoyproxy.io
++    metadata:
++      filterMetadata:
++        envoy-gateway:
++          resources:
++          - kind: Gateway
++            name: gateway-1
++            namespace: envoy-gateway
++            sectionName: http
++    name: envoy-gateway/gateway-1/http/grpc_envoyproxy_io
++    routes:
++    - match:
++        prefix: /
++      metadata:
++        filterMetadata:
++          envoy-gateway:
++            resources:
++            - kind: GRPCRoute
++              name: grpcroute-1
++              namespace: default
++      name: grpcroute/default/grpcroute-1/rule/0/match/0/grpc_envoyproxy_io
++      route:
++        cluster: grpcroute/default/grpcroute-1/rule/0
++      typedPerFilterConfig:
++        ? envoy.filters.http.adaptive_concurrency/backendtrafficpolicy/default/policy-for-gateway/envoy-gateway/gateway-1/http/grpcroute/default/grpcroute-1
++        : '@type': type.googleapis.com/envoy.config.route.v3.FilterConfig
++          config: {}
++  - domains:
++    - redirect.envoyproxy.io
++    metadata:
++      filterMetadata:
++        envoy-gateway:
++          resources:
++          - kind: Gateway
++            name: gateway-1
++            namespace: envoy-gateway
++            sectionName: http
++    name: envoy-gateway/gateway-1/http/redirect_envoyproxy_io
++    routes:
++    - match:
++        prefix: /
++      metadata:
++        filterMetadata:
++          envoy-gateway:
++            resources:
++            - kind: HTTPRoute
++              name: httproute-redirect
++              namespace: default
++      name: httproute/default/httproute-redirect/rule/0/match/0/redirect_envoyproxy_io
++      redirect:
++        schemeRedirect: https
+diff --git a/release-notes/current/new_features/7016-adaptive-concurrency.md b/release-notes/current/new_features/7016-adaptive-concurrency.md
+new file mode 100644
+index 000000000..b019ee683
+--- /dev/null
++++ b/release-notes/current/new_features/7016-adaptive-concurrency.md
+@@ -0,0 +1,8 @@
++Added `adaptiveConcurrency` to `BackendTrafficPolicy` so Envoy can dynamically
++adjust request concurrency from sampled latencies and shed load when backends
++slow down. The initial API exposes `sampleAggregatePercentile`,
++`minConcurrencyLimit`, `maxConcurrencyLimit`, `concurrencyUpdateInterval`,
++`concurrencyLimitExceededStatus` (Envoy `StatusCode` values only), and `minRTT`;
++empty configuration uses Envoy defaults and a minRTT interval of 60s. Each route gets
++its own limit on each listener.
++The policy attaches to `Gateway`, `ListenerSet`, `HTTPRoute`, or `GRPCRoute`.
+diff --git a/site/content/en/latest/api/extension_types.md b/site/content/en/latest/api/extension_types.md
+index 8c6568e3c..288e55bc2 100644
+--- a/site/content/en/latest/api/extension_types.md
++++ b/site/content/en/latest/api/extension_types.md
+@@ -194,6 +194,58 @@ _Appears in:_
+ | `UDP` | ActiveHealthCheckerTypeUDP defines the UDP type of health checking.<br /> | 
+ 
+ 
++#### AdaptiveConcurrency
++
++
++
++AdaptiveConcurrency configures Envoy's adaptive concurrency HTTP filter, which
++dynamically adjusts the allowed request concurrency based on sampled latencies.
++This protects backends from overload by shedding load when latency increases.
++
++Each route gets its own limit on each listener, also when the policy targets a
++Gateway, so a slow backend on one route doesn't lower the limit for other routes.
++The rules of a route share its limit, unless a rule has its own policy. Every Envoy
++instance keeps its own limits.
++
++Not suited for routes with long-lived streams, such as WebSocket or gRPC streaming:
++each open stream counts towards the limit until it ends.
++
++Empty configuration (`{}`) enables the filter with Envoy's gradient-controller
++defaults, and a minRTT interval of 60s, for which Envoy has no default.
++
++_Appears in:_
++- [BackendTrafficPolicySpec](#backendtrafficpolicyspec)
++
++| Field | Type | Required | Default | Description |
++| ---   | ---  | ---      | ---     | ---         |
++| `sampleAggregatePercentile` | _float_ |  false  |  | SampleAggregatePercentile is the latency percentile used when summarizing<br />samples for the concurrency controller. Defaults to 50 (p50). |
++| `minConcurrencyLimit` | _integer_ |  false  |  | MinConcurrencyLimit is the lower bound on the calculated concurrency limit.<br />Defaults to 3. Raise this when a backend needs a higher in-flight floor so<br />load-based autoscaling can still observe enough traffic. |
++| `maxConcurrencyLimit` | _integer_ |  false  |  | MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.<br />Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit<br />and MinRTT.MinConcurrency are capped at this value. |
++| `concurrencyUpdateInterval` | _[Duration](https://gateway-api.sigs.k8s.io/reference/api-spec/1.5/spec/#duration)_ |  false  |  | ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.<br />Envoy requires a value greater than 0s. Defaults to 100ms. |
++| `concurrencyLimitExceededStatus` | _integer_ |  false  |  | ConcurrencyLimitExceededStatus sets the HTTP status code returned to<br />downstream clients when the concurrency limit is exceeded.<br />Defaults to 503 (Service Unavailable).<br />Only 4xx and 5xx status codes are supported. |
++| `minRTT` | _[AdaptiveConcurrencyMinRTT](#adaptiveconcurrencyminrtt)_ |  false  |  | MinRTT configures how the latency baseline is measured. |
++
++
++#### AdaptiveConcurrencyMinRTT
++
++
++
++AdaptiveConcurrencyMinRTT configures the periodic measurement of the minimum
++round-trip time (minRTT), the latency baseline of the concurrency limit. During
++a measurement, Envoy lowers the limit to at most MinConcurrency until
++RequestCount requests have completed. Requests above that are rejected, also when
++the backend is not overloaded.
++
++_Appears in:_
++- [AdaptiveConcurrency](#adaptiveconcurrency)
++
++| Field | Type | Required | Default | Description |
++| ---   | ---  | ---      | ---     | ---         |
++| `interval` | _[Duration](https://gateway-api.sigs.k8s.io/reference/api-spec/1.5/spec/#duration)_ |  false  |  | Interval is the time between two measurements, to which Envoy adds up to 15%.<br />Envoy also measures again when the limit stays at its lower bound. Defaults to 60s. |
++| `requestCount` | _integer_ |  false  |  | RequestCount is the number of requests sampled in a measurement. Defaults to 50. |
++| `minConcurrency` | _integer_ |  false  |  | MinConcurrency is the concurrency limit during a measurement. Defaults to 3.<br />MinConcurrencyLimit does not apply during a measurement. |
++
++
+ #### AdmissionControl
+ 
+ 
+@@ -692,6 +744,7 @@ _Appears in:_
+ | `bandwidthLimit` | _[BandwidthLimitSpec](#bandwidthlimitspec)_ |  false  |  | BandwidthLimit allows the user to limit the bandwidth of traffic<br />sent to and received from the backend. |
+ | `faultInjection` | _[FaultInjection](#faultinjection)_ |  false  |  | FaultInjection defines the fault injection policy to be applied. This configuration can be used to<br />inject delays and abort requests to mimic failure scenarios such as service failures and overloads |
+ | `admissionControl` | _[AdmissionControl](#admissioncontrol)_ |  false  |  | AdmissionControl defines the admission control policy to be applied. This configuration<br />probabilistically rejects requests based on the success rate of previous requests in a<br />configurable sliding time window. |
++| `adaptiveConcurrency` | _[AdaptiveConcurrency](#adaptiveconcurrency)_ |  false  |  | AdaptiveConcurrency defines the configuration for Envoy's adaptive<br />concurrency filter, which dynamically adjusts the allowed request<br />concurrency limit based on sampled latencies. This helps protect<br />backends from overload by automatically shedding load when latency<br />increases. |
+ | `useClientProtocol` | _boolean_ |  false  |  | UseClientProtocol configures Envoy to prefer sending requests to backends using<br />the same HTTP protocol that the incoming request used. Defaults to false, which means<br />that Envoy will use the protocol indicated by the attached BackendRef. |
+ | `compression` | _[Compression](#compression) array_ |  false  |  | The compression config for the http streams.<br />Deprecated: Use Compressor instead. This field will be removed in v1.11. |
+ | `compressor` | _[Compression](#compression) array_ |  false  |  | The compressor config for the http streams.<br />This provides more granular control over compression configuration.<br />Order matters: The first compressor in the list is preferred when q-values in Accept-Encoding are equal. |
+@@ -1947,6 +2000,7 @@ _Appears in:_
+ | `envoy.filters.http.grpc_json_transcoder` | EnvoyFilterGRPCJSONTranscoder defines the Envoy HTTP gRPC-JSON transcoder filter.<br /> | 
+ | `envoy.filters.http.grpc_stats` | EnvoyFilterGRPCStats defines the Envoy HTTP gRPC stats filter.<br /> | 
+ | `envoy.filters.http.credential_injector` | EnvoyFilterCredentialInjector defines the Envoy HTTP credential injector filter.<br /> | 
++| `envoy.filters.http.adaptive_concurrency` | EnvoyFilterAdaptiveConcurrency defines the Envoy HTTP adaptive concurrency filter.<br /> | 
+ | `envoy.filters.http.compressor` | EnvoyFilterCompressor defines the Envoy HTTP compressor filter.<br /> | 
+ | `envoy.filters.http.dynamic_forward_proxy` | EnvoyFilterDynamicForwardProxy defines the Envoy HTTP dynamic forward proxy filter.<br /> | 
+ | `envoy.filters.http.alternate_protocols_cache` | EnvoyFilterAlternateProtocolsCache defines the Envoy HTTP alternate protocols cache filter.<br /> | 
+@@ -2611,7 +2665,7 @@ _Appears in:_
+ | `mergeGateways` | _boolean_ |  false  |  | MergeGateways defines if Gateway resources should be merged onto the same Envoy Proxy Infrastructure.<br />Setting this field to true would merge all Gateway Listeners under the parent Gateway Class.<br />This means that the port, protocol and hostname tuple must be unique for every listener.<br />If a duplicate listener is detected, the newer listener (based on timestamp) will be rejected and its status will be updated with a "Accepted=False" condition.<br />Mutually exclusive with MergeBackends. |
+ | `mergeBackends` | _[MergeBackendsConfig](#mergebackendsconfig)_ |  false  |  | MergeBackends configures cluster deduplication: routes that reference the same backend<br />share a single Envoy cluster instead of Envoy Gateway generating one cluster per route<br />rule. This reduces xDS size, active health-check traffic, and stats cardinality, and<br />improves upstream connection pooling.<br />Only a route's own backendRefs (HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, UDPRoute) are<br />considered. A backend used any other way, such as a RequestMirror filter or an external<br />service of a SecurityPolicy or EnvoyExtensionPolicy, is never merged. A BackendTrafficPolicy<br />that targets a backend only reports status for Gateways where the backend is used as a route<br />backendRef.<br />Disabled when unset; specifying this field at all (even without further configuration)<br />enables it. Mutually exclusive with MergeGateways. |
+ | `shutdown` | _[ShutdownConfig](#shutdownconfig)_ |  false  |  | Shutdown defines configuration for graceful envoy shutdown process. |
+-| `filterOrder` | _[FilterPosition](#filterposition) array_ |  false  |  | FilterOrder defines the order of filters in the Envoy proxy's HTTP filter chain.<br />The FilterPosition in the list will be applied in the order they are defined.<br />If unspecified, the default filter order is applied.<br />Default filter order is:<br />- envoy.filters.http.custom_response<br />- envoy.filters.http.health_check<br />- envoy.filters.http.fault<br />- envoy.filters.http.cors<br />- envoy.filters.http.header_mutation<br />- envoy.filters.http.ext_authz<br />- envoy.filters.http.api_key_auth<br />- envoy.filters.http.basic_auth<br />- envoy.filters.http.oauth2<br />- envoy.filters.http.jwt_authn<br />- envoy.filters.http.stateful_session<br />- envoy.filters.http.buffer<br />- envoy.filters.http.lua<br />- envoy.filters.http.ext_proc<br />- envoy.filters.http.wasm<br />- envoy.filters.http.dynamic_modules<br />- envoy.filters.http.geoip<br />- envoy.filters.http.rbac<br />- envoy.filters.http.local_ratelimit<br />- envoy.filters.http.ratelimit<br />- envoy.filters.http.bandwidth_limit<br />- envoy.filters.http.grpc_web<br />- envoy.filters.http.grpc_json_transcoder<br />- envoy.filters.http.grpc_stats<br />- envoy.filters.http.credential_injector<br />- envoy.filters.http.compressor<br />- envoy.filters.http.dynamic_forward_proxy<br />- envoy.filters.http.alternate_protocols_cache<br />- envoy.filters.http.router<br />Note: "envoy.filters.http.router" cannot be reordered, it's always the last filter in the chain. |
++| `filterOrder` | _[FilterPosition](#filterposition) array_ |  false  |  | FilterOrder defines the order of filters in the Envoy proxy's HTTP filter chain.<br />The FilterPosition in the list will be applied in the order they are defined.<br />If unspecified, the default filter order is applied.<br />Default filter order is:<br />- envoy.filters.http.custom_response<br />- envoy.filters.http.health_check<br />- envoy.filters.http.fault<br />- envoy.filters.http.cors<br />- envoy.filters.http.header_mutation<br />- envoy.filters.http.ext_authz<br />- envoy.filters.http.api_key_auth<br />- envoy.filters.http.basic_auth<br />- envoy.filters.http.oauth2<br />- envoy.filters.http.jwt_authn<br />- envoy.filters.http.stateful_session<br />- envoy.filters.http.buffer<br />- envoy.filters.http.lua<br />- envoy.filters.http.ext_proc<br />- envoy.filters.http.wasm<br />- envoy.filters.http.dynamic_modules<br />- envoy.filters.http.geoip<br />- envoy.filters.http.rbac<br />- envoy.filters.http.local_ratelimit<br />- envoy.filters.http.ratelimit<br />- envoy.filters.http.bandwidth_limit<br />- envoy.filters.http.grpc_web<br />- envoy.filters.http.grpc_json_transcoder<br />- envoy.filters.http.grpc_stats<br />- envoy.filters.http.credential_injector<br />- envoy.filters.http.adaptive_concurrency<br />- envoy.filters.http.compressor<br />- envoy.filters.http.dynamic_forward_proxy<br />- envoy.filters.http.alternate_protocols_cache<br />- envoy.filters.http.router<br />Note: "envoy.filters.http.router" cannot be reordered, it's always the last filter in the chain. |
+ | `backendTLS` | _[BackendTLSConfig](#backendtlsconfig)_ |  false  |  | BackendTLS is the TLS configuration for the Envoy proxy to use when connecting to backends.<br />These settings are applied on backends for which TLS policies are specified. |
+ | `ipFamily` | _[IPFamily](#ipfamily)_ |  false  |  | IPFamily specifies the IP family for the EnvoyProxy fleet.<br />This setting only affects the Gateway listener port and does not impact<br />other aspects of the Envoy proxy configuration.<br />If not specified, the system will operate as follows:<br />- It defaults to IPv4 only.<br />- IPv6 and dual-stack environments are not supported in this default configuration.<br />Note: To enable IPv6 or dual-stack functionality, explicit configuration is required. |
+ | `preserveRouteOrder` | _boolean_ |  false  |  | PreserveRouteOrder determines if the order of matching for HTTPRoutes is determined by Gateway-API<br />specification (https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#httprouterule)<br />or preserves the order defined by users in the HTTPRoute's HTTPRouteRule list.<br />Default: False |
+diff --git a/site/content/en/latest/tasks/traffic/adaptive-concurrency.md b/site/content/en/latest/tasks/traffic/adaptive-concurrency.md
+new file mode 100644
+index 000000000..a164b2fd8
+--- /dev/null
++++ b/site/content/en/latest/tasks/traffic/adaptive-concurrency.md
+@@ -0,0 +1,137 @@
++---
++title: "Adaptive Concurrency"
++---
++
++[Envoy Adaptive Concurrency][] dynamically limits in-flight requests based on
++sampled latencies. Envoy measures a baseline round-trip time, then lowers the
++concurrency limit when latency rises so overloaded backends can recover.
++
++Envoy Gateway exposes this through [BackendTrafficPolicy][]. Attach the policy
++to a [Gateway][], ListenerSet, [HTTPRoute][], or [GRPCRoute][]. Each route gets its
++own limit on each listener, also when the policy targets a Gateway, so a slow backend
++on one route doesn't lower the limit for other routes. The rules of a route share its
++limit, unless a rule has its own policy. Redirects and direct responses are not limited.
++
++## When not to use it
++
++- **Long-lived streams.** Each open WebSocket or gRPC stream counts towards the limit
++  until it ends. With the defaults, three open streams block all other requests of the
++  route during a measurement, and the measurement can't finish until one of them ends.
++- **Several backend instances.** The filter keeps one limit for all endpoints of a route
++  and can't tell a slow endpoint from a slow service. Envoy's maintainer of the filter
++  [recommends][] it for protecting a single instance, and the
++  [Admission Control](../../../api/extension_types#admissioncontrol) filter otherwise.
++- **Requests of very different cost.** A change in the mix looks like a change in latency.
++
++Every Envoy instance keeps its own limits, so the total allowed for a backend grows with
++the number of Envoy replicas. HTTP/3 traffic has a separate limit.
++
++## Requests rejected without overload
++
++Envoy measures its latency baseline (minRTT) about every 60 seconds by default,
++and again when the limit stays at its lower bound. All routes of a listener are also
++measured again when the listener changes, for example when a route with adaptive
++concurrency is added or removed, or when its policy becomes invalid. Envoy then also closes the listener's existing
++connections, within about a minute by default. During a measurement it lowers
++the limit to 3 concurrent requests until 50 have completed, and rejects the rest,
++also when the backend is not overloaded. Clients of a GRPCRoute get the gRPC status
++`UNAVAILABLE`. `minConcurrencyLimit` does not change that.
++`maxConcurrencyLimit` also caps `minConcurrencyLimit` and `minRTT.minConcurrency`.
++
++If those rejections matter for your service, raise `minRTT.minConcurrency`
++towards the concurrency the backend serves without queueing, and keep
++`minRTT.requestCount` several times higher than it. When the two are close, the
++measurement ends before slow requests have completed, so the baseline is too low
++and normal traffic can be rejected later. For example, use a `requestCount` of 500
++with a `minConcurrency` of 50. A higher `requestCount`, slow responses, or little traffic, makes
++each measurement last longer. A longer `minRTT.interval` makes them rarer, but
++with a small `minRTT.minConcurrency` a backend that becomes about 1.5 to 2 times slower
++can have requests rejected until the next measurement.
++
++## Prerequisites
++
++{{< boilerplate prerequisites >}}
++
++## Configuration
++
++An empty `adaptiveConcurrency` object enables the filter with Envoy defaults
++(p50 latency, min concurrency 3, max concurrency 1000, update interval 100ms,
++exceeded requests return 503) and a minRTT interval of 60s.
++
++The following policy enables adaptive concurrency on the example HTTPRoute, allows
++at most 500 concurrent requests, and measures the baseline with 50 concurrent requests
++instead of 3:
++
++{{< tabpane text=true >}}
++{{% tab header="Apply from stdin" %}}
++
++```shell
++cat <<EOF | kubectl apply -f -
++apiVersion: gateway.envoyproxy.io/v1alpha1
++kind: BackendTrafficPolicy
++metadata:
++  name: adaptive-concurrency-for-route
++spec:
++  targetRefs:
++    - group: gateway.networking.k8s.io
++      kind: HTTPRoute
++      name: backend
++  adaptiveConcurrency:
++    maxConcurrencyLimit: 500
++    minRTT:
++      requestCount: 500
++      minConcurrency: 50
++EOF
++```
++
++{{% /tab %}}
++{{% tab header="Apply from file" %}}
++Save and apply the following resource to your cluster:
++
++```yaml
++---
++apiVersion: gateway.envoyproxy.io/v1alpha1
++kind: BackendTrafficPolicy
++metadata:
++  name: adaptive-concurrency-for-route
++spec:
++  targetRefs:
++    - group: gateway.networking.k8s.io
++      kind: HTTPRoute
++      name: backend
++  adaptiveConcurrency:
++    maxConcurrencyLimit: 500
++    minRTT:
++      requestCount: 500
++      minConcurrency: 50
++```
++
++{{% /tab %}}
++{{< /tabpane >}}
++
++When sampled latency rises, Envoy reduces the concurrency limit between
++`minConcurrencyLimit` and `maxConcurrencyLimit`. Requests that exceed the
++limit receive `concurrencyLimitExceededStatus` (503 by default) instead of
++being forwarded. Raise `minConcurrencyLimit` when a backend needs a higher
++in-flight floor so load-based autoscaling can still observe enough traffic.
++
++## Metrics
++
++Envoy reports the filter's metrics per listener, under
++`http.<prefix>.adaptive_concurrency.gradient_controller` (`http.http-10080` for a
++listener on port 80), not per route. When several routes on a listener use the filter,
++`rq_blocked` is their sum, and gauges such as `concurrency_limit` and `min_rtt_msecs`
++show the value of whichever route wrote last.
++
++## Next Steps
++
++- [Circuit Breakers](../circuit-breaker)
++- [Admission Control](../../../api/extension_types#admissioncontrol)
++- [BackendTrafficPolicy API](../../../api/extension_types#backendtrafficpolicy)
++
++[Envoy Adaptive Concurrency]: https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
++[recommends]: https://github.com/envoyproxy/envoy/issues/42243
++[BackendTrafficPolicy]: ../../../api/extension_types#backendtrafficpolicy
++[Gateway]: https://gateway-api.sigs.k8s.io/reference/api-types/gateway/
++[HTTPRoute]: https://gateway-api.sigs.k8s.io/reference/api-types/httproute/
++[GRPCRoute]: https://gateway-api.sigs.k8s.io/reference/api-types/grpcroute/
+diff --git a/test/cel-validation/backendtrafficpolicy_test.go b/test/cel-validation/backendtrafficpolicy_test.go
+index 86fc60e9a..a19dd66be 100644
+--- a/test/cel-validation/backendtrafficpolicy_test.go
++++ b/test/cel-validation/backendtrafficpolicy_test.go
+@@ -417,7 +417,7 @@ func backendTrafficPolicyCases() []backendTrafficPolicyCase {
+ 					},
+ 				}
+ 			},
+-			wantErrors: []string{"timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"},
++			wantErrors: []string{"adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"},
+ 		},
+ 		{
+ 			desc: "Backend targetRef with timeout.http.streamIdleTimeout is rejected",
+@@ -444,7 +444,7 @@ func backendTrafficPolicyCases() []backendTrafficPolicyCase {
+ 					},
+ 				}
+ 			},
+-			wantErrors: []string{"timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"},
++			wantErrors: []string{"adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"},
+ 		},
+ 		{
+ 			desc: "Backend targetRef with useClientProtocol is allowed",
+@@ -946,7 +946,7 @@ func backendTrafficPolicyCases() []backendTrafficPolicyCase {
+ 					},
+ 				}
+ 			},
+-			wantErrors: []string{"admissionControl can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
++			wantErrors: []string{"admissionControl and adaptiveConcurrency can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl, with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
+ 		},
+ 		{
+ 			desc: "admissionControl rejected on UDPRoute target via targetRefs",
+@@ -968,7 +968,7 @@ func backendTrafficPolicyCases() []backendTrafficPolicyCase {
+ 					},
+ 				}
+ 			},
+-			wantErrors: []string{"admissionControl can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
++			wantErrors: []string{"admissionControl and adaptiveConcurrency can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl, with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
+ 		},
+ 		{
+ 			desc: "admissionControl rejected on TLSRoute target via targetSelectors",
+@@ -987,7 +987,7 @@ func backendTrafficPolicyCases() []backendTrafficPolicyCase {
+ 					},
+ 				}
+ 			},
+-			wantErrors: []string{"admissionControl can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
++			wantErrors: []string{"admissionControl and adaptiveConcurrency can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl, with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
+ 		},
+ 		{
+ 			desc: "admissionControl allowed on Gateway target",
+@@ -1119,7 +1119,209 @@ func backendTrafficPolicyCases() []backendTrafficPolicyCase {
+ 					},
+ 				}
+ 			},
+-			wantErrors: []string{"admissionControl can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
++			wantErrors: []string{"admissionControl and adaptiveConcurrency can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl, with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
++		},
++		{
++			desc: "valid adaptiveConcurrency on HTTPRoute",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						SampleAggregatePercentile:      new(float64(90)),
++						MinConcurrencyLimit:            new(uint32(10)),
++						MaxConcurrencyLimit:            new(uint32(500)),
++						ConcurrencyUpdateInterval:      new(gwapiv1.Duration("200ms")),
++						ConcurrencyLimitExceededStatus: new(int32(503)),
++					},
++				}
++			},
++			wantErrors: []string{},
++		},
++		{
++			desc: "adaptiveConcurrency rejected on TCPRoute target",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("TCPRoute"),
++								Name:  gwapiv1.ObjectName("tcp-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{},
++				}
++			},
++			wantErrors: []string{"admissionControl and adaptiveConcurrency can only be used with HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl, with Service, ServiceImport, or Backend targets via targetRef/targetRefs (targetSelectors is not supported for those kinds)"},
++		},
++		{
++			desc: "adaptiveConcurrency rejected on Service target",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group(""),
++								Kind:  gwapiv1.Kind("Service"),
++								Name:  gwapiv1.ObjectName("svc-1"),
++							},
++						},
++					},
++					MergeType:           new(egv1a1.StrategicMerge),
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{},
++				}
++			},
++			wantErrors: []string{"adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout are not allowed when targeting a backend"},
++		},
++		{
++			desc: "adaptiveConcurrency percentile above maximum",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						SampleAggregatePercentile: new(float64(101)),
++					},
++				}
++			},
++			wantErrors: []string{"sampleAggregatePercentile"},
++		},
++		{
++			desc: "adaptiveConcurrency interval must be greater than 0s",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						ConcurrencyUpdateInterval: new(gwapiv1.Duration("0s")),
++					},
++				}
++			},
++			wantErrors: []string{"concurrencyUpdateInterval must be greater than 0s"},
++		},
++		{
++			desc: "valid adaptiveConcurrency minRTT",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						MinRTT: &egv1a1.AdaptiveConcurrencyMinRTT{Interval: new(gwapiv1.Duration("30s")), RequestCount: new(uint32(500)), MinConcurrency: new(uint32(50))},
++					},
++				}
++			},
++			wantErrors: []string{},
++		},
++		{
++			desc: "adaptiveConcurrency minRTT interval must be at least 1ms",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						MinRTT: &egv1a1.AdaptiveConcurrencyMinRTT{Interval: new(gwapiv1.Duration("0s"))},
++					},
++				}
++			},
++			wantErrors: []string{"interval must be at least 1ms"},
++		},
++		{
++			desc: "adaptiveConcurrency minRTT requestCount must be positive",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						MinRTT: &egv1a1.AdaptiveConcurrencyMinRTT{RequestCount: new(uint32(0))},
++					},
++				}
++			},
++			wantErrors: []string{"spec.adaptiveConcurrency.minRTT.requestCount"},
++		},
++		{
++			desc: "adaptiveConcurrency minConcurrencyLimit greater than maxConcurrencyLimit",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						MinConcurrencyLimit: new(uint32(20)),
++						MaxConcurrencyLimit: new(uint32(10)),
++					},
++				}
++			},
++			wantErrors: []string{"minConcurrencyLimit must be less than or equal to maxConcurrencyLimit"},
++		},
++		{
++			desc: "adaptiveConcurrency exceeded status must be an Envoy StatusCode",
++			mutate: func(btp *egv1a1.BackendTrafficPolicy) {
++				btp.Spec = egv1a1.BackendTrafficPolicySpec{
++					PolicyTargetReferences: egv1a1.PolicyTargetReferences{
++						TargetRef: &gwapiv1.LocalPolicyTargetReferenceWithSectionName{
++							LocalPolicyTargetReference: gwapiv1.LocalPolicyTargetReference{
++								Group: gwapiv1.Group("gateway.networking.k8s.io"),
++								Kind:  gwapiv1.Kind("HTTPRoute"),
++								Name:  gwapiv1.ObjectName("httpbin-route"),
++							},
++						},
++					},
++					AdaptiveConcurrency: &egv1a1.AdaptiveConcurrency{
++						ConcurrencyLimitExceededStatus: new(int32(599)),
++					},
++				}
++			},
++			wantErrors: []string{"concurrencyLimitExceededStatus"},
+ 		},
+ 		{
+ 			desc: "no targetRef",
+diff --git a/test/e2e/testdata/adaptive-concurrency.yaml b/test/e2e/testdata/adaptive-concurrency.yaml
+new file mode 100644
+index 000000000..ed9553ec6
+--- /dev/null
++++ b/test/e2e/testdata/adaptive-concurrency.yaml
+@@ -0,0 +1,51 @@
++apiVersion: gateway.envoyproxy.io/v1alpha1
++kind: BackendTrafficPolicy
++metadata:
++  name: adaptive-concurrency-policy
++  namespace: gateway-conformance-infra
++spec:
++  targetRefs:
++  - group: gateway.networking.k8s.io
++    kind: HTTPRoute
++    name: adaptive-concurrency-one
++  - group: gateway.networking.k8s.io
++    kind: HTTPRoute
++    name: adaptive-concurrency-two
++  adaptiveConcurrency:
++    # One request at a time, so that the test doesn't depend on measured latencies.
++    maxConcurrencyLimit: 1
++    concurrencyLimitExceededStatus: 429
++---
++apiVersion: gateway.networking.k8s.io/v1
++kind: HTTPRoute
++metadata:
++  name: adaptive-concurrency-one
++  namespace: gateway-conformance-infra
++spec:
++  parentRefs:
++  - name: same-namespace
++  rules:
++  - backendRefs:
++    - name: infra-backend-v1
++      port: 8080
++    matches:
++    - path:
++        type: PathPrefix
++        value: /adaptive-concurrency-one
++---
++apiVersion: gateway.networking.k8s.io/v1
++kind: HTTPRoute
++metadata:
++  name: adaptive-concurrency-two
++  namespace: gateway-conformance-infra
++spec:
++  parentRefs:
++  - name: same-namespace
++  rules:
++  - backendRefs:
++    - name: infra-backend-v1
++      port: 8080
++    matches:
++    - path:
++        type: PathPrefix
++        value: /adaptive-concurrency-two
+diff --git a/test/e2e/tests/adaptive_concurrency.go b/test/e2e/tests/adaptive_concurrency.go
+new file mode 100644
+index 000000000..f4ba8b311
+--- /dev/null
++++ b/test/e2e/tests/adaptive_concurrency.go
+@@ -0,0 +1,112 @@
++// Copyright Envoy Gateway Authors
++// SPDX-License-Identifier: Apache-2.0
++// The full text of the Apache license is available in the LICENSE file at
++// the root of the repo.
++
++//go:build e2e
++
++package tests
++
++import (
++	"fmt"
++	"net/http"
++	"testing"
++	"time"
++
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++	"k8s.io/apimachinery/pkg/types"
++	gwapiv1 "sigs.k8s.io/gateway-api/apis/v1"
++	httputils "sigs.k8s.io/gateway-api/conformance/utils/http"
++	"sigs.k8s.io/gateway-api/conformance/utils/kubernetes"
++	"sigs.k8s.io/gateway-api/conformance/utils/suite"
++
++	"github.com/envoyproxy/gateway/internal/gatewayapi"
++	"github.com/envoyproxy/gateway/internal/gatewayapi/resource"
++)
++
++func init() {
++	ConformanceTests = append(ConformanceTests, AdaptiveConcurrencyTest)
++}
++
++var AdaptiveConcurrencyTest = suite.ConformanceTest{
++	ShortName:   "AdaptiveConcurrency",
++	Description: "Verify that adaptive concurrency rejects requests above the limit, and that each route has its own limit",
++	Manifests:   []string{"testdata/adaptive-concurrency.yaml"},
++	Test: func(t *testing.T, suite *suite.ConformanceTestSuite) {
++		ns := "gateway-conformance-infra"
++		routeOne := types.NamespacedName{Name: "adaptive-concurrency-one", Namespace: ns}
++		routeTwo := types.NamespacedName{Name: "adaptive-concurrency-two", Namespace: ns}
++		gwNN := types.NamespacedName{Name: "same-namespace", Namespace: ns}
++
++		gwAddr := kubernetes.GatewayAndHTTPRoutesMustBeAccepted(
++			t, suite.Client, suite.TimeoutConfig, suite.ControllerName,
++			kubernetes.NewGatewayRef(gwNN), routeOne, routeTwo,
++		)
++
++		ancestorRef := gwapiv1.ParentReference{
++			Group:     gatewayapi.GroupPtr(gwapiv1.GroupName),
++			Kind:      gatewayapi.KindPtr(resource.KindGateway),
++			Namespace: gatewayapi.NamespacePtr(gwNN.Namespace),
++			Name:      gwapiv1.ObjectName(gwNN.Name),
++		}
++		BackendTrafficPolicyMustBeAccepted(t, suite.Client,
++			types.NamespacedName{Name: "adaptive-concurrency-policy", Namespace: ns},
++			suite.ControllerName, ancestorRef)
++
++		for _, path := range []string{"/adaptive-concurrency-one", "/adaptive-concurrency-two"} {
++			httputils.MakeRequestAndExpectEventuallyConsistentResponse(
++				t, suite.RoundTripper, suite.TimeoutConfig, gwAddr,
++				httputils.ExpectedResponse{
++					Request:   httputils.Request{Path: path},
++					Response:  httputils.Response{StatusCodes: []int{200}},
++					Namespace: ns,
++				})
++		}
++
++		type response struct {
++			code int
++			err  error
++		}
++		client := &http.Client{Timeout: 30 * time.Second}
++		get := func(path string) response {
++			resp, err := client.Get(fmt.Sprintf("http://%s%s", gwAddr, path))
++			if err != nil {
++				return response{err: err}
++			}
++			_ = resp.Body.Close()
++			return response{code: resp.StatusCode}
++		}
++
++		// The whole sequence is tried again when it fails: a change of the shared listener,
++		// such as the cleanup of another test, starts all limits again.
++		require.EventuallyWithT(t, func(c *assert.CollectT) {
++			// This request takes the only slot of the first route until the backend answers.
++			// It is sent again when one of the short requests below was faster.
++			held := make(chan response, 1)
++			go func() {
++				var first response
++				for start := time.Now(); time.Since(start) < time.Second; time.Sleep(10 * time.Millisecond) {
++					if first = get("/adaptive-concurrency-one?delay=3s"); first.code != http.StatusTooManyRequests {
++						break
++					}
++				}
++				held <- first
++			}()
++
++			var above response
++			for start := time.Now(); time.Since(start) < 2*time.Second; time.Sleep(100 * time.Millisecond) {
++				if above = get("/adaptive-concurrency-one"); above.code == http.StatusTooManyRequests {
++					break
++				}
++			}
++			other := get("/adaptive-concurrency-two")
++			first := <-held
++
++			assert.Equal(c, response{code: http.StatusTooManyRequests}, above, "the request above the limit must be rejected")
++			assert.Equal(c, response{code: http.StatusOK}, other, "the second route must have its own limit")
++			assert.Equal(c, response{code: http.StatusOK}, first, "the request within the limit must succeed")
++			assert.Equal(c, response{code: http.StatusOK}, get("/adaptive-concurrency-one"), "the slot must be free again")
++		}, suite.TimeoutConfig.MaxTimeToConsistency, time.Second)
++	},
++}
+diff --git a/test/helm/gateway-crds-helm/all.out.yaml b/test/helm/gateway-crds-helm/all.out.yaml
+index 306181ad9..354f06883 100644
+--- a/test/helm/gateway-crds-helm/all.out.yaml
++++ b/test/helm/gateway-crds-helm/all.out.yaml
+@@ -27444,6 +27444,123 @@ spec:
+           spec:
+             description: spec defines the desired state of BackendTrafficPolicy.
+             properties:
++              adaptiveConcurrency:
++                description: |-
++                  AdaptiveConcurrency defines the configuration for Envoy's adaptive
++                  concurrency filter, which dynamically adjusts the allowed request
++                  concurrency limit based on sampled latencies. This helps protect
++                  backends from overload by automatically shedding load when latency
++                  increases.
++                properties:
++                  concurrencyLimitExceededStatus:
++                    description: |-
++                      ConcurrencyLimitExceededStatus sets the HTTP status code returned to
++                      downstream clients when the concurrency limit is exceeded.
++                      Defaults to 503 (Service Unavailable).
++                      Only 4xx and 5xx status codes are supported.
++                    enum:
++                    - 400
++                    - 401
++                    - 402
++                    - 403
++                    - 404
++                    - 405
++                    - 406
++                    - 407
++                    - 408
++                    - 409
++                    - 410
++                    - 411
++                    - 412
++                    - 413
++                    - 414
++                    - 415
++                    - 416
++                    - 417
++                    - 421
++                    - 422
++                    - 423
++                    - 424
++                    - 426
++                    - 428
++                    - 429
++                    - 431
++                    - 500
++                    - 501
++                    - 502
++                    - 503
++                    - 504
++                    - 505
++                    - 506
++                    - 507
++                    - 508
++                    - 510
++                    - 511
++                    format: int32
++                    type: integer
++                  concurrencyUpdateInterval:
++                    description: |-
++                      ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.
++                      Envoy requires a value greater than 0s. Defaults to 100ms.
++                    pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                    type: string
++                  maxConcurrencyLimit:
++                    description: |-
++                      MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.
++                      Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit
++                      and MinRTT.MinConcurrency are capped at this value.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minConcurrencyLimit:
++                    description: |-
++                      MinConcurrencyLimit is the lower bound on the calculated concurrency limit.
++                      Defaults to 3. Raise this when a backend needs a higher in-flight floor so
++                      load-based autoscaling can still observe enough traffic.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minRTT:
++                    description: MinRTT configures how the latency baseline is measured.
++                    properties:
++                      interval:
++                        description: |-
++                          Interval is the time between two measurements, to which Envoy adds up to 15%.
++                          Envoy also measures again when the limit stays at its lower bound. Defaults to 60s.
++                        pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                        type: string
++                      minConcurrency:
++                        description: |-
++                          MinConcurrency is the concurrency limit during a measurement. Defaults to 3.
++                          MinConcurrencyLimit does not apply during a measurement.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                      requestCount:
++                        description: RequestCount is the number of requests sampled
++                          in a measurement. Defaults to 50.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                    type: object
++                    x-kubernetes-validations:
++                    - message: interval must be at least 1ms
++                      rule: '!has(self.interval) || duration(self.interval) >= duration(''1ms'')'
++                  sampleAggregatePercentile:
++                    description: |-
++                      SampleAggregatePercentile is the latency percentile used when summarizing
++                      samples for the concurrency controller. Defaults to 50 (p50).
++                    maximum: 100
++                    minimum: 0
++                    type: number
++                type: object
++                x-kubernetes-validations:
++                - message: concurrencyUpdateInterval must be greater than 0s
++                  rule: '!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval)
++                    > duration(''0s'')'
++                - message: minConcurrencyLimit must be less than or equal to maxConcurrencyLimit
++                  rule: '!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit)
++                    || self.minConcurrencyLimit <= self.maxConcurrencyLimit'
+               admissionControl:
+                 description: |-
+                   AdmissionControl defines the admission control policy to be applied. This configuration
+@@ -31652,24 +31769,24 @@ spec:
+                 with httpUpgrade
+               rule: '!has(self.requestBuffer) || self.requestBuffer.mode == ''LimitOnly''
+                 || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0'
+-            - message: admissionControl can only be used with HTTPRoute, GRPCRoute,
+-                Gateway, or ListenerSet targets, or with Service, ServiceImport, or
+-                Backend targets via targetRef/targetRefs (targetSelectors is not supported
+-                for those kinds)
+-              rule: '!has(self.admissionControl) || ((!has(self.targetRef) || self.targetRef.kind
+-                in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'', ''Service'',
+-                ''ServiceImport'', ''Backend'']) && (!has(self.targetRefs) || self.targetRefs.all(ref,
+-                ref.kind in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'',
+-                ''Service'', ''ServiceImport'', ''Backend''])) && (!has(self.targetSelectors)
+-                || self.targetSelectors.all(sel, sel.kind in [''Gateway'', ''ListenerSet'',
+-                ''HTTPRoute'', ''GRPCRoute''])))'
+-            - message: timeout.http.requestTimeout and timeout.http.streamIdleTimeout
++            - message: admissionControl and adaptiveConcurrency can only be used with
++                HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl,
++                with Service, ServiceImport, or Backend targets via targetRef/targetRefs
++                (targetSelectors is not supported for those kinds)
++              rule: (!has(self.admissionControl) && !has(self.adaptiveConcurrency))
++                || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet',
++                'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])
++                && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in
++                ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport',
++                'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel,
++                sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))
++            - message: adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout
+                 are not allowed when targeting a backend
+               rule: '!((has(self.targetRef) && self.targetRef.kind in [''Service'',
+                 ''ServiceImport'', ''Backend'']) || (has(self.targetRefs) && self.targetRefs.exists(ref,
+-                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || !has(self.timeout)
+-                || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
+-                && !has(self.timeout.http.streamIdleTimeout))'
++                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || (!has(self.adaptiveConcurrency)
++                && (!has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
++                && !has(self.timeout.http.streamIdleTimeout))))'
+             - message: predictivePercent in preconnect policy only works with RoundRobin
+                 or Random load balancers
+               rule: '!((has(self.connection) && has(self.connection.preconnect) &&
+@@ -40261,6 +40378,8 @@ spec:
+ 
+                   - envoy.filters.http.credential_injector
+ 
++                  - envoy.filters.http.adaptive_concurrency
++
+                   - envoy.filters.http.compressor
+ 
+                   - envoy.filters.http.dynamic_forward_proxy
+@@ -40305,6 +40424,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -40340,6 +40460,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -40373,6 +40494,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+diff --git a/test/helm/gateway-crds-helm/e2e.out.yaml b/test/helm/gateway-crds-helm/e2e.out.yaml
+index 122dc2e52..fcc88673c 100644
+--- a/test/helm/gateway-crds-helm/e2e.out.yaml
++++ b/test/helm/gateway-crds-helm/e2e.out.yaml
+@@ -646,6 +646,123 @@ spec:
+           spec:
+             description: spec defines the desired state of BackendTrafficPolicy.
+             properties:
++              adaptiveConcurrency:
++                description: |-
++                  AdaptiveConcurrency defines the configuration for Envoy's adaptive
++                  concurrency filter, which dynamically adjusts the allowed request
++                  concurrency limit based on sampled latencies. This helps protect
++                  backends from overload by automatically shedding load when latency
++                  increases.
++                properties:
++                  concurrencyLimitExceededStatus:
++                    description: |-
++                      ConcurrencyLimitExceededStatus sets the HTTP status code returned to
++                      downstream clients when the concurrency limit is exceeded.
++                      Defaults to 503 (Service Unavailable).
++                      Only 4xx and 5xx status codes are supported.
++                    enum:
++                    - 400
++                    - 401
++                    - 402
++                    - 403
++                    - 404
++                    - 405
++                    - 406
++                    - 407
++                    - 408
++                    - 409
++                    - 410
++                    - 411
++                    - 412
++                    - 413
++                    - 414
++                    - 415
++                    - 416
++                    - 417
++                    - 421
++                    - 422
++                    - 423
++                    - 424
++                    - 426
++                    - 428
++                    - 429
++                    - 431
++                    - 500
++                    - 501
++                    - 502
++                    - 503
++                    - 504
++                    - 505
++                    - 506
++                    - 507
++                    - 508
++                    - 510
++                    - 511
++                    format: int32
++                    type: integer
++                  concurrencyUpdateInterval:
++                    description: |-
++                      ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.
++                      Envoy requires a value greater than 0s. Defaults to 100ms.
++                    pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                    type: string
++                  maxConcurrencyLimit:
++                    description: |-
++                      MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.
++                      Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit
++                      and MinRTT.MinConcurrency are capped at this value.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minConcurrencyLimit:
++                    description: |-
++                      MinConcurrencyLimit is the lower bound on the calculated concurrency limit.
++                      Defaults to 3. Raise this when a backend needs a higher in-flight floor so
++                      load-based autoscaling can still observe enough traffic.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minRTT:
++                    description: MinRTT configures how the latency baseline is measured.
++                    properties:
++                      interval:
++                        description: |-
++                          Interval is the time between two measurements, to which Envoy adds up to 15%.
++                          Envoy also measures again when the limit stays at its lower bound. Defaults to 60s.
++                        pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                        type: string
++                      minConcurrency:
++                        description: |-
++                          MinConcurrency is the concurrency limit during a measurement. Defaults to 3.
++                          MinConcurrencyLimit does not apply during a measurement.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                      requestCount:
++                        description: RequestCount is the number of requests sampled
++                          in a measurement. Defaults to 50.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                    type: object
++                    x-kubernetes-validations:
++                    - message: interval must be at least 1ms
++                      rule: '!has(self.interval) || duration(self.interval) >= duration(''1ms'')'
++                  sampleAggregatePercentile:
++                    description: |-
++                      SampleAggregatePercentile is the latency percentile used when summarizing
++                      samples for the concurrency controller. Defaults to 50 (p50).
++                    maximum: 100
++                    minimum: 0
++                    type: number
++                type: object
++                x-kubernetes-validations:
++                - message: concurrencyUpdateInterval must be greater than 0s
++                  rule: '!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval)
++                    > duration(''0s'')'
++                - message: minConcurrencyLimit must be less than or equal to maxConcurrencyLimit
++                  rule: '!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit)
++                    || self.minConcurrencyLimit <= self.maxConcurrencyLimit'
+               admissionControl:
+                 description: |-
+                   AdmissionControl defines the admission control policy to be applied. This configuration
+@@ -4854,24 +4971,24 @@ spec:
+                 with httpUpgrade
+               rule: '!has(self.requestBuffer) || self.requestBuffer.mode == ''LimitOnly''
+                 || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0'
+-            - message: admissionControl can only be used with HTTPRoute, GRPCRoute,
+-                Gateway, or ListenerSet targets, or with Service, ServiceImport, or
+-                Backend targets via targetRef/targetRefs (targetSelectors is not supported
+-                for those kinds)
+-              rule: '!has(self.admissionControl) || ((!has(self.targetRef) || self.targetRef.kind
+-                in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'', ''Service'',
+-                ''ServiceImport'', ''Backend'']) && (!has(self.targetRefs) || self.targetRefs.all(ref,
+-                ref.kind in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'',
+-                ''Service'', ''ServiceImport'', ''Backend''])) && (!has(self.targetSelectors)
+-                || self.targetSelectors.all(sel, sel.kind in [''Gateway'', ''ListenerSet'',
+-                ''HTTPRoute'', ''GRPCRoute''])))'
+-            - message: timeout.http.requestTimeout and timeout.http.streamIdleTimeout
++            - message: admissionControl and adaptiveConcurrency can only be used with
++                HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl,
++                with Service, ServiceImport, or Backend targets via targetRef/targetRefs
++                (targetSelectors is not supported for those kinds)
++              rule: (!has(self.admissionControl) && !has(self.adaptiveConcurrency))
++                || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet',
++                'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])
++                && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in
++                ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport',
++                'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel,
++                sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))
++            - message: adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout
+                 are not allowed when targeting a backend
+               rule: '!((has(self.targetRef) && self.targetRef.kind in [''Service'',
+                 ''ServiceImport'', ''Backend'']) || (has(self.targetRefs) && self.targetRefs.exists(ref,
+-                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || !has(self.timeout)
+-                || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
+-                && !has(self.timeout.http.streamIdleTimeout))'
++                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || (!has(self.adaptiveConcurrency)
++                && (!has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
++                && !has(self.timeout.http.streamIdleTimeout))))'
+             - message: predictivePercent in preconnect policy only works with RoundRobin
+                 or Random load balancers
+               rule: '!((has(self.connection) && has(self.connection.preconnect) &&
+@@ -13463,6 +13580,8 @@ spec:
+ 
+                   - envoy.filters.http.credential_injector
+ 
++                  - envoy.filters.http.adaptive_concurrency
++
+                   - envoy.filters.http.compressor
+ 
+                   - envoy.filters.http.dynamic_forward_proxy
+@@ -13507,6 +13626,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -13542,6 +13662,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -13575,6 +13696,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+diff --git a/test/helm/gateway-crds-helm/envoy-gateway-crds.out.yaml b/test/helm/gateway-crds-helm/envoy-gateway-crds.out.yaml
+index f0952db33..b48752019 100644
+--- a/test/helm/gateway-crds-helm/envoy-gateway-crds.out.yaml
++++ b/test/helm/gateway-crds-helm/envoy-gateway-crds.out.yaml
+@@ -646,6 +646,123 @@ spec:
+           spec:
+             description: spec defines the desired state of BackendTrafficPolicy.
+             properties:
++              adaptiveConcurrency:
++                description: |-
++                  AdaptiveConcurrency defines the configuration for Envoy's adaptive
++                  concurrency filter, which dynamically adjusts the allowed request
++                  concurrency limit based on sampled latencies. This helps protect
++                  backends from overload by automatically shedding load when latency
++                  increases.
++                properties:
++                  concurrencyLimitExceededStatus:
++                    description: |-
++                      ConcurrencyLimitExceededStatus sets the HTTP status code returned to
++                      downstream clients when the concurrency limit is exceeded.
++                      Defaults to 503 (Service Unavailable).
++                      Only 4xx and 5xx status codes are supported.
++                    enum:
++                    - 400
++                    - 401
++                    - 402
++                    - 403
++                    - 404
++                    - 405
++                    - 406
++                    - 407
++                    - 408
++                    - 409
++                    - 410
++                    - 411
++                    - 412
++                    - 413
++                    - 414
++                    - 415
++                    - 416
++                    - 417
++                    - 421
++                    - 422
++                    - 423
++                    - 424
++                    - 426
++                    - 428
++                    - 429
++                    - 431
++                    - 500
++                    - 501
++                    - 502
++                    - 503
++                    - 504
++                    - 505
++                    - 506
++                    - 507
++                    - 508
++                    - 510
++                    - 511
++                    format: int32
++                    type: integer
++                  concurrencyUpdateInterval:
++                    description: |-
++                      ConcurrencyUpdateInterval is how often the concurrency limit is recalculated.
++                      Envoy requires a value greater than 0s. Defaults to 100ms.
++                    pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                    type: string
++                  maxConcurrencyLimit:
++                    description: |-
++                      MaxConcurrencyLimit is the upper bound on the calculated concurrency limit.
++                      Defaults to 1000, or to MinConcurrencyLimit if that is higher. MinConcurrencyLimit
++                      and MinRTT.MinConcurrency are capped at this value.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minConcurrencyLimit:
++                    description: |-
++                      MinConcurrencyLimit is the lower bound on the calculated concurrency limit.
++                      Defaults to 3. Raise this when a backend needs a higher in-flight floor so
++                      load-based autoscaling can still observe enough traffic.
++                    format: int32
++                    minimum: 1
++                    type: integer
++                  minRTT:
++                    description: MinRTT configures how the latency baseline is measured.
++                    properties:
++                      interval:
++                        description: |-
++                          Interval is the time between two measurements, to which Envoy adds up to 15%.
++                          Envoy also measures again when the limit stays at its lower bound. Defaults to 60s.
++                        pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
++                        type: string
++                      minConcurrency:
++                        description: |-
++                          MinConcurrency is the concurrency limit during a measurement. Defaults to 3.
++                          MinConcurrencyLimit does not apply during a measurement.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                      requestCount:
++                        description: RequestCount is the number of requests sampled
++                          in a measurement. Defaults to 50.
++                        format: int32
++                        minimum: 1
++                        type: integer
++                    type: object
++                    x-kubernetes-validations:
++                    - message: interval must be at least 1ms
++                      rule: '!has(self.interval) || duration(self.interval) >= duration(''1ms'')'
++                  sampleAggregatePercentile:
++                    description: |-
++                      SampleAggregatePercentile is the latency percentile used when summarizing
++                      samples for the concurrency controller. Defaults to 50 (p50).
++                    maximum: 100
++                    minimum: 0
++                    type: number
++                type: object
++                x-kubernetes-validations:
++                - message: concurrencyUpdateInterval must be greater than 0s
++                  rule: '!has(self.concurrencyUpdateInterval) || duration(self.concurrencyUpdateInterval)
++                    > duration(''0s'')'
++                - message: minConcurrencyLimit must be less than or equal to maxConcurrencyLimit
++                  rule: '!has(self.minConcurrencyLimit) || !has(self.maxConcurrencyLimit)
++                    || self.minConcurrencyLimit <= self.maxConcurrencyLimit'
+               admissionControl:
+                 description: |-
+                   AdmissionControl defines the admission control policy to be applied. This configuration
+@@ -4854,24 +4971,24 @@ spec:
+                 with httpUpgrade
+               rule: '!has(self.requestBuffer) || self.requestBuffer.mode == ''LimitOnly''
+                 || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0'
+-            - message: admissionControl can only be used with HTTPRoute, GRPCRoute,
+-                Gateway, or ListenerSet targets, or with Service, ServiceImport, or
+-                Backend targets via targetRef/targetRefs (targetSelectors is not supported
+-                for those kinds)
+-              rule: '!has(self.admissionControl) || ((!has(self.targetRef) || self.targetRef.kind
+-                in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'', ''Service'',
+-                ''ServiceImport'', ''Backend'']) && (!has(self.targetRefs) || self.targetRefs.all(ref,
+-                ref.kind in [''Gateway'', ''ListenerSet'', ''HTTPRoute'', ''GRPCRoute'',
+-                ''Service'', ''ServiceImport'', ''Backend''])) && (!has(self.targetSelectors)
+-                || self.targetSelectors.all(sel, sel.kind in [''Gateway'', ''ListenerSet'',
+-                ''HTTPRoute'', ''GRPCRoute''])))'
+-            - message: timeout.http.requestTimeout and timeout.http.streamIdleTimeout
++            - message: admissionControl and adaptiveConcurrency can only be used with
++                HTTPRoute, GRPCRoute, Gateway, or ListenerSet targets, or, for admissionControl,
++                with Service, ServiceImport, or Backend targets via targetRef/targetRefs
++                (targetSelectors is not supported for those kinds)
++              rule: (!has(self.admissionControl) && !has(self.adaptiveConcurrency))
++                || ((!has(self.targetRef) || self.targetRef.kind in ['Gateway', 'ListenerSet',
++                'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport', 'Backend'])
++                && (!has(self.targetRefs) || self.targetRefs.all(ref, ref.kind in
++                ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute', 'Service', 'ServiceImport',
++                'Backend'])) && (!has(self.targetSelectors) || self.targetSelectors.all(sel,
++                sel.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'GRPCRoute'])))
++            - message: adaptiveConcurrency, timeout.http.requestTimeout and timeout.http.streamIdleTimeout
+                 are not allowed when targeting a backend
+               rule: '!((has(self.targetRef) && self.targetRef.kind in [''Service'',
+                 ''ServiceImport'', ''Backend'']) || (has(self.targetRefs) && self.targetRefs.exists(ref,
+-                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || !has(self.timeout)
+-                || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
+-                && !has(self.timeout.http.streamIdleTimeout))'
++                ref.kind in [''Service'', ''ServiceImport'', ''Backend'']))) || (!has(self.adaptiveConcurrency)
++                && (!has(self.timeout) || !has(self.timeout.http) || (!has(self.timeout.http.requestTimeout)
++                && !has(self.timeout.http.streamIdleTimeout))))'
+             - message: predictivePercent in preconnect policy only works with RoundRobin
+                 or Random load balancers
+               rule: '!((has(self.connection) && has(self.connection.preconnect) &&
+@@ -13463,6 +13580,8 @@ spec:
+ 
+                   - envoy.filters.http.credential_injector
+ 
++                  - envoy.filters.http.adaptive_concurrency
++
+                   - envoy.filters.http.compressor
+ 
+                   - envoy.filters.http.dynamic_forward_proxy
+@@ -13507,6 +13626,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -13542,6 +13662,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
+@@ -13575,6 +13696,7 @@ spec:
+                       - envoy.filters.http.grpc_json_transcoder
+                       - envoy.filters.http.grpc_stats
+                       - envoy.filters.http.credential_injector
++                      - envoy.filters.http.adaptive_concurrency
+                       - envoy.filters.http.compressor
+                       - envoy.filters.http.dynamic_forward_proxy
+                       - envoy.filters.http.alternate_protocols_cache
